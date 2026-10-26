@@ -54,7 +54,7 @@ The diagram is the production design. Today the refresh is one manual command (`
 - **Refresh:** one local command for the MVP; in production a monthly GitHub Actions job (plus a manual button). After the update, Vercel redeploys.
 - **Congestion over time:** from BTS On-Time, not a live feed: delay % and taxi-out trend (2019 vs latest 12 months), seasonality, and worst-month delay %.
 
-**Data input checks**
+**Data input checks before publishing a new version**
 
 | Check | Rule | On fail |
 |-------|------|---------|
@@ -66,7 +66,7 @@ The diagram is the production design. Today the refresh is one manual command (`
 
 ## Open issues
 
-- **TAF `SER_VOL` field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
+- **TAF** `SER_VOL` **field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
 - **Anchorage is a cargo hub (handled).** Passenger long-haul share alone would understate its traffic mix, so the long-haul share of all departures includes cargo flights, and freight volume and long-haul freight share are shown.
 - **Runway utilization > 1** with all TAF operations at 5 of 10 test airports (SNA 1.57, BOS 1.39, SFO 1.29, LAX 1.03, ANC 1.02), because they include general aviation and military. Now computed with air carrier + air taxi operations only: BOS 1.36, SFO 1.26, LAX 1.00, ANC 0.75, SNA 0.58. BOS and SFO stay above 1, likely because the 1995 ASV table is conservative for busy hubs; a cross-check against the FAA Capacity Profiles would size the gap (not done).
 - **FAA vs IATA codes:** sources key airports differently (FAA boardings and TAF: FAA code; BTS: IATA code). Glacier Park is GPI (FAA) / FCA (IATA), Mesa Gateway IWA / AZA. The pipeline matches on FAA code and maps to IATA for BTS.
