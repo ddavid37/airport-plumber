@@ -42,3 +42,21 @@ form button:disabled { opacity: .5; cursor: default; }
 .mic.on { background: #fee2e2 !important; border-color: #dc2626 !important; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 .mic-error { font-size: 12px; color: #b45309; padding: 0 16px 6px; }
+.pop { font-size: 13px; line-height: 1.4; min-width: 240px; }
+.pop-title { font-size: 14px; padding-right: 14px; }
+.pop-sub { color: #6b7280; font-size: 12px; margin-bottom: 8px; }
+.pop-score { display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+.badge.now { background: #fee2e2; color: #b91c1c; }
+.badge.later { background: #fef3c7; color: #b45309; }
+.badge.no, .badge.na { background: #f3f4f6; color: #4b5563; }
+.pop-bar { display: flex; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 8px 0 3px; }
+.pop-bar .seg.urgency { background: #b91c1c; }
+.pop-bar .seg.terminal { background: #f97316; }
+.pop-bar .seg.scale { background: #fbbf24; }
+.pop-parts { font-size: 11px; color: #6b7280; }
+.pop-table { border-collapse: collapse; margin: 8px 0 4px; width: 100%; }
+.pop-table td { padding: 2px 0; }
+.pop-table td:first-child { color: #6b7280; padding-right: 10px; }
+.pop-note { font-size: 11px; color: #9ca3af; }
+.pop-ask { margin-top: 8px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; cursor: pointer; font-size: 12px; }

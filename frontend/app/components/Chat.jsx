@@ -20,7 +20,7 @@ function errorText(body, fallback) {
 
 const describe = (t) => `${t.name}(${Object.entries(t.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})${t.error ? " → error" : ""}`;
 
-export default function Chat({ coverage, onMap }) {
+export default function Chat({ coverage, onMap, ask }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,6 +70,9 @@ export default function Chat({ coverage, onMap }) {
     rec.start();
     setListening(true);
   }
+
+  // A question sent from the map ("Ask the agent about DFW").
+  useEffect(() => { if (ask) send(ask.text); }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function send(text) {
     if (!text.trim() || busy) return;

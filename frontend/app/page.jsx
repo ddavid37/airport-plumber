@@ -10,6 +10,7 @@ const MapView = dynamic(() => import("./components/MapView"), { ssr: false });
 export default function Home() {
   const [data, setData] = useState(null);
   const [highlight, setHighlight] = useState([]);
+  const [ask, setAsk] = useState(null);
 
   useEffect(() => {
     fetch("/api/airports").then((r) => r.json()).then(setData).catch(() => setData({ airports: [], error: true }));
@@ -17,8 +18,9 @@ export default function Home() {
 
   return (
     <main className="app">
-      <MapView airports={data?.airports || []} highlight={highlight} />
-      <Chat coverage={data?.coverage} onMap={(m) => setHighlight(m?.highlight || [])} />
+      <MapView airports={data?.airports || []} highlight={highlight}
+               onAsk={(code) => setAsk({ text: `Explain ${code}'s score and what drives it.`, at: Date.now() })} />
+      <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])} />
     </main>
   );
 }
