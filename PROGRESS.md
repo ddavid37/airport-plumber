@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | 🔄 In progress (components defined; build next) |
+| 6 | MVP | 🔄 In progress (pipeline for 10 test airports done; scoring next) |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | ⬜ Not started |
 | 9 | Iterate | ⬜ Not started |
@@ -145,7 +145,7 @@ Until we get answers, the assumptions are stated in the design doc.
 
 ### Scoring design
 
-**Scope:** FAA commercial hubs only (large, medium, small hub).
+**Scope:** FAA commercial hubs only: 144 airports (30 large, 35 medium, 79 small hub).
 
 **Per airport:**
 
@@ -177,7 +177,7 @@ Until we get answers, the assumptions are stated in the design doc.
 | Component | What it does | Where |
 |-----------|--------------|-------|
 | **Data pipeline** | Offline: download → harmonize → aggregate → compute → write one snapshot | `backend/pipeline/` → `data/airports.json` |
-| **Snapshot** | ~400 hubs × ~30 columns, < 1 MB; every metric with source and as-of date | `data/airports.json` |
+| **Snapshot** | 144 hubs × ~25 metrics, < 1 MB; every metric with source and as-of date | `data/airports.json` |
 | **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
 | **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
 | **Agent** | OpenAI tool calling (`gpt-4.1-mini`): picks tools, explains, cites; never calculates. Input/output guardrails | `backend/agent.py` |
@@ -190,11 +190,12 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 ### Build order (thin slice first)
 
-- [ ] Pipeline for the 10 test airports.
+- [x] Pipeline for the 10 test airports (`python -m backend.pipeline.build`, 13 tests pass). Map prototypes A (MapLibre) and B (deck.gl) in `frontend/prototypes/`.
+  - Surprise: runway utilization > 1 at SNA, BOS, SFO, LAX, ANC (see [DATA.md](DATA.md#open-issues)); revisit in scoring.
 - [ ] Scoring functions + tests.
 - [ ] 3–4 tools + minimal chat answering the 4 example questions.
 - [ ] Map linked to the chat.
-- [ ] Widen to all hubs; memo and sliders.
+- [ ] Widen to all 144 hubs; memo and sliders.
 
 ## 7. Evaluate ⬜
 
@@ -225,3 +226,6 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | Oct 26, 11:00 | Lead time default 5 years (assumption, slider); scope = FAA large/medium/small hubs | Daniel's call; hubs are investment-scale and have reliable data |
 | Oct 26, 11:12 | Precomputed monthly snapshot (`airports.json`) + thin live layer; tool calling, not RAG | Fast, reproducible, traceable and deployable; live data adds context without changing scores |
 | Oct 26, 11:22 | Drop FAA NAS Status from the MVP; add congestion over time from BTS On-Time | A one-moment delay snapshot says nothing about long-term need; trends do. NAS parked for step 9 |
+| Oct 26, 13:10 | Scope fixed at 144 hubs (30 large, 35 medium, 79 small), not ~400 | Daniel's correction; matches the FAA hub categories |
+| Oct 26, 13:10 | Map = MapLibre (prototype A); deck.gl arcs can be layered on later | Both prototypes look the same; A is one library and enough for the MVP. B is MapLibre plus a deck.gl layer, so arcs need no rewrite |
+| Oct 26, 13:10 | TranStats reader matches columns by name, ignoring case and underscores | On-Time downloads ignore the field selection and return every column in CamelCase |

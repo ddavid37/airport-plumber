@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map B: deck.gl</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
+<style>
+  html, body, #map { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  .panel { position: absolute; top: 12px; left: 12px; background: #fff; padding: 10px 12px; border-radius: 8px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 13px; max-width: 280px; z-index: 1; }
+  .panel h1 { font-size: 15px; margin: 0 0 6px; }
+  .warn { color: #b45309; }
+  .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <h1>Prototype B: deck.gl on MapLibre</h1>
+  <div class="warn">Placeholder colour: runway utilization (FAA TAF operations ÷ estimated runway capacity). Not the Opportunity Score.</div>
+  <div class="legend" style="margin-top:6px">
+    <span style="background:#16a34a"></span>&lt; 0.6
+    <span style="background:#eab308;margin-left:8px"></span>0.6–1.0
+    <span style="background:#dc2626;margin-left:8px"></span>&gt; 1.0
+  </div>
+  <div>Size: passenger boardings (CY2025). Hover an airport.</div>
+  <div class="warn" style="margin-top:6px">Arcs: demo only (BOS to the other test airports), not real routes yet.</div>
+</div>
+<script>
+const v = (a, k) => a.metrics[k] && a.metrics[k].value;
+const fmt = (x, d = 0) => x == null ? "n/a" : Number(x).toLocaleString(undefined, { maximumFractionDigits: d });
+const colour = u => u == null ? [156, 163, 175] : u < 0.6 ? [22, 163, 74] : u < 1.0 ? [234, 179, 8] : [220, 38, 38];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  center: [-100, 42], zoom: 3,
+});
+
+fetch("../../../data/airports.json").then(r => r.json()).then(data => {
+  const airports = data.airports.filter(a => a.lat != null).map(a => {
+    const ops = v(a, "taf_operations_base"), cap = v(a, "runway_capacity");
+    return { ...a, ops, cap, utilization: ops && cap ? ops / cap : null, enplanements: v(a, "enplanements_latest") || 0 };
+  });
+  const hub = airports.find(a => a.code === "BOS");
+  const arcs = hub ? airports.filter(a => a !== hub).map(a => ({ from: hub, to: a })) : [];
+
+  const overlay = new deck.MapboxOverlay({
+    layers: [
+      new deck.ArcLayer({
+        id: "demo-arcs", data: arcs,
+        getSourcePosition: d => [d.from.lon, d.from.lat], getTargetPosition: d => [d.to.lon, d.to.lat],
+        getSourceColor: [37, 99, 235, 160], getTargetColor: [147, 51, 234, 160], getWidth: 2,
+      }),
+      new deck.ScatterplotLayer({
+        id: "airports", data: airports, pickable: true,
+        getPosition: a => [a.lon, a.lat],
+        getRadius: a => Math.sqrt(a.enplanements) * 12, radiusMinPixels: 4, radiusMaxPixels: 30,
+        getFillColor: a => [...colour(a.utilization), 200], getLineColor: [255, 255, 255], lineWidthMinPixels: 1, stroked: true,
+      }),
+    ],
+    getTooltip: ({ object: a }) => a && {
+      html: `<b>${a.code}</b> ${a.name} (hub ${a.hub})<br>` +
+        `Boardings CY2025: ${fmt(a.enplanements)}<br>` +
+        `Operations (TAF): ${fmt(a.ops)} / capacity est. ${fmt(a.cap)}<br>` +
+        `Utilization (placeholder): ${fmt(a.utilization, 2)}<br>` +
+        `Delay % (12m): ${fmt(v(a, "delay_pct_12m"), 1)} · Load factor: ${fmt(v(a, "load_factor_12m"), 2)}`,
+    },
+  });
+  map.addControl(overlay);
+});
+</script>
+</body>
+</html>

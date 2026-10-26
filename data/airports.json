@@ -1,0 +1,1753 @@
+{
+  "generated_at": "2026-10-26T11:05:08Z",
+  "scope": [
+    "BOS",
+    "PVD",
+    "BDL",
+    "MHT",
+    "PWM",
+    "BTV",
+    "LAX",
+    "SNA",
+    "ANC",
+    "SFO"
+  ],
+  "sources": {
+    "faa_enplanements": {
+      "name": "FAA CY passenger boardings (enplanements)",
+      "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"
+    },
+    "faa_taf": {
+      "name": "FAA Terminal Area Forecast 2025",
+      "url": "https://taf.faa.gov"
+    },
+    "ourairports": {
+      "name": "OurAirports airports and runways",
+      "url": "https://ourairports.com/data/"
+    },
+    "faa_ac_150_5060_5": {
+      "name": "FAA AC 150/5060-5, Figure 2-1 (Annual Service Volume)",
+      "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5060_5.pdf"
+    },
+    "bts_t100": {
+      "name": "BTS T-100 Segment (All Carriers)",
+      "url": "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FMG"
+    },
+    "bts_ontime": {
+      "name": "BTS Reporting Carrier On-Time Performance",
+      "url": "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
+    }
+  },
+  "airports": [
+    {
+      "code": "BOS",
+      "name": "General Edward Lawrence Logan International",
+      "city": "Boston",
+      "state": "MA",
+      "hub": "L",
+      "lat": 42.36197,
+      "lon": -71.0079,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 21021153.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 20699377.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.0155,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 410503.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 512310.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0224,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 13,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Two close parallel pairs, crossing (Figure 2-1, p. 10); 2 parallel runway(s) >= 5,000 ft, separations 1,494 ft; 3 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 295000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 350000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 20948897.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.8131,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.1338,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 199301264.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.3074,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 24.1524,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 21.5606,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 3.0456,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 21.3044,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 20.0754,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.0569,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 30.3178,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 12.3104,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "PVD",
+      "name": "Rhode Island Tf Green International",
+      "city": "Warwick",
+      "state": "RI",
+      "hub": "S",
+      "lat": 41.725038,
+      "lon": -71.425668,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 2117401.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 1969775.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.0749,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 69541.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 85946.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0214,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 9,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway + crossing runway (Figure 2-1, p. 9); 1 parallel runway(s) >= 5,000 ft; 1 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 225000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 265000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 2074650.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.78,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0013,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 12677111.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 20.2701,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 15.5103,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 3.0983,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 16.8235,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 13.3108,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.2909,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 27.4156,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 14.1534,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "BDL",
+      "name": "Bradley International",
+      "city": "Windsor Locks",
+      "state": "CT",
+      "hub": "M",
+      "lat": 41.938555,
+      "lon": -72.688016,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 3283397.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 3323614.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": -0.0121,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 81833.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 97758.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0179,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 9,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway + crossing runway (Figure 2-1, p. 9); 1 parallel runway(s) >= 5,000 ft; 1 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 225000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 265000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 3206390.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.8144,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0108,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 139076024.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 19.4076,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 16.1347,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 2.4463,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 15.7173,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 13.6943,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 1.8815,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 28.144,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2025-12"
+        },
+        "seasonality_pp_12m": {
+          "value": 16.3107,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "MHT",
+      "name": "Manchester Boston Regional",
+      "city": "Manchester",
+      "state": "NH",
+      "hub": "S",
+      "lat": 42.932598,
+      "lon": -71.435699,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 685594.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 852321.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": -0.1956,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 44399.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 47605.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.007,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 9,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway + crossing runway (Figure 2-1, p. 9); 1 parallel runway(s) >= 5,000 ft; 1 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 225000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 265000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 667630.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.7494,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 94485203.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 18.5064,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 15.1545,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 2.4234,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 12.6288,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 13.7831,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.2599,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 25.3438,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 14.8175,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "PWM",
+      "name": "Portland International Jetport",
+      "city": "Portland",
+      "state": "ME",
+      "hub": "S",
+      "lat": 43.646198,
+      "lon": -70.309303,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 1287041.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 1088728.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.1822,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 56280.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 69566.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0214,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 9,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway + crossing runway (Figure 2-1, p. 9); 1 parallel runway(s) >= 5,000 ft; 1 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 225000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 265000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 1282355.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.8166,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 5973770.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 18.6286,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 16.7562,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 2.8854,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 18.1165,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 15.474,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.5827,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 26.6102,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 14.8947,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "BTV",
+      "name": "Patrick Leahy Burlington International",
+      "city": "Burlington",
+      "state": "VT",
+      "hub": "S",
+      "lat": 44.471901,
+      "lon": -73.153297,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 709881.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 687436.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.0327,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 95875.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 92124.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": -0.004,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 1,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway (Figure 2-1, p. 8); 1 parallel runway(s) >= 5,000 ft"
+        },
+        "runway_capacity": {
+          "value": 210000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 240000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 700664.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.8133,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 2470972.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 21.3612,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 22.1909,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 3.4169,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 19.6147,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 19.0001,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.5008,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 30.5654,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 16.9374,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "LAX",
+      "name": "Los Angeles International",
+      "city": "Los Angeles",
+      "state": "CA",
+      "hub": "L",
+      "lat": 33.942501,
+      "lon": -118.407997,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 36497303.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 42939104.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": -0.15,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 580514.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 714157.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0209,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 8,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Four parallel runways, two independent close pairs (Figure 2-1, p. 9); 4 parallel runway(s) >= 5,000 ft, separations 700 ft, 798 ft, 4,537 ft, 5,237 ft, 5,335 ft, 6,035 ft"
+        },
+        "runway_capacity": {
+          "value": 565000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 675000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 36039571.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.822,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.2095,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 1701568864.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.4698,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 20.596,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 18.1871,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 0.9663,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 18.9117,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 17.5036,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 1.2876,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 25.5103,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-07"
+        },
+        "seasonality_pp_12m": {
+          "value": 11.0219,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "SNA",
+      "name": "John Wayne/Orange County",
+      "city": "Santa Ana",
+      "state": "CA",
+      "hub": "M",
+      "lat": 33.675063,
+      "lon": -117.869281,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 5521729.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 5153276.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.0715,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 330417.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 408453.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0214,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 1,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Single runway (Figure 2-1, p. 8); 1 parallel runway(s) >= 5,000 ft"
+        },
+        "runway_capacity": {
+          "value": 210000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 240000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 5527071.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.7966,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 24147581.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 20.5383,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 16.125,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 1.0506,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 15.4431,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 14.0764,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 1.2023,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 26.7319,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-06"
+        },
+        "seasonality_pp_12m": {
+          "value": 11.5932,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "ANC",
+      "name": "Ted Stevens Anchorage International",
+      "city": "Anchorage",
+      "state": "AK",
+      "hub": "M",
+      "lat": 61.179004,
+      "lon": -149.992561,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 2729285.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 2713843.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": 0.0057,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 289509.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 337835.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0156,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 10,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Close parallels + crossing runway (Figure 2-1, p. 9); 2 parallel runway(s) >= 5,000 ft, separations 698 ft; 1 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 285000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 340000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 2780760.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.7322,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.0608,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 5714666249.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.6336,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 16.4326,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 14.6289,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 1.1258,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 9.932,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 13.8005,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 0.8426,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 25.897,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2025-12"
+        },
+        "seasonality_pp_12m": {
+          "value": 16.1079,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "code": "SFO",
+      "name": "San Francisco International",
+      "city": "San Francisco International Airport",
+      "state": "CA",
+      "hub": "L",
+      "lat": 37.619806,
+      "lon": -122.374821,
+      "metrics": {
+        "enplanements_latest": {
+          "value": 26251850.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2025",
+          "confidence": "high"
+        },
+        "enplanements_2019": {
+          "value": 27779230.0,
+          "unit": "passengers/year",
+          "source": "faa_enplanements",
+          "as_of": "CY2019",
+          "confidence": "high"
+        },
+        "enplanement_growth_since_2019": {
+          "value": -0.055,
+          "unit": "fraction",
+          "source": "faa_enplanements",
+          "as_of": "CY2019 to CY2025",
+          "confidence": "high"
+        },
+        "taf_operations_base": {
+          "value": 381304.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high"
+        },
+        "taf_operations_plus10": {
+          "value": 515492.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium"
+        },
+        "taf_operations_cagr": {
+          "value": 0.0306,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium"
+        },
+        "runway_config": {
+          "value": 13,
+          "unit": "FAA config no.",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Two close parallel pairs, crossing (Figure 2-1, p. 10); 2 parallel runway(s) >= 5,000 ft, separations 748 ft; 2 crossing runway(s)"
+        },
+        "runway_capacity": {
+          "value": 295000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Estimate: Annual Service Volume, mix index 81-120; runways from OurAirports"
+        },
+        "runway_capacity_heavy_mix": {
+          "value": 350000,
+          "unit": "operations/year",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "low",
+          "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "passengers_departing_12m": {
+          "value": 26488605.0,
+          "unit": "passengers",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "load_factor_12m": {
+          "value": 0.8209,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_pax_share_12m": {
+          "value": 0.2188,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "freight_departing_12m": {
+          "value": 545668894.0,
+          "unit": "lbs",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high"
+        },
+        "long_haul_freight_share_12m": {
+          "value": 0.6342,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departing freight on segments >= 3,000 miles"
+        },
+        "delay_pct_12m": {
+          "value": 25.2974,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "taxi_out_min_12m": {
+          "value": 23.0525,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "cancel_pct_12m": {
+          "value": 1.0025,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        },
+        "delay_pct_2019": {
+          "value": 22.0338,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "taxi_out_min_2019": {
+          "value": 21.7817,
+          "unit": "minutes",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "cancel_pct_2019": {
+          "value": 2.1344,
+          "unit": "% of departures",
+          "source": "bts_ontime",
+          "as_of": "2019",
+          "confidence": "high"
+        },
+        "worst_month_delay_pct_12m": {
+          "value": 36.236,
+          "unit": "% of departures 15+ min late",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high",
+          "note": "Worst month: 2026-06"
+        },
+        "seasonality_pp_12m": {
+          "value": 20.6597,
+          "unit": "percentage points (worst - best month)",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "high"
+        }
+      }
+    }
+  ]
+}
