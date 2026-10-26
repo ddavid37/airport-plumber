@@ -99,7 +99,7 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 | Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt |
 | Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code |
 
-**Models**, tried in order: Azure OpenAI `gpt-4.1-mini` (student credit; 2,500 requests and 2.5M tokens/min) → Gemini `gemini-2.5-flash` (free, 20 requests/day) → Gemini `gemini-3-flash-preview` (separate free quota) → Groq `openai/gpt-oss-120b` (free, 8k tokens/min) → OpenRouter `nvidia/nemotron-3.5-super-vl:free` (50 requests/day). A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
+**Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
 
 ## 5. Key tradeoffs
 
@@ -128,4 +128,4 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 ./run.sh
 ```
 
-Opens on http://localhost:3000. Add at least one LLM key to `.env` (Azure OpenAI, or the free `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY`). Tests: `.venv/bin/python -m pytest`.
+Opens on http://localhost:3000. Add the Azure OpenAI settings and/or a free `GROQ_API_KEY` to `.env` (Groq alone is enough to run it; it also powers voice input). Tests: `.venv/bin/python -m pytest`.

@@ -1,9 +1,8 @@
 """Build data/airports.json: one row per airport, every metric with its source.
 
 Run from the repo root:
-    python -m backend.pipeline.build                 # the 10 test airports
-    python -m backend.pipeline.build --airports BOS,SFO
-    python -m backend.pipeline.build --all-hubs      # all FAA hubs (large, medium, small)
+    python -m backend.pipeline.build                      # all FAA hubs (large, medium, small)
+    python -m backend.pipeline.build --airports BOS,SFO   # a quick subset
 
 Each metric is {value, unit, source, as_of, confidence}. Missing data stays
 null with a reason; nothing is imputed.
@@ -24,7 +23,6 @@ import pandas as pd
 
 from backend.pipeline import capacity, checks, sources
 
-TEST_AIRPORTS = ["BOS", "PVD", "BDL", "MHT", "PWM", "BTV", "LAX", "SNA", "ANC", "SFO"]
 HUB_CATEGORIES = ("L", "M", "S")  # FAA large, medium, small hubs
 
 # Airports whose code changed: current FAA code -> older codes still used by
@@ -383,10 +381,9 @@ def build(codes: list[str] | None = None) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--airports", default=",".join(TEST_AIRPORTS), help="Comma-separated FAA codes")
-    parser.add_argument("--all-hubs", action="store_true", help="All FAA large, medium and small hubs")
+    parser.add_argument("--airports", help="Comma-separated FAA codes (default: all hubs)")
     args = parser.parse_args()
-    codes = None if args.all_hubs else [c.strip().upper() for c in args.airports.split(",") if c.strip()]
+    codes = [c.strip().upper() for c in args.airports.split(",") if c.strip()] if args.airports else None
     snapshot = build(codes)
     errors = checks.run_checks(snapshot)
     if errors:

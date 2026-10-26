@@ -10,15 +10,13 @@ Needs Python 3.12+ and Node 20+.
 ./run.sh
 ```
 
-Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add at least one LLM key there (`AZURE_OPENAI_*`, or the free `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY`). Providers are tried in the order of `LLM_PROVIDERS`. The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build --all-hubs` (the first download takes about an hour).
+Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add the Azure OpenAI settings and/or a free `GROQ_API_KEY` there (Groq alone is enough; it also powers voice input). The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build` (the first download takes about an hour).
 
 Tests: `.venv/bin/python -m pytest`
 
 ## Deploy (Vercel)
 
-One Vercel project, two services ([vercel.json](vercel.json)): the Next.js app (`frontend/`) and the FastAPI backend (`backend.api:app`). Requests to `/api/*` go to the backend, everything else to the frontend. Set the LLM keys from `.env.example` as Vercel environment variables. The backend installs only `requirements.txt` (runtime); `requirements-dev.txt` adds the pipeline and tests.
-
-Work in progress. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
+One Vercel project, two services ([vercel.json](vercel.json)): the Next.js app (`frontend/`) and the FastAPI backend (`backend.api:app`). Requests to `/api/*` go to the backend, everything else to the frontend. Set the LLM keys from `.env.example` as Vercel environment variables. The backend installs only `requirements.txt` (runtime); `requirements-dev.txt` adds the pipeline and tests. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
 
 Design (scoring, AI use, tradeoffs): [docs/DESIGN.md](docs/DESIGN.md).
 

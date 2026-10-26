@@ -87,7 +87,7 @@ Until we get answers, the assumptions are stated in the design doc.
   - BTS data lags about 3 months.
   - OpenSky has rate limits.
 - **Map:** MapLibre or deck.gl. They are free and need no token. Mapbox and Palantir are out.
-- **LLM:** tried in order with fallback: Azure OpenAI `gpt-4.1-mini` (student credit; 2,500 requests and 2.5M tokens/min) → Gemini `gemini-2.5-flash` (free, 20 requests/day) → Gemini `gemini-3-flash-preview` (separate free quota) → Groq `openai/gpt-oss-120b` (free, 8k tokens/min) → OpenRouter `nvidia/nemotron-3.5-super-vl:free` (50 requests/day). Set in `.env`.
+- **LLM:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. Set in `.env`.
 - **Run:** the reviewer must be able to run it with one command. Build it deploy-ready so it can be deployed (Vercel) at the end.
 - **Repo:** private, at github.com/ddavid37/airport-plumber.
 
@@ -179,7 +179,7 @@ Until we get answers, the assumptions are stated in the design doc.
 | **Snapshot** | 144 hubs × ~25 metrics, < 1 MB; every metric with source and as-of date | `data/airports.json` |
 | **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
 | **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
-| **Agent** | Tool calling via Gemini, Groq or OpenRouter (fallback chain): picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
+| **Agent** | Tool calling via Azure OpenAI, with Groq as fallback: picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
 | **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
 | **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
 
@@ -189,12 +189,12 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 ### Build order (thin slice first)
 
-- [x] Pipeline for the 10 test airports (`python -m backend.pipeline.build`, 13 tests pass). Map prototypes A (MapLibre) and B (deck.gl) in `frontend/prototypes/`.
+- [x] Pipeline for the 10 test airports (`python -m backend.pipeline.build`, 13 tests pass). Map prototypes A (MapLibre) and B (deck.gl) compared; A chosen, prototypes later removed.
   - Surprise: runway utilization > 1 at SNA, BOS, SFO, LAX, ANC (see [DATA.md](DATA.md#open-issues)); revisit in scoring.
 - [x] Scoring functions + tests (`backend/scoring.py`).
 - [x] 4 tools + chat answering the 4 example questions and follow-ups (`backend/tools.py`, `backend/agent.py`, `backend/api.py`). 36 tests pass.
 - [x] Map linked to the chat: Next.js app in `frontend/`, colored by Opportunity Score, sized by boardings; the agent highlights and zooms. Run with `./run.sh`.
-- [x] Widen to all 144 hubs (`--all-hubs`, 85 s build, data checks pass). `find_airport` tool resolves city names.
+- [x] Widen to all 144 hubs (now the build default, 85 s, data checks pass). `find_airport` tool resolves city names.
 - [ ] Memo and sliders.
 
 ## 7. Evaluate 🔄
@@ -255,17 +255,7 @@ flowchart LR
 
 ## Key tradeoffs
 
-| Choice | Gain | Cost / risk |
-|--------|------|-------------|
-| Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
-| Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at hubs with 4+ parallel runways; no terminal capacity data |
-| Commercial (air carrier + air taxi) operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
-| Fixed scales for terminal pressure (not min-max) | A score doesn't move when airports are added | Scale bounds are stated assumptions |
-| LLM picks tools and explains; code calculates | Deterministic, testable scores; output check flags untraced numbers | More tool calls (what-ifs re-run the ranking) |
-| Tool calling over the snapshot, not RAG | Numbers come from code, not retrieved text | Method notes must fit in the system prompt |
-| Free-tier LLMs with fallback (Gemini → Groq → OpenRouter) | Zero cost; reviewer can run it with any free key | Quotas run out in bursts; answer quality varies by model (shown per answer). Paid `gpt-4.1-mini` is a one-line switch |
-| Small tool outputs (top-20 rows, `find_airport`) | Fits free-tier token limits (Groq 8k/min) | The agent needs an extra call to resolve names |
-| Pipeline runs locally; production = scheduled job + object storage + serverless, not EC2 (step 8) | No infrastructure for ~1 hour of work a month | Monthly refresh is manual until the job is built |
+See [docs/DESIGN.md](docs/DESIGN.md#5-key-tradeoffs).
 
 ## Decision log
 
@@ -304,3 +294,4 @@ flowchart LR
 | Oct 26, 17:20 | Voice input: browser records, Whisper (`whisper-large-v3-turbo` on Groq) transcribes, transcript shown for review before sending; speech to text only | The browser's built-in speech service failed with a network error (Chrome); Whisper works in every browser, can be primed with airport codes, and the Groq key already has it |
 | Oct 26, 18:15 | Deploy on Vercel as one project with two services (Next.js + FastAPI), `/api/*` routed to the backend; runtime and dev requirements split | Reviewers get a link and can try it without keys or installs; one URL and one config file are easy to explain. Fallback: two separate Vercel projects |
 | Oct 26, 18:45 | Airport popup: verdict badge, score bar split into weighted points, key numbers, confidence note, and "Ask the agent" button; airports above score 90 pulse | Shows why an airport scores what it does at a glance, and links the map to the chat |
+| Oct 26, 19:40 | Simplify: LLM chain = Azure + Groq only; map prototypes removed; one tradeoffs table (DESIGN.md); pipeline builds all hubs by default | Fewer moving parts to explain; the free Gemini/OpenRouter tiers were stopgaps before Azure |

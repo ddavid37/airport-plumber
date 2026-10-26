@@ -15,7 +15,7 @@ Applies to every AI that writes code or docs in this repo (Cursor, Claude Code, 
 
 - Follow [PROGRESS.md](PROGRESS.md). Work only on the current step. Update its Status table, step section and Decision log in the same commit as the work.
 - Before editing, state which files will change and why. Don't edit without an explicit go from Daniel.
-- Stack: Python backend, Next.js frontend, MapLibre or deck.gl map, LLM via free-tier providers with fallback (Gemini, Groq, OpenRouter; set in `.env`). Runs with one command; stays deploy-ready for Vercel.
+- Stack: Python backend, Next.js frontend, MapLibre or deck.gl map, LLM: Azure OpenAI with a free Groq fallback (set in `.env`). Runs with one command; stays deploy-ready for Vercel.
 - Scoring is deterministic, in plain code, never in prompts. The LLM only picks tools and explains; it never calculates.
 - Code style: small readable modules, type hints, a unit test per scoring function, no heavy libraries.
 - Never commit secrets. Only `.env.example` is tracked.

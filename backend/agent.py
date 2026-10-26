@@ -1,7 +1,7 @@
 """Chat agent: the LLM picks tools and explains; it never calculates.
 
 Chat completions with tool calling (OpenAI-compatible), via requests. Providers
-are tried in order (LLM_PROVIDERS in .env, default gemini, groq, openrouter);
+are tried in order (LLM_PROVIDERS in .env, default azure, groq);
 on a quota or server error the whole turn restarts on the next one.
 Run a quick check from the repo root:
     python -m backend.agent "Compare LAX and SNA congestion"
@@ -39,22 +39,15 @@ class Provider:
     auth: str = "bearer"  # "bearer" or "api-key" (Azure)
 
 
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-GEMINI_KEYS = ("GEMINI_API_KEY", "DEFAULT_GEMINI_API_KEY")
-
-# All speak the OpenAI chat-completions format, so one code path serves them.
-# Each Gemini model has its own free daily quota, hence two entries.
+# Both speak the OpenAI chat-completions format, so one code path serves them.
+# Azure OpenAI is the main model; Groq (free tier) is the fallback.
 PROVIDERS = {
     "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
                       url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
-    "gemini": Provider(GEMINI_URL, GEMINI_KEYS, "GEMINI_MODEL", "gemini-2.5-flash"),
-    "gemini3": Provider(GEMINI_URL, GEMINI_KEYS, "GEMINI3_MODEL", "gemini-3-flash-preview"),
     "groq": Provider("https://api.groq.com/openai/v1/chat/completions",
                      ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
-    "openrouter": Provider("https://openrouter.ai/api/v1/chat/completions",
-                           ("OPENROUTER_API_KEY",), "OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free"),
 }
-DEFAULT_ORDER = "azure,gemini,gemini3,groq,openrouter"
+DEFAULT_ORDER = "azure,groq"
 _cooldown_until: dict[str, float] = {}
 
 
@@ -152,7 +145,7 @@ def _complete(c: Configured, messages: list[dict[str, Any]]) -> dict[str, Any]:
         if r.status_code != 200:
             raise ProviderUnavailable(f"HTTP {r.status_code}: {r.text[:200]}")
         body = r.json()
-        if "choices" not in body:  # OpenRouter can return an error object with status 200
+        if "choices" not in body:  # some providers return an error object with status 200
             raise ProviderUnavailable(f"error body: {str(body.get('error', body))[:200]}")
         return body["choices"][0]["message"]
     raise ProviderUnavailable("server error after retry")
@@ -206,7 +199,7 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
                for m in history[-MAX_HISTORY:] if m.get("role") in limits]
     providers = configured_providers(_env())
     if not providers:
-        return {"reply": "The agent is not configured: add a GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY to .env.",
+        return {"reply": "The agent is not configured: add the AZURE_OPENAI_* settings or a GROQ_API_KEY to .env.",
                 "map": {}, "tool_calls": [], "model": None, "fallbacks": []}
     fallbacks = []
     for c in providers:
