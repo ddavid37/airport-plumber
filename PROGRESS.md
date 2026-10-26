@@ -240,6 +240,20 @@ flowchart LR
 
 ---
 
+## Key tradeoffs
+
+| Choice | Gain | Cost / risk |
+|--------|------|-------------|
+| Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
+| Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at hubs with 4+ parallel runways; no terminal capacity data |
+| Commercial (air carrier + air taxi) operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
+| Fixed scales for terminal pressure (not min-max) | A score doesn't move when airports are added | Scale bounds are stated assumptions |
+| LLM picks tools and explains; code calculates | Deterministic, testable scores; output check flags untraced numbers | More tool calls (what-ifs re-run the ranking) |
+| Tool calling over the snapshot, not RAG | Numbers come from code, not retrieved text | Method notes must fit in the system prompt |
+| Free-tier LLMs with fallback (Gemini → Groq → OpenRouter) | Zero cost; reviewer can run it with any free key | Quotas run out in bursts; answer quality varies by model (shown per answer). Paid `gpt-4.1-mini` is a one-line switch |
+| Small tool outputs (top-20 rows, `find_airport`) | Fits free-tier token limits (Groq 8k/min) | The agent needs an extra call to resolve names |
+| Pipeline runs locally; production = scheduled job + object storage + serverless, not EC2 (step 8) | No infrastructure for ~1 hour of work a month | Monthly refresh is manual until the job is built |
+
 ## Decision log
 
 | When | Decision | Why |
