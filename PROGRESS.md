@@ -16,7 +16,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 5 | Decompose | ✅ Done |
 | 6 | MVP | 🔄 In progress (thin slice runs end to end on 10 airports; widen next) |
 | 7 | Evaluate | ⬜ Not started |
-| 8 | Production | ⬜ Not started |
+| 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |
 
 ---
@@ -202,7 +202,42 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 - [ ] Planned: check our ranking against FAA NPIAS planned development. Broad agreement is independent evidence that the scoring makes sense.
 
-## 8. Production ⬜
+## 8. Production 📝
+
+### Now (MVP): runs from a laptop, on purpose
+
+- The pipeline runs once, locally, and writes `data/airports.json` (~1 MB at 144 hubs), which is committed. The app reads only that file.
+- Raw downloads (~760 MB in `data/raw/`) stay local and gitignored; the pipeline re-fetches anything missing.
+- **Why:** the data changes monthly and the heavy work is a one-off batch. Cloud infrastructure would add cost and setup time without changing what the analyst sees.
+
+### Production design
+
+```mermaid
+flowchart LR
+    CRON["Monthly schedule<br/>(GitHub Actions)"] --> JOB["Pipeline job<br/>new month only"]
+    RAW[("Object storage<br/>raw files (S3/R2)")] <--> JOB
+    JOB --> CHECK{"Data checks"}
+    CHECK -- pass --> PR["PR with snapshot diff<br/>+ human review"]
+    CHECK -- fail --> KEEP["Keep last snapshot<br/>+ alert"]
+    PR -- merge --> DEPLOY["Vercel redeploy<br/>(app + API)"]
+```
+
+| Part | Shape of the work | Choice |
+|------|-------------------|--------|
+| Monthly pipeline | Batch: ~1 hour once a month, then idle | Scheduled job: GitHub Actions (fits its 6-hour limit); AWS Fargate or Cloud Run jobs if it outgrows that |
+| Raw file archive | ~760 MB, grows slowly | Object storage (S3 or R2): each run downloads only the new month, and any past snapshot can be rebuilt |
+| Snapshot | ~1 MB, changes monthly | Stays in git: every update is a reviewable diff, which is a free audit trail ("why did BOS move?") |
+| App and API | Stateless, reads one small file | Vercel (or Cloud Run): scales to zero, nothing to patch |
+
+**Tradeoff: why not a server (e.g. EC2)?** An EC2 instance runs and is paid for 24/7 to do about an hour of work a month, and must be patched, secured and backed up. It becomes the better choice only if the pipeline outgrows job limits (many hours, large disk or memory), or we need a self-hosted database, private networking or specific compliance. None applies yet.
+
+**Not built yet:** the scheduled job, object storage, and the data checks from [DATA.md](DATA.md) (completeness, schema, ranges, freshness).
+
+### Demo plan
+
+- **Where:** deploy to Vercel (API keys in Vercel environment variables, never in the repo), so the reviewer gets a link. `./run.sh` locally as backup, plus a 2–3 minute screen recording.
+- **Models:** the Gemini → Groq → OpenRouter fallback covers one provider failing. A burst can still exhaust all free quotas and land on the weakest model, so pace the questions, or add ~$5 OpenRouter credit and put `openai/gpt-4.1-mini` first for consistent answers.
+- **Flow (~10 min):** the 4 example questions; one follow-up ("drop congestion and re-rank"); point out the tool trace, model label, sources and dates, and JFK answered as "not covered"; one architecture diagram; then the limits (runway capacity is an estimate, terminal capacity has no public data, the monthly refresh is designed but not automated).
 
 ## 9. Iterate ⬜
 
@@ -237,3 +272,4 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | Oct 26, 14:20 | MapLibre 6.16 with its worker served from `frontend/public/` | Versions <= 6.4 have a critical XSS advisory; the bundler can't resolve the v6 worker |
 | Oct 26, 14:50 | LLM fallback chain Gemini → Groq → OpenRouter; on a quota or server error the whole turn restarts on the next provider; a provider that hit its quota is skipped for 5 min; the chat shows which model answered | Free tiers are small (Gemini hit 429 after 3 questions; Groq allows 8k tokens/min). Restarting the turn avoids mixing providers' tool-call formats mid-loop |
 | Oct 26, 14:50 | `rank_airports` returns short rows, top 20 by default | Keeps answers within free-tier token limits once the snapshot has 144 hubs |
+| Oct 26, 15:05 | MVP runs from a laptop; production = scheduled job + object storage + serverless hosting, snapshot reviewed by PR; not EC2 | Monthly batch work plus a stateless app: an always-on server would cost and need care 24/7 for ~1 hour of work a month |
