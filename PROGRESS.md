@@ -121,6 +121,13 @@ Until we get answers, the assumptions are stated in the design doc.
 
 **Working formula:** Opportunity Score = growth × pressure, adjusted for scale and mix. Capacity data is the main uncertainty and is stated openly.
 
+**Need now / need later (IATA demand trigger):** IATA's trigger is Trigger = Design Capacity / (1 + CAGR)^Lead Time. Rearranged per airport:
+
+- **Years to capacity** = ln(capacity / demand now) / ln(1 + CAGR), with CAGR from the TAF forecast.
+- **Need now:** years to capacity ≤ lead time (expansion should already be under way).
+- **Need later:** years to capacity − lead time = years left before the trigger.
+- **Units:** airfield uses operations vs runway capacity. Terminals have no public capacity data, so terminal pressure uses proxies (passenger growth, load factor, delays, taxi-out), labelled as proxies.
+
 ### Prior art (checked Oct 26)
 
 - **No public tool** combines demand growth and capacity pressure into a transparent investment score with a chat agent and a map.
