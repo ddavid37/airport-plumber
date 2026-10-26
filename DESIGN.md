@@ -57,20 +57,24 @@ Data sources, as-of dates and limits: [DATA.md](DATA.md).
 
 **Runway capacity (estimate).** The runway layout from OurAirports is mapped to one of the configurations in FAA AC 150/5060-5 (Figure 2-1), and its Annual Service Volume is the yearly capacity. Capacity = min(airfield, terminal) is the rule (SCAG constrained-airports study), but terminals have no public capacity data, so capacity is airfield only and marked low confidence.
 
-**Need: IATA demand trigger.** IATA's trigger is *Trigger = Capacity / (1 + CAGR)^LeadTime* ([IATA, Demand Triggers for Airport Investments](https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf)). Rearranged per airport:
+**Need: IATA demand trigger** ([IATA, Demand Triggers for Airport Investments](https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf)):
+
+$$\text{Trigger} = \frac{\text{Capacity}}{(1 + \text{CAGR})^{\text{LeadTime}}}$$
+
+Rearranged per airport:
 
 | Measure | Formula |
 |---------|---------|
-| Runway utilization | operations / capacity |
-| Years to capacity | ln(capacity / operations) / ln(1 + CAGR); 0 if already over |
+| Runway utilization | $\dfrac{\text{operations}}{\text{capacity}}$ |
+| Years to capacity | $\dfrac{\ln(\text{capacity} / \text{operations})}{\ln(1 + \text{CAGR})}$; 0 if already over |
 | Verdict | **Need now** if years to capacity ≤ lead time (5 years); **Need later** if within 10 more years; else **Not needed** |
-| Unmet demand | operations × (1 + CAGR)^lead time − capacity, floored at 0 |
+| Unmet demand | $\max\left(0,\ \text{operations} \times (1 + \text{CAGR})^{\text{lead time}} - \text{capacity}\right)$ |
 
 **Opportunity Score (0–100)** ranks airports within each verdict:
 
 | Component | Default weight | Formula (each 0–1) |
 |-----------|---------------|--------------------|
-| Urgency | 50 | 1 − years to capacity / 15 |
+| Urgency | 50 | $1 - \dfrac{\text{years to capacity}}{15}$, clipped to 0–1 |
 | Terminal pressure | 30 | Mean of load factor (70%→0, 90%→1), delays (10%→0, 30%→1), taxi-out (10→0, 25 min→1), growth since 2019 (−20%→0, +20%→1) |
 | Scale | 20 | log10(boardings): 100k→0, 50M→1 |
 
