@@ -15,7 +15,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
 | 6 | MVP | 🔄 In progress: pipeline, scoring, agent with model fallback, chat and map on all 144 hubs ✅; memo, sliders, deploy ⬜ |
-| 7 | Evaluate | 🔄 In progress: manual chat testing round logged; NPIAS cross-check ⬜ |
+| 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |
 
@@ -117,8 +117,6 @@ Until we get answers, the assumptions are stated in the design doc.
 - regional population growth (Census);
 - nearby competing airports.
 
-**Planned need (FAA NPIAS):** the FAA's own estimate of development each airport needs over the next 5 years, in dollars. Used in the airport memo ("FAA already expects $X here") and as an independent check in step 7.
-
 **Working formula:** Opportunity Score = growth × pressure, adjusted for scale and mix. Capacity data is the main uncertainty and is stated openly.
 
 **Need now / need later (IATA demand trigger):** IATA's trigger is Trigger = Design Capacity / (1 + CAGR)^Lead Time. Rearranged per airport:
@@ -217,7 +215,6 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 After the fixes, the 4 example questions and the full test conversation (East Coast → constraints → LGA → compare DCA) answer on Azure in 3–9 s, with no flagged numbers.
 
 
-- [ ] Planned: check our ranking against FAA NPIAS planned development. Broad agreement is independent evidence that the scoring makes sense.
 
 ## 8. Production 📝
 

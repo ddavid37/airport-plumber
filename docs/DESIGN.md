@@ -116,7 +116,7 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 
 ## 6. Assumptions and uncertainty
 
-- **Capacity is the main uncertainty.** Runway capacity is an estimate (low confidence); terminal capacity has no public data, so terminal need is inferred from pressure proxies. Planned check: compare with FAA Capacity Profiles and FAA NPIAS planned development (step 7).
+- **Capacity is the main uncertainty.** Runway capacity is an estimate (low confidence); terminal capacity has no public data, so terminal need is inferred from pressure proxies. A cross-check against the FAA Capacity Profiles (PDF, 35 airports) would size the gap; not done yet.
 - **Build lead time = 5 years**, a stated assumption (IATA gives no value); adjustable.
 - **TAF is an FAA forecast**, unconstrained by capacity.
 - **Coverage gaps stay visible:** e.g. New Haven has no delay data (its airline doesn't report to BTS On-Time); such metrics are null with a reason.
