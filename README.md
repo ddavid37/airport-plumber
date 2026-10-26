@@ -16,4 +16,6 @@ Tests: `.venv/bin/python -m pytest`
 
 Work in progress. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
 
+Design (scoring, AI use, tradeoffs): [docs/DESIGN.md](docs/DESIGN.md).
+
 Data sources and their limits: [DATA.md](DATA.md).

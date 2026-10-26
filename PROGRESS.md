@@ -285,3 +285,4 @@ flowchart LR
 | Oct 26, 15:45 | Match airports on FAA code, map to IATA for BTS, alias renamed codes (DJT = PBI) | Matching on IATA put Glacier Park (GPI) in Colombia and Mesa (IWA) in Russia; Palm Beach changed code mid-window |
 | Oct 26, 15:45 | Data checks run in the build (completeness, schema, ranges, US-only); a failure writes no snapshot | DATA.md rule; catches wrong matches like the two above |
 | Oct 26, 15:45 | Agent finds airports with a `find_airport` tool instead of a list in the prompt | Listing 144 airports costs ~2-3k tokens per call and breaks Groq's 8k tokens/min |
+| Oct 26, 16:05 | Design doc in `docs/DESIGN.md`, built around one diagram that separates code (deterministic) from model reasoning | The assignment's core requirement; reviewers see the split at a glance |
