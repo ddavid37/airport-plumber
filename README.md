@@ -4,6 +4,10 @@
 
 [https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
 
+![Chat and map: comparing the Washington DC airports](screenshots/chat-and-map.jpg)
+
+![Airport popup: verdict, score breakdown and "Ask the agent"](screenshots/map-popup.jpg)
+
 A screening copilot for analysts at a firm that invests in US airport modernization. It finds the airports where passenger and flight demand already presses on (or will soon exceed) capacity, which is where a renovation or expansion is most likely to pay off, and explains why.
 
 - **Deterministic scoring** of the 144 FAA hub airports: a verdict (Need now / Need later / Not needed) and an Opportunity Score, every number with source and date.
