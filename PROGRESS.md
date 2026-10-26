@@ -158,4 +158,4 @@ Until we get answers, the assumptions are stated in the design doc.
 | Oct 26, 09:45 | Build deploy-ready from the start | Deployment drops to ~30–45 min at the end |
 | Oct 26, 10:14 | Main output = renovation need now + need later (years to saturation) | Matches the investor's real question: where is capacity short today, and where will it be |
 | Oct 26, 10:14 | Do not open or reuse other candidates' public repos for this assignment | Integrity: the solution must be our own work; differentiate on framing, transparency and UX |
-| Oct 26, 10:16 | One rulebook for AI coding agents: AGENTS.md (read by Cursor via .cursor/rules, and by Claude via CLAUDE.md) | Same integrity, build and guardrail rules for every agent |
+| Oct 26, 10:16 | One rulebook for AI coding agents: AGENTS.md (read by Claude via CLAUDE.md) | Same integrity, build and guardrail rules for every agent |
