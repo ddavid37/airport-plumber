@@ -4,7 +4,7 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 ## 1. Problem and scope
 
-- **Question:** where does demand already press on, or soon exceed, what an airport can handle? Airport revenue scales with passengers, so that is where renovation pays off.
+- **Question:** where does demand already press on, or soon exceed, what an airport can handle? Airport revenue scales with passengers, so that is where renovation is most likely to pay off.
 - **Scope:** the 144 FAA commercial hubs (30 large, 35 medium, 79 small): investment-scale airports with reliable data. Non-hub airports are out of scope.
 - **Output:** per airport, a verdict (**Need now / Need later / Not needed**) and an **Opportunity Score** (0–100), each broken down by factor, with source and as-of date.
 - **Not:** investment advice. It produces a shortlist with reasons; the decision stays with the analyst.
@@ -13,7 +13,7 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 ```mermaid
 flowchart TB
-    subgraph OFF["Offline, monthly (deterministic)"]
+    subgraph OFF["Offline, deterministic (refreshed manually; monthly job designed)"]
         SRC["Public sources<br/>FAA, TAF, OurAirports, BTS"] --> PIPE["Pipeline<br/>harmonize codes, aggregate"]
         PIPE --> CHK{"Data checks"}
         CHK -- pass --> SNAP[("airports.json<br/>144 hubs, source + as-of")]
@@ -35,7 +35,7 @@ flowchart TB
     class SRC,PIPE,CHK,SNAP,IN,TOOLS,SCORE,OUT det
 ```
 
-**Blue = plain code:** the same input always gives the same output, and every part is unit tested. **Yellow = the model:** it only chooses what to ask the tools and words the answer. It never calculates. The provider fallback around the model (section 4) is also code.
+**Blue = plain code:** the same input always gives the same output, and every part is unit tested. **Yellow = the model:** it only chooses what to ask the tools and words the answer. It never calculates. The provider fallback around the model (section 5) is also code.
 
 | Component | Where |
 |-----------|-------|
@@ -124,13 +124,13 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Choice | Gain | Cost / risk |
 |--------|------|-------------|
 | Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
-| Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at hubs with 4+ parallel runways; no terminal capacity data |
+| Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at the largest layouts (ATL, BOS, DFW, ORD); no terminal capacity data |
 | Commercial operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
 | Fixed scales for terminal pressure | Scores don't move when airports are added | Scale bounds are stated assumptions |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
 | Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
-| Azure OpenAI first, free tiers as fallback | Reliable and fast on student credit; still runnable with any free key | Free fallbacks run out in bursts and vary in quality (model shown per answer) |
+| Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
 | Small tool outputs (top 20, `find_airport`) | Fits free-tier token limits | One extra call to resolve names |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
@@ -145,8 +145,4 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 ## 8. Run
 
-```bash
-./run.sh
-```
-
-Opens on http://localhost:3000. Add the Azure OpenAI settings and/or a free `GROQ_API_KEY` to `.env` (Groq alone is enough to run it; it also powers voice input). Tests: `.venv/bin/python -m pytest`.
+Running and tests: see [README.md](README.md).
