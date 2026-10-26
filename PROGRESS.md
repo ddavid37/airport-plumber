@@ -59,6 +59,11 @@ Until we get answers, the assumptions are stated in the design doc.
 
 ## 3. Success ✅
 
+**Main output:** a renovation need indicator per airport, on two horizons:
+
+- **Need now:** demand already presses on today's capacity (pressure, delays, growth).
+- **Need later:** forecast demand reaches capacity within X years (**years to saturation**, from FAA TAF vs capacity).
+
 **For the analyst:**
 
 1. **Traceable:** every number has a source and an as-of date. The LLM never invents numbers.
@@ -97,7 +102,8 @@ Until we get answers, the assumptions are stated in the design doc.
 3. **Capacity** (hardest; no clean API):
    - runways (OurAirports);
    - FAA Airport Capacity Profiles (about 30 busiest airports);
-   - gate counts, if they can be found.
+   - gate counts, if they can be found;
+   - rule: capacity = min(airfield capacity, terminal capacity) (method from a SCAG constrained-airports study). Where only runway data exists, capacity is an estimate and flagged with lower confidence.
 4. **Pressure** (demand vs capacity; the core signal):
    - load factor (BTS T-100);
    - delays and cancellations (BTS On-Time Performance, FAA NAS Status live);
@@ -109,10 +115,20 @@ Until we get answers, the assumptions are stated in the design doc.
 **Nice to have:**
 
 - regional population growth (Census);
-- nearby competing airports;
-- projects already funded by FAA (NPIAS).
+- nearby competing airports.
+
+**Planned need (FAA NPIAS):** the FAA's own estimate of development each airport needs over the next 5 years, in dollars. Used in the airport memo ("FAA already expects $X here") and as an independent check in step 7.
 
 **Working formula:** Opportunity Score = growth × pressure, adjusted for scale and mix. Capacity data is the main uncertainty and is stated openly.
+
+### Prior art (checked Oct 26)
+
+- **No public tool** combines demand growth and capacity pressure into a transparent investment score with a chat agent and a map.
+- **Paid / consulting, not used:** OAG Analyser, Cirium (route-development analytics); IFS Copperleaf (capital planning software); NATS Airport Capacity Enhancement (consulting).
+- **Inspiration only, no data used:**
+  - DWU Consulting "Ask" (AI Q&A over US airport finance data): we adopt its rule "if a figure isn't in our data, say so instead of estimating".
+  - AvioBook (AWS) and Amadeus: natural-language agents calling structured data tools over aviation data. Confirms our architecture (LLM calls tools, never invents numbers).
+- **Other candidates' repos:** 30+ public repos for this same assignment exist on GitHub. We do not open or use them (see Decision log).
 
 ### Next
 
@@ -123,6 +139,8 @@ Until we get answers, the assumptions are stated in the design doc.
 ## 6. MVP ⬜
 
 ## 7. Evaluate ⬜
+
+- [ ] Planned: check our ranking against FAA NPIAS planned development. Broad agreement is independent evidence that the scoring makes sense.
 
 ## 8. Production ⬜
 
@@ -138,3 +156,5 @@ Until we get answers, the assumptions are stated in the design doc.
 | Oct 26, 09:31 | Hold the clarifying questions; aim for a slightly broader scope | Build an excellent solution that still serves the goal |
 | Oct 26, 09:36 | Interactive map linked to the chat | Strong impression on reviewers; makes this an analyst tool |
 | Oct 26, 09:45 | Build deploy-ready from the start | Deployment drops to ~30–45 min at the end |
+| Oct 26, 10:14 | Main output = renovation need now + need later (years to saturation) | Matches the investor's real question: where is capacity short today, and where will it be |
+| Oct 26, 10:14 | Do not open or reuse other candidates' public repos for this assignment | Integrity: the solution must be our own work; differentiate on framing, transparency and UX |
