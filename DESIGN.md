@@ -94,12 +94,11 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 - **Why need means revenue.** Airport revenue scales with traffic: aeronautical (landing fees, terminal rents, passenger facility charges) and non-aeronautical (parking, concessions). Unmet demand is traffic an expansion would unlock; terminal pressure (full flights, delays, long taxi-outs) is where a renovation improves revenue per passenger.
 - **Shown, not scored:** airline concentration (the top airline's share of departures). A dominant hub carrier is both a demand anchor and a risk if it shrinks the hub.
-- **Not in the data, needed before investing:**
+- **Not in the data, needed before investing** (the examples are general knowledge, not from our data, so they stay out of the score):
   - **Airport financials:** revenue and cost per passenger, debt, and the airline use agreement (residual or compensatory).
   - **Existing capital programs:** the need may already be funded (e.g. LGA's recent rebuild, JFK's terminal program).
   - **Deal structure:** US airports are publicly owned; private capital usually enters through terminal public-private partnerships or concessions.
   - **Physical and regulatory limits:** land, environmental review, slot controls (JFK, LGA, DCA).
-- **The examples above (LGA, JFK, slot controls) are general knowledge, not from our data.** They are likely true and matter for an investment decision, but nothing in the project sources them, so they stay out of the score (see the tradeoff in section 6).
 - **First questions for the client:** what "profitable" means to them (return on capital, revenue growth), the horizon, which investment forms they can use, and their tolerance for hub-carrier risk.
 
 ## 5. Where and how AI is used
@@ -132,12 +131,10 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
 | Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at the largest layouts (ATL, BOS, DFW, ORD); no terminal capacity data |
 | Commercial operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
-| Fixed scales for terminal pressure | Scores don't move when airports are added | Scale bounds are stated assumptions |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
 | Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
-| Small tool outputs (top 20, `find_airport`) | Fits free-tier token limits | One extra call to resolve names |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty
