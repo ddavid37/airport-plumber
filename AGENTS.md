@@ -21,6 +21,7 @@ Applies to every AI that writes code or docs in this repo (Cursor, Claude Code, 
 - Never commit secrets. Only `.env.example` is tracked.
 - Small commits with clear messages.
 - Markdown files are clear and short, when possible.
+- Prefer a simple diagram (Mermaid) over long text where it explains better.
 
 ## C. Guardrails for the product agent (outline; detailed in step 6)
 

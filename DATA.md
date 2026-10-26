@@ -33,29 +33,24 @@ The data behind the scores, and its limits. Verified Oct 26, 2026 against our te
 
 ```mermaid
 flowchart LR
-    subgraph Monthly["Monthly refresh (offline)"]
-        SRC["Public sources<br/>FAA · BTS · OurAirports"] --> PIPE["Pipeline<br/>extract → harmonize →<br/>aggregate → compute"]
-        PIPE --> CHECK{"Checks pass?"}
+    subgraph SRC["Public sources"]
+        S1["FAA enplanements"]
+        S2["FAA TAF"]
+        S3["OurAirports runways"]
+        S4["FAA capacity table"]
+        S5["BTS T-100"]
+        S6["BTS On-Time"]
+        S7["FAA NPIAS (check only)"]
     end
-    CHECK -- yes --> SNAP[("data/airports.json<br/>one row per hub")]
-    CHECK -- no --> KEEP["Keep previous snapshot"]
-    SNAP --> TOOLS["Agent tools"]
-    NAS["FAA NAS Status<br/>(live, context only)"] -.-> TOOLS
-    TOOLS --> AGENT["Chat agent"] --> UI["Chat + map"]
+    SRC --> PIPE["Offline pipeline<br/>Extract → Harmonize →<br/>Aggregate → Compute<br/>+ validation"]
+    PIPE -- "monthly PR,<br/>human review" --> SNAP[("data/airports.json<br/>1 row per hub<br/>source + as-of")]
+    SNAP --> AGENT["Agent + Map"]
+    NAS["FAA NAS Status"] -. "live, context only,<br/>not in score" .-> AGENT
 ```
 
-**Snapshot layer.** An offline pipeline runs extract → harmonize → aggregate → compute and writes `data/airports.json`: one row per hub, every metric with source and as-of date. It serves every request until the next refresh.
-
-- **Harmonize:** one airport code, aligned years and months, clear units.
-- **Aggregate:** e.g. a month of flight rows becomes one row per airport.
-
-**Refresh.**
-
-- **MVP:** one local command rebuilds the snapshot.
-- **Production:** a monthly scheduled GitHub Actions workflow (plus a manual button) runs the pipeline and validation checks (all hubs present, sane ranges, newer as-of dates), then opens a pull request with a what-changed summary. A person merges it; Vercel redeploys.
-- **If a check fails,** the old file stays live. Each snapshot is a git commit, so any past ranking can be reproduced.
-
-**Live layer.** FAA NAS Status is fetched at question time with a ~2-minute cache. It is context only, never used in the score. If it's down, the app says "live status unavailable".
+- **Harmonize:** one airport code, aligned years and months, clear units. **Aggregate:** e.g. a month of flights → one row per airport.
+- **Refresh:** one local command for the MVP. In production, a monthly GitHub Actions job (plus a manual button) runs the pipeline and checks (all hubs present, sane ranges, newer as-of dates) and opens a PR with a what-changed summary; after merge, Vercel redeploys. If a check fails, the old file stays live.
+- **Live layer:** ~2-minute cache. If it's down, the app says "live status unavailable".
 
 ## Open issues
 
