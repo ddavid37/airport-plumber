@@ -13,7 +13,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 2 | Clarify | ⏸️ Parked (questions to send later) |
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
-| 5 | Decompose | 🔄 In progress (data verified; capacity method next) |
+| 5 | Decompose | 🔄 In progress (data and capacity method set; scoring design next) |
 | 6 | MVP | ⬜ Not started |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | ⬜ Not started |
@@ -133,7 +133,7 @@ Until we get answers, the assumptions are stated in the design doc.
 ### Next
 
 - [x] Check which data sources are actually available (live API or download) and what fields they provide. Results in [DATA.md](DATA.md): 7 of 9 verified as tables or APIs; FAA Capacity Profiles and the FAA runway capacity table (AC 150/5060-5) are PDF only.
-- [ ] Decide the capacity method (see DATA.md "Open issues").
+- [x] Decide the capacity method: runway-layout estimate (FAA ASV) + cross-check vs FAA Capacity Profiles (see [DATA.md](DATA.md) "Key assumptions").
 - [ ] Design the scoring together.
 - [ ] Define the components: data layer, scoring, agent tools, chat, map.
 
@@ -162,3 +162,4 @@ Until we get answers, the assumptions are stated in the design doc.
 | Oct 26, 10:16 | One rulebook for AI coding agents: AGENTS.md (read by Claude via CLAUDE.md) | Same integrity, build and guardrail rules for every agent |
 | Oct 26, 10:40 | Add DATA.md documenting sources and limits | Make assumptions and uncertainty explicit, as the assignment requires |
 | Oct 26, 10:55 | Data sources verified; none dropped. Capacity Profiles and AC 150/5060-5 marked as gaps (PDF only) | All demand, forecast, traffic, delay and NPIAS data is available as tables; capacity is the weak spot |
+| Oct 26, 10:57 | Capacity = runway-layout estimate (FAA ASV) + cross-check vs FAA Capacity Profiles | Covers every airport with one explainable method; check follows IATA's independent-review practice |

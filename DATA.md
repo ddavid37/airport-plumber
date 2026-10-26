@@ -18,14 +18,18 @@ The data behind the scores, and its limits. Verified Oct 26, 2026 against our te
 
 ## Key assumptions
 
-- **Capacity = min(airfield, terminal)** (SCAG constrained-airports rule).
+- **Capacity = min(airfield, terminal)** (SCAG constrained-airports rule). IATA agrees: capacity is set by the weakest link ([IATA, Demand Triggers for Airport Investments](https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf)).
+- **Capacity method (decided):**
+  - **A. Estimate for every airport:** runway layout from OurAirports → FAA Annual Service Volume (AC 150/5060-5, Figure 2-1). About 20 values transcribed by hand, page cited. Flagged as an estimate.
+  - **C. Cross-check:** compare A with the FAA Capacity Profiles for LAX, SFO, BOS and SNA; report the gap in step 7. This follows IATA's practice of independently reviewing capacity before trusting it.
+- **Each subsystem in its own unit** (IATA): airfield capacity is compared with TAF **operations**, not passengers; terminals with passengers.
 - **Terminal capacity has no public dataset.** Capacity is airfield-only and flagged lower confidence.
+- **Build lead time is an assumption.** IATA's trigger uses lead time (years), but gives no values. Stated as an assumption until sourced.
 - **Dated snapshot.** Data is fetched by a script; as-of dates are shown in the app.
 - **Missing data stays missing.** Never imputed (see [AGENTS.md](AGENTS.md)).
 
 ## Open issues
 
-- **Capacity method** (decision pending): runway layout → FAA Annual Service Volume, with Capacity Profiles as a cross-check where they exist.
 - **TAF `SER_VOL` field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
 - **Anchorage is a cargo hub.** Passenger long-haul share alone understates its traffic mix; T-100 freight is available.
 
