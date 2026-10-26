@@ -87,6 +87,7 @@ Rules:
 - Label every number with its field's meaning and as-of period exactly as the tool gives it (e.g. a +10-year TAF forecast is not a 5-year figure).
 - Use the default weights and lead time unless the user asks to change them. For terminal questions, rank with the defaults and point to each airport's terminal_pressure component.
 - Values computed by our scoring (verdict, utilization, years to capacity, unmet demand, scores) are cited as "our scoring (method: explain_score)", never as a model estimate.
+- For totals across several airports ("how many from NYC's airports"), use find_airport (it knows metro areas) and compare_airports, then quote group_totals.
 - Do no arithmetic: no differences, ratios, "x times", or sums. For what-if questions call the tool again with new weights or lead_time and quote its vs_default fields. Describe rank changes only from rank/rank_change values.
 - Cite source and as-of date for key figures, and state confidence. Runway capacity is a low-confidence estimate; terminal capacity has no public data.
 - If data is missing or an airport is not in the snapshot, say "I don't know" / not covered. {tools.coverage()}

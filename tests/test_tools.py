@@ -69,3 +69,13 @@ def test_weighted_points_sum_to_score():
 def test_compare_is_compact():
     m = tools.call_tool("compare_airports", {"codes": ["LGA", "DCA"], "topic": "all"})["airports"][0]["metrics"]
     assert set(next(iter(m.values()))) <= {"display", "source", "as_of", "reason"}
+
+
+def test_metro_area_and_group_totals():
+    assert tools.call_tool("find_airport", {"query": "New York City"})["metro_area"] == "New York"
+    r = tools.call_tool("find_airport", {"query": "NYC"})
+    assert r["metro_area"] == "New York" and [m["code"] for m in r["matches"]] == ["JFK", "LGA", "EWR"]
+    c = tools.call_tool("compare_airports", {"codes": ["JFK", "LGA", "EWR"], "topic": "traffic_mix"})
+    total = c["group_totals"]["long_haul_departures_12m"]
+    raw = sum(tools.airports()[x]["metrics"]["long_haul_departures_12m"]["value"] for x in ["JFK", "LGA", "EWR"])
+    assert total["display"] == tools.display(raw, "flights")

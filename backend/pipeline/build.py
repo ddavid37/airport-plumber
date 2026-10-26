@@ -346,6 +346,8 @@ def build(codes: list[str] | None = None) -> dict[str, Any]:
                                               note=f"Departing passengers on segments >= {LONG_HAUL_MILES:,} miles")
         m["departures_12m"] = metric(_get(t100, code, "departures"), "flights", "bts_t100", t100_as_of, "high",
                                      note="Departures performed, passenger and cargo")
+        m["long_haul_departures_12m"] = metric(_get(t100, code, "long_haul_departures"), "flights", "bts_t100", t100_as_of, "high",
+                                               note=f"Departing flights (passenger and cargo) on segments >= {LONG_HAUL_MILES:,} miles")
         m["long_haul_departures_share_12m"] = metric(_get(t100, code, "long_haul_departures_share"), "fraction", "bts_t100", t100_as_of, "high",
                                                      note=f"Share of all departing flights (passenger and cargo) on segments >= {LONG_HAUL_MILES:,} miles")
         m["long_haul_pax_departures_share_12m"] = metric(_get(t100, code, "long_haul_pax_departures_share"), "fraction", "bts_t100", t100_as_of, "high",

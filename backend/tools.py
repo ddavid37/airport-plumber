@@ -45,7 +45,7 @@ TOPICS = {
                "passengers_departing_12m"],
     "capacity": ["runway_config", "runway_capacity", "runway_capacity_heavy_mix", "taf_commercial_operations_base",
                  "taf_operations_base"],
-    "traffic_mix": ["long_haul_departures_share_12m", "long_haul_pax_departures_share_12m", "long_haul_pax_share_12m",
+    "traffic_mix": ["long_haul_departures_12m", "long_haul_departures_share_12m", "long_haul_pax_departures_share_12m", "long_haul_pax_share_12m",
                     "departures_12m", "freight_departing_12m", "long_haul_freight_share_12m"],
 }
 
@@ -257,7 +257,13 @@ def compare_airports(codes: list[str], topic: str = "all", weights: dict[str, fl
         a = check_code(c)
         out.append({**identity(a), "score": score_view(scoring.score_airport(a, w, lt)),
                     "metrics": {k: compact_view(a["metrics"][k]) for k in keys if k in a["metrics"]}})
-    return {"topic": topic, "airports": out, "map": {"highlight": [a["code"] for a in out]}}
+    totals = {}
+    for k in SUMMABLE:
+        metrics = [airports()[a["code"]]["metrics"].get(k) for a in out]
+        if k in keys and all(m and m["value"] is not None for m in metrics):
+            totals[k] = {"display": display(sum(m["value"] for m in metrics), metrics[0]["unit"]),
+                         "airports": [a["code"] for a in out]}
+    return {"topic": topic, "airports": out, "group_totals": totals, "map": {"highlight": [a["code"] for a in out]}}
 
 
 def explain_score(code: str, weights: dict[str, float] | None = None, lead_time: float | None = None) -> dict[str, Any]:
@@ -286,9 +292,18 @@ def explain_score(code: str, weights: dict[str, float] | None = None, lead_time:
     }
 
 
+# Multi-airport metro areas (fixed list): a city name alone misses e.g. Newark for New York.
+METROS = {"new york": ["JFK", "LGA", "EWR"], "washington": ["DCA", "IAD", "BWI"],
+          "chicago": ["ORD", "MDW"], "bay area": ["SFO", "OAK", "SJC"]}
+# Counts that can be added up across airports; compare_airports returns their totals.
+SUMMABLE = ["departures_12m", "long_haul_departures_12m", "passengers_departing_12m", "freight_departing_12m",
+            "enplanements_latest"]
+
 # Common names that are not substrings of the FAA city field.
 PLACE_ALIASES = {"la": "los angeles", "nyc": "new york", "sf": "san francisco", "dc": "washington",
-                 "vegas": "las vegas", "philly": "philadelphia", "hartford": "windsor locks"}
+                 "vegas": "las vegas", "philly": "philadelphia", "hartford": "windsor locks",
+                 "new york city": "new york", "washington dc": "washington", "washington, dc": "washington",
+                 "san francisco bay area": "bay area"}
 
 
 def find_airport(query: str) -> dict[str, Any]:
@@ -297,6 +312,9 @@ def find_airport(query: str) -> dict[str, Any]:
     if not q:
         raise ToolError("Empty query")
     q = PLACE_ALIASES.get(q, q)
+    if q in METROS:
+        hits = [{**identity(airports()[c]), "iata": airports()[c].get("iata")} for c in METROS[q] if c in airports()]
+        return {"query": query, "metro_area": q.title(), "matches": hits, "map": {"highlight": [h["code"] for h in hits]}}
     ranked = []
     for a in airports().values():
         codes = {a["code"].lower(), (a.get("iata") or "").lower()}

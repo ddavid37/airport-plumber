@@ -212,6 +212,7 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | `<br>` inside tables | Prompt: no HTML |
 | All providers failed: Gemini free tier is 20 requests/day, Groq rejected a 10k-token request (8k/min), OpenRouter timed out | Azure OpenAI first in the chain; history trimmed; compact compare results; retry with a shorter history on "too large" |
 | "East Coast" mapped to Mid-Atlantic only | `East Coast` region (ME to FL) |
+| "Long-haul flights from NYC's airports": model multiplied share × departures itself (flagged), and "NYC" missed Newark | Long-haul departure count stored; `compare_airports` returns group totals; `find_airport` knows 4 metro areas (New York, Washington, Chicago, Bay Area) |
 
 After the fixes, the 4 example questions and the full test conversation (East Coast → constraints → LGA → compare DCA) answer on Azure in 3–9 s, with no flagged numbers.
 
