@@ -106,7 +106,7 @@ Until we get answers, the assumptions are stated in the design doc.
    - rule: capacity = min(airfield capacity, terminal capacity) (method from a SCAG constrained-airports study). Where only runway data exists, capacity is an estimate and flagged with lower confidence.
 4. **Pressure** (demand vs capacity; the core signal):
    - load factor (BTS T-100);
-   - delays and cancellations (BTS On-Time Performance, FAA NAS Status live);
+   - delays and cancellations over time (BTS On-Time Performance);
    - passengers per runway.
 5. **Traffic mix:**
    - long-haul and international share (higher revenue per passenger);
@@ -152,6 +152,7 @@ Until we get answers, the assumptions are stated in the design doc.
 1. **Runway utilization now** = annual operations / runway capacity (method A).
 2. **Years to capacity** = ln(capacity / operations) / ln(1 + CAGR), CAGR from the TAF operations forecast.
 3. **Terminal pressure signal** = passenger growth since 2019, load factor, delays, taxi-out. A signal, not a capacity measure.
+4. **Congestion over time** (BTS On-Time) = delay % and taxi-out trend (2019 vs latest 12 months), seasonality, worst-month delay %.
 
 **Verdict (IATA trigger, lead time default 5 years):**
 
@@ -178,11 +179,10 @@ Until we get answers, the assumptions are stated in the design doc.
 | **Data pipeline** | Offline: download → harmonize → aggregate → compute → write one snapshot | `backend/pipeline/` → `data/airports.json` |
 | **Snapshot** | ~400 hubs × ~30 columns, < 1 MB; every metric with source and as-of date | `data/airports.json` |
 | **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
-| **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, `get_live_status`, map actions | `backend/tools.py` |
+| **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
 | **Agent** | OpenAI tool calling (`gpt-4.1-mini`): picks tools, explains, cites; never calculates. Input/output guardrails | `backend/agent.py` |
 | **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
 | **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
-| **Live layer** | FAA NAS Status at question time; short cache; context only, never in the score | `backend/live.py` |
 
 See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
@@ -204,6 +204,8 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 ## 9. Iterate ⬜
 
+- Optional: FAA NAS Status as a live "right now" badge (context only).
+
 ---
 
 ## Decision log
@@ -222,3 +224,4 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | Oct 26, 10:57 | Capacity = runway-layout estimate (FAA ASV) + cross-check vs FAA Capacity Profiles | Covers every airport with one explainable method; check follows IATA's independent-review practice |
 | Oct 26, 11:00 | Lead time default 5 years (assumption, slider); scope = FAA large/medium/small hubs | Daniel's call; hubs are investment-scale and have reliable data |
 | Oct 26, 11:12 | Precomputed monthly snapshot (`airports.json`) + thin live layer; tool calling, not RAG | Fast, reproducible, traceable and deployable; live data adds context without changing scores |
+| Oct 26, 11:22 | Drop FAA NAS Status from the MVP; add congestion over time from BTS On-Time | A one-moment delay snapshot says nothing about long-term need; trends do. NAS parked for step 9 |

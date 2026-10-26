@@ -13,7 +13,6 @@ The data behind the scores, and its limits. Verified Oct 26, 2026 against our te
 | [FAA AC 150/5060-5](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5060_5.pdf) (Annual Service Volume per runway layout) | Standard annual capacity per runway configuration | Scanned PDF (1983, Change 2 1995) | Static | Old; OCR is partly garbled, so some values need manual reading | ⚠️ Partial: table found, values to transcribe |
 | [BTS T-100 Segment](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FMG) (all carriers) | Load factor, routes, distance (long-haul share, map arcs), freight | Scripted download from the TranStats form, per month | Monthly (latest Jul 2026) | US carriers plus foreign carriers to/from the US | ✅ Verified |
 | [BTS On-Time Performance](https://transtats.bts.gov/PREZIP/) | Delays, cancellations, taxi-out time (congestion) | Monthly zip (~30 MB each) | Monthly (latest Aug 2026) | Reporting carriers only (large airlines); domestic flights | ✅ Verified |
-| [FAA NAS Status](https://nasstatus.faa.gov/api/airport-status-information) | Live delays, ground stops, closures | Live API (XML), no key | Real time | A snapshot only; not in the score, shown as live context | ✅ Verified |
 | [FAA NPIAS 2025–2029](https://www.faa.gov/airports/planning_capacity/npias/current) | Independent check of our ranking (5-year development estimate, $) | Excel (Appendix A) | Every 2 years | Not an input to the score | ✅ Verified |
 
 ## Key assumptions
@@ -50,12 +49,11 @@ flowchart LR
     KEEP --> ALERT["Alert<br/>(GitHub email)"]
     ALERT -. "retry next run" .-> PIPE
     SNAP --> AGENT["Agent + Map"]
-    NAS["FAA NAS Status<br/>(live delays and ground stops)"] -. "fetched per question;<br/>shown as context;<br/>never in the score" .-> AGENT
 ```
 
 - **Harmonize:** one airport code, aligned years and months, clear units. **Aggregate:** e.g. a month of flights → one row per airport.
 - **Refresh:** one local command for the MVP; in production a monthly GitHub Actions job (plus a manual button). After merge, Vercel redeploys.
-- **Live layer:** ~2-minute cache. If it's down, the app says "live status unavailable".
+- **Congestion over time:** from BTS On-Time, not a live feed: delay % and taxi-out trend (2019 vs latest 12 months), seasonality, and worst-month delay %.
 
 **Data input checks**
 
@@ -77,3 +75,4 @@ flowchart LR
 - **OpenSky:** rate limits, and adds little beyond BTS.
 - **Census:** regional growth is already reflected in passenger growth and the TAF.
 - **OAG, Cirium:** paid.
+- **FAA NAS Status (live delays):** verified, but a single moment of delays says nothing about long-term need. Congestion over time comes from BTS On-Time instead. Parked for step 9.
