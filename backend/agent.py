@@ -23,39 +23,48 @@ from backend import guardrails, tools
 
 MAX_TOOL_ROUNDS = 6
 MAX_MESSAGE_CHARS = 2000
-MAX_PAST_ANSWER_CHARS = 4000  # older answers are shortened to save tokens
-MAX_HISTORY = 20
+MAX_PAST_ANSWER_CHARS = 1500  # older answers are shortened to save tokens
+MAX_HISTORY = 8
 RETRIES = 1  # one quick retry on 5xx, then fall back to the next provider
 COOLDOWN_SECONDS = 300  # skip a provider this long after a quota or auth error
 
 
 @dataclass(frozen=True)
 class Provider:
-    url: str
+    url: str | None  # None: built from url_var (Azure endpoints are per resource)
     key_vars: tuple[str, ...]
     model_var: str
     default_model: str
+    url_var: str | None = None
+    auth: str = "bearer"  # "bearer" or "api-key" (Azure)
 
 
-# All three speak the OpenAI chat-completions format, so one code path serves them.
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+GEMINI_KEYS = ("GEMINI_API_KEY", "DEFAULT_GEMINI_API_KEY")
+
+# All speak the OpenAI chat-completions format, so one code path serves them.
+# Each Gemini model has its own free daily quota, hence two entries.
 PROVIDERS = {
-    "gemini": Provider("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                       ("GEMINI_API_KEY", "DEFAULT_GEMINI_API_KEY"), "GEMINI_MODEL", "gemini-2.5-flash"),
+    "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
+                      url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
+    "gemini": Provider(GEMINI_URL, GEMINI_KEYS, "GEMINI_MODEL", "gemini-2.5-flash"),
+    "gemini3": Provider(GEMINI_URL, GEMINI_KEYS, "GEMINI3_MODEL", "gemini-3-flash-preview"),
     "groq": Provider("https://api.groq.com/openai/v1/chat/completions",
                      ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
     "openrouter": Provider("https://openrouter.ai/api/v1/chat/completions",
                            ("OPENROUTER_API_KEY",), "OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free"),
 }
-DEFAULT_ORDER = "gemini,groq,openrouter"
+DEFAULT_ORDER = "azure,gemini,gemini3,groq,openrouter"
 _cooldown_until: dict[str, float] = {}
 
 
 class ProviderUnavailable(RuntimeError):
     """The provider could not answer (quota, auth, server error); try the next one."""
 
-    def __init__(self, message: str, cooldown: bool = False):
+    def __init__(self, message: str, cooldown: bool = False, too_large: bool = False):
         super().__init__(message)
         self.cooldown = cooldown
+        self.too_large = too_large
 
 
 def _env() -> dict[str, str]:
@@ -86,32 +95,57 @@ Rules:
 - Method: verdict from the IATA demand trigger (years to runway capacity vs a 5-year build lead time); Opportunity Score 0-100 = weighted urgency 50 (runway capacity timing) + terminal 30 (congestion: load factor, delays, taxi-out, growth since 2019) + scale 20 (passenger volume); adjustable. "Drop congestion" means terminal = 0. "Unmet demand" = forecast commercial operations at the lead time above runway capacity.
 - If the question needs data we don't have (e.g. land, airspace, local politics, costs), say so plainly, then offer what the data does show. Do not guess.
 - Use the tool's own definitions of terms (e.g. years to capacity = years until operations reach runway capacity).
-- Format in Markdown (headings, lists, tables are rendered). Be concise: a short answer, then the key numbers, then assumptions and caveats."""
+- For an airport's score breakdown, quote weighted_points (each component's points); never multiply weights yourself.
+- When a question goes beyond our data (e.g. an airport's site, land, geography, known projects), first say what the data lacks, then add a final section headed "General context (not from our data, unverified)": brief, qualitative, no numbers, only what you are confident about. Never mix it with the data sections.
+- Format in Markdown (headings, lists, tables are rendered). No HTML tags (no <br>); put long cell text in a list under the table. Be concise: a short answer, then the key numbers, then assumptions and caveats."""
 
 
-def configured_providers(env: dict[str, str]) -> list[tuple[str, str, str, Provider]]:
-    """(name, key, model, provider) in fallback order, for providers with a key."""
+def azure_url(endpoint: str) -> str:
+    """Chat-completions URL from an Azure OpenAI endpoint, with or without /openai/v1."""
+    base = endpoint.strip().rstrip("/")
+    if not base.endswith("/openai/v1"):
+        base += "/openai/v1"
+    return base + "/chat/completions"
+
+
+@dataclass(frozen=True)
+class Configured:
+    name: str
+    key: str
+    model: str
+    url: str
+    provider: Provider
+
+
+def configured_providers(env: dict[str, str]) -> list[Configured]:
+    """Providers in fallback order that have a key (and an endpoint, for Azure)."""
     out = []
     for name in (env.get("LLM_PROVIDERS") or DEFAULT_ORDER).split(","):
         name = name.strip().lower()
         p = PROVIDERS.get(name)
-        key = next((env[v] for v in p.key_vars if env.get(v)), None) if p else None
-        if p and key:
-            out.append((name, key, env.get(p.model_var) or p.default_model, p))
+        if not p:
+            continue
+        key = next((env[v] for v in p.key_vars if env.get(v)), None)
+        url = p.url or (azure_url(env[p.url_var]) if env.get(p.url_var or "") else None)
+        if key and url:
+            out.append(Configured(name, key, env.get(p.model_var) or p.default_model, url, p))
     return out
 
 
-def _complete(p: Provider, key: str, model: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
+def _complete(c: Configured, messages: list[dict[str, Any]]) -> dict[str, Any]:
     """One chat completion. Raises ProviderUnavailable when the provider can't answer."""
+    headers = {"api-key": c.key} if c.provider.auth == "api-key" else {"Authorization": f"Bearer {c.key}"}
     for attempt in range(RETRIES + 1):
         try:
-            r = requests.post(p.url, headers={"Authorization": f"Bearer {key}"}, timeout=90,
-                              json={"model": model, "messages": messages, "tools": tools.TOOL_SCHEMAS, "temperature": 0})
+            r = requests.post(c.url, headers=headers, timeout=90,
+                              json={"model": c.model, "messages": messages, "tools": tools.TOOL_SCHEMAS, "temperature": 0})
         except requests.RequestException as e:
             raise ProviderUnavailable(f"network error: {e}") from e
         if r.status_code >= 500 and attempt < RETRIES:
             time.sleep(2)
             continue
+        if r.status_code == 413:
+            raise ProviderUnavailable("request too large for this provider's token limit", too_large=True)
         if r.status_code in (401, 402, 403, 429):
             raise ProviderUnavailable(f"HTTP {r.status_code} (quota or key)", cooldown=True)
         if r.status_code != 200:
@@ -123,13 +157,13 @@ def _complete(p: Provider, key: str, model: str, messages: list[dict[str, Any]])
     raise ProviderUnavailable("server error after retry")
 
 
-def _run_turn(p: Provider, key: str, model: str, history: list[dict[str, str]]) -> dict[str, Any]:
+def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     """The tool loop on one provider, from the start of the turn."""
     messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt()}, *history]
     trace: list[dict[str, Any]] = []
     highlight: list[str] = []
     for _ in range(MAX_TOOL_ROUNDS):
-        msg = _complete(p, key, model, messages)
+        msg = _complete(c, messages)
         calls = msg.get("tool_calls") or []
         if not calls:
             reply = (msg.get("content") or "").strip()
@@ -140,18 +174,24 @@ def _run_turn(p: Provider, key: str, model: str, history: list[dict[str, str]]) 
             return {"reply": reply, "map": {"highlight": highlight}, "tool_calls": trace,
                     "unverified_numbers": guardrails.unverified_numbers(reply, evidence)}
         messages.append({"role": "assistant", "content": msg.get("content"), "tool_calls": calls})
-        for c in calls:
-            name = c["function"]["name"]
+        for call in calls:
+            name = call["function"]["name"]
             try:
-                args = json.loads(c["function"].get("arguments") or "{}")
+                args = json.loads(call["function"].get("arguments") or "{}")
             except json.JSONDecodeError:
                 args = {}
             result = tools.call_tool(name, args)
             highlight = result.get("map", {}).get("highlight", highlight)
             trace.append({"name": name, "args": args, "error": result.get("error")})
-            messages.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(result)})
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)})
     return {"reply": "I could not finish this answer within the tool-call limit.", "map": {"highlight": highlight},
             "tool_calls": trace, "unverified_numbers": []}
+
+
+def short_history(history: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The last answer (trimmed) and the question: for providers with small token limits."""
+    tail = history[-2:]
+    return [{**m, "content": m["content"][:800]} if m["role"] == "assistant" else m for m in tail]
 
 
 def chat(history: list[dict[str, str]]) -> dict[str, Any]:
@@ -168,17 +208,21 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
         return {"reply": "The agent is not configured: add a GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY to .env.",
                 "map": {}, "tool_calls": [], "model": None, "fallbacks": []}
     fallbacks = []
-    for name, key, model, p in providers:
-        if _cooldown_until.get(name, 0) > time.time():
-            fallbacks.append({"provider": name, "error": "skipped (cooling down after a quota or key error)"})
+    for c in providers:
+        if _cooldown_until.get(c.name, 0) > time.time():
+            fallbacks.append({"provider": c.name, "error": "skipped (cooling down after a quota or key error)"})
             continue
-        try:
-            out = _run_turn(p, key, model, history)
-            return {**out, "model": f"{name}/{model}", "fallbacks": fallbacks}
-        except ProviderUnavailable as e:
-            if e.cooldown:
-                _cooldown_until[name] = time.time() + COOLDOWN_SECONDS
-            fallbacks.append({"provider": name, "error": str(e)})
+        for attempt_history in (history, short_history(history)):
+            try:
+                out = _run_turn(c, attempt_history)
+                return {**out, "model": f"{c.name}/{c.model}", "fallbacks": fallbacks}
+            except ProviderUnavailable as e:
+                if e.too_large and attempt_history is history and len(history) > 1:
+                    continue  # once more on this provider with a shorter history
+                if e.cooldown:
+                    _cooldown_until[c.name] = time.time() + COOLDOWN_SECONDS
+                fallbacks.append({"provider": c.name, "error": str(e)})
+                break
     detail = "; ".join(f"{f['provider']}: {f['error']}" for f in fallbacks)
     return {"reply": f"All model providers are unavailable right now ({detail}). Please try again in a few minutes.",
             "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks}

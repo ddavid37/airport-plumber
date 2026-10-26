@@ -15,7 +15,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
 | 6 | MVP | 🔄 In progress: pipeline, scoring, agent with model fallback, chat and map on all 144 hubs ✅; memo, sliders, deploy ⬜ |
-| 7 | Evaluate | ⬜ Not started |
+| 7 | Evaluate | 🔄 In progress: manual chat testing round logged; NPIAS cross-check ⬜ |
 | 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |
 
@@ -87,7 +87,7 @@ Until we get answers, the assumptions are stated in the design doc.
   - BTS data lags about 3 months.
   - OpenSky has rate limits.
 - **Map:** MapLibre or deck.gl. They are free and need no token. Mapbox and Palantir are out.
-- **LLM:** free tiers, tried in order with fallback: Gemini `gemini-2.5-flash` → Groq `openai/gpt-oss-120b` (1,000 requests/day, 8k tokens/min) → OpenRouter `nvidia/nemotron-3.5-super-vl:free` (50 requests/day). Set in `.env`.
+- **LLM:** tried in order with fallback: Azure OpenAI `gpt-4.1-mini` (student credit; 2,500 requests and 2.5M tokens/min) → Gemini `gemini-2.5-flash` (free, 20 requests/day) → Gemini `gemini-3-flash-preview` (separate free quota) → Groq `openai/gpt-oss-120b` (free, 8k tokens/min) → OpenRouter `nvidia/nemotron-3.5-super-vl:free` (50 requests/day). Set in `.env`.
 - **Run:** the reviewer must be able to run it with one command. Build it deploy-ready so it can be deployed (Vercel) at the end.
 - **Repo:** private, at github.com/ddavid37/airport-plumber.
 
@@ -199,7 +199,22 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 - [x] Widen to all 144 hubs (`--all-hubs`, 85 s build, data checks pass). `find_airport` tool resolves city names.
 - [ ] Memo and sliders.
 
-## 7. Evaluate ⬜
+## 7. Evaluate 🔄
+
+### Manual chat testing (Daniel, Oct 26, from ~16:10)
+
+| Found | Fix |
+|-------|-----|
+| Follow-ups failed ("Error: [object Object]"): the API rejected the agent's own long answers (> 2,000 chars) | Limit applies to user messages only; readable errors |
+| Tables, `**`, `###` showed as raw text | Markdown rendering (`react-markdown` + `remark-gfm`) |
+| "What holds these airports back?" needs data we don't have | Says so plainly; general knowledge only in a labelled "General context (not from our data, unverified)" section, no numbers |
+| Model computed score points itself (0.72 × 30); output check flagged them | `explain_score` returns `weighted_points` |
+| `<br>` inside tables | Prompt: no HTML |
+| All providers failed: Gemini free tier is 20 requests/day, Groq rejected a 10k-token request (8k/min), OpenRouter timed out | Azure OpenAI first in the chain; history trimmed; compact compare results; retry with a shorter history on "too large" |
+| "East Coast" mapped to Mid-Atlantic only | `East Coast` region (ME to FL) |
+
+After the fixes, the 4 example questions and the full test conversation (East Coast → constraints → LGA → compare DCA) answer on Azure in 3–9 s, with no flagged numbers.
+
 
 - [ ] Planned: check our ranking against FAA NPIAS planned development. Broad agreement is independent evidence that the scoring makes sense.
 
@@ -286,3 +301,5 @@ flowchart LR
 | Oct 26, 15:45 | Data checks run in the build (completeness, schema, ranges, US-only); a failure writes no snapshot | DATA.md rule; catches wrong matches like the two above |
 | Oct 26, 15:45 | Agent finds airports with a `find_airport` tool instead of a list in the prompt | Listing 144 airports costs ~2-3k tokens per call and breaks Groq's 8k tokens/min |
 | Oct 26, 16:05 | Design doc in `docs/DESIGN.md`, built around one diagram that separates code (deterministic) from model reasoning | The assignment's core requirement; reviewers see the split at a glance |
+| Oct 26, 16:55 | Azure OpenAI `gpt-4.1-mini` first in the LLM chain (Azure for Students credit) | Free tiers ran out during one test conversation; Azure gives 2,500 requests/min at ~$0.004/question. Free providers stay as fallback |
+| Oct 26, 16:55 | General knowledge allowed only in a labelled "General context (not from our data, unverified)" section, no numbers | Daniel's call (option B): more helpful for questions the data can't answer, and kept visibly separate from sourced figures |

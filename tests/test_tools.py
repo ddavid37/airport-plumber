@@ -59,3 +59,13 @@ def test_find_airport_by_city_and_code():
 def test_find_airport_prefers_exact_matches_and_aliases():
     assert [m["code"] for m in tools.call_tool("find_airport", {"query": "LA"})["matches"]] == ["LAX"]
     assert [m["code"] for m in tools.call_tool("find_airport", {"query": "Hartford"})["matches"]] == ["BDL"]
+
+
+def test_weighted_points_sum_to_score():
+    r = tools.call_tool("explain_score", {"code": "LGA"})["result"]
+    assert abs(sum(r["weighted_points"].values()) - r["opportunity_score"]) <= 0.2
+
+
+def test_compare_is_compact():
+    m = tools.call_tool("compare_airports", {"codes": ["LGA", "DCA"], "topic": "all"})["airports"][0]["metrics"]
+    assert set(next(iter(m.values()))) <= {"display", "source", "as_of", "reason"}

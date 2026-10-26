@@ -29,6 +29,7 @@ REGIONS = {
     "west": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY", "AK", "CA", "HI", "OR", "WA"],
     "mountain": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY"],
     "pacific": ["AK", "CA", "HI", "OR", "WA"],
+    "east coast": ["ME", "NH", "MA", "RI", "CT", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "NC", "SC", "GA", "FL"],
     "west coast": ["CA", "OR", "WA"],
     "southwest": ["AZ", "NM", "NV", "TX", "OK"],
     "territories": ["PR", "GU", "VI", "MP", "AS"],
@@ -107,11 +108,29 @@ def score_view(r: scoring.AirportScore) -> dict[str, Any]:
         "components_0_to_1": {
             "urgency": _r(r.urgency), "terminal_pressure": _r(r.terminal_pressure), "scale": _r(r.scale),
         },
+        "weighted_points": weighted_points(r),
         "terminal_pressure_parts_0_to_1": {f"{k}_points": round(v, 2) for k, v in r.terminal_parts.items()},
         "lead_time_years": r.lead_time,
         "weights": r.weights,
         "confidence": "low (runway capacity is an estimate from the 1995 FAA ASV table; terminal capacity has no public data)",
     }
+
+
+def weighted_points(r: scoring.AirportScore) -> dict[str, float] | None:
+    """Each component's contribution to the Opportunity Score (they sum to it, up to rounding)."""
+    comps = {"urgency": r.urgency, "terminal": r.terminal_pressure, "scale": r.scale}
+    total = sum(r.weights.values())
+    if any(v is None for v in comps.values()) or total <= 0:
+        return None
+    return {k: round(100 * r.weights[k] * comps[k] / total, 1) for k in comps}
+
+
+def compact_view(m: dict[str, Any]) -> dict[str, Any]:
+    """Value, source and date only: keeps comparisons small for token limits."""
+    out = {"display": display(m["value"], m["unit"]), "source": m["source"], "as_of": m["as_of"]}
+    if m.get("reason"):
+        out["reason"] = m["reason"]
+    return out
 
 
 def _r(x: float | None) -> float | None:
@@ -237,7 +256,7 @@ def compare_airports(codes: list[str], topic: str = "all", weights: dict[str, fl
     for c in codes:
         a = check_code(c)
         out.append({**identity(a), "score": score_view(scoring.score_airport(a, w, lt)),
-                    "metrics": {k: metric_view(a["metrics"][k]) for k in keys if k in a["metrics"]}})
+                    "metrics": {k: compact_view(a["metrics"][k]) for k in keys if k in a["metrics"]}})
     return {"topic": topic, "airports": out, "map": {"highlight": [a["code"] for a in out]}}
 
 
