@@ -10,7 +10,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | # | Step | Status |
 |---|------|--------|
 | 1 | Problem | ✅ Done |
-| 2 | Clarify | ⏸️ Parked (questions to send later) |
+| 2 | Clarify | ⏸️ Not sent; assumptions stated instead |
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
@@ -48,14 +48,13 @@ The 4 example questions are all views of the same thing:
 
 ## 2. Clarify ⏸️
 
-These questions are parked for now and may be sent to Hagar later:
+These questions were not sent; the assumptions are stated instead, and the same questions are listed as first client questions in [DESIGN.md](DESIGN.md) §4:
 
 - What does "profitable" mean to the firm: revenue growth, ROI on capex, or something else?
 - What is the investment time horizon?
 - Which airports are in scope: all commercial airports, or large/medium hubs only?
 - Is a cached data snapshot acceptable, or must the data be live?
 
-Until we get answers, the assumptions are stated in the design doc.
 
 ## 3. Success ✅
 
@@ -79,6 +78,8 @@ Until we get answers, the assumptions are stated in the design doc.
 - **Interactive map, linked to the chat.** The agent drives the map (zoom, highlight, route arcs). Airports are colored by Opportunity Score and sized by passenger volume. Clicking an airport opens its memo (includes small graph with the trend over the last 5 years).
 - **Sensitivity check:** weight sliders re-color the map live, so you can see whether the ranking holds when assumptions change.
 - **Opportunity memo per airport:** demand, capacity, congestion, traffic mix, risks, sources and confidence.
+
+**Delivered:** map linked to the chat, airport popup with "Ask the agent", voice input. **Not built:** route arcs, trend chart, sliders (what-ifs work through the agent instead).
 
 ## 4. Constraints ✅
 
@@ -150,8 +151,8 @@ Until we get answers, the assumptions are stated in the design doc.
 1. **Runway utilization now** = annual air carrier + air taxi operations (TAF) / runway capacity (method A). General aviation and military are left out: they often use shorter runways the estimate skips.
 2. **Years to capacity** = ln(capacity / operations) / ln(1 + CAGR), CAGR from the TAF operations forecast.
 3. **Terminal pressure signal** = mean of passenger growth since 2019, load factor, delays, taxi-out, each on a fixed 0–1 scale (`backend/scoring.py`, `PRESSURE_SCALES`). Fixed scales, not min-max, so a score does not move when airports are added. A signal, not a capacity measure.
-5. **Unmet demand** = commercial operations × (1 + CAGR)^lead time − runway capacity, floored at 0.
-4. **Congestion over time** (BTS On-Time) = delay % and taxi-out trend (2019 vs latest 12 months), seasonality, worst-month delay %.
+4. **Unmet demand** = commercial operations × (1 + CAGR)^lead time − runway capacity, floored at 0.
+5. **Congestion over time** (BTS On-Time) = delay % and taxi-out trend (2019 vs latest 12 months), seasonality, worst-month delay %.
 
 **Verdict (IATA trigger, lead time default 5 years):**
 
@@ -159,7 +160,7 @@ Until we get answers, the assumptions are stated in the design doc.
 - **Need later:** trigger reached within the next 10 years.
 - **Not needed:** otherwise.
 
-**Opportunity Score (0–100):** ranks airports within each verdict. Urgency + terminal pressure + scale (passengers), default weights 50/30/20, shown as sliders (sensitivity check).
+**Opportunity Score (0–100):** ranks airports within each verdict. Urgency + terminal pressure + scale (passengers), default weights 50/30/20, adjustable through agent what-ifs (sliders not built).
 
 **Edge cases:**
 
@@ -167,7 +168,7 @@ Until we get answers, the assumptions are stated in the design doc.
 - CAGR ≤ 0 → never reaches capacity → Not needed.
 - Missing input → no score, shown as "insufficient data".
 
-## 6. MVP 🔄
+## 6. MVP ✅
 
 - [x] Define the components (below).
 
@@ -177,11 +178,11 @@ Until we get answers, the assumptions are stated in the design doc.
 |-----------|--------------|-------|
 | **Data pipeline** | Offline: download → harmonize → aggregate → compute → write one snapshot | `backend/pipeline/` → `data/airports.json` |
 | **Snapshot** | 144 hubs × ~25 metrics, < 1 MB; every metric with source and as-of date | `data/airports.json` |
-| **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
-| **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
+| **Scoring** | Pure functions: utilization, years to capacity, verdict, unmet demand, Opportunity Score, robustness. Unit tested | `backend/scoring.py` |
+| **Agent tools** | `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`; each also returns which airports to highlight on the map | `backend/tools.py` |
 | **Agent** | Tool calling via Azure OpenAI, with Groq as fallback: picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
-| **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
-| **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
+| **API** | Python (FastAPI): map data, chat, voice transcription; deployed on Vercel | `backend/api.py`, `backend/voice.py` |
+| **Frontend** | Next.js: chat (Markdown, voice input), MapLibre map driven by the agent, airport popup with "Ask the agent". Weight sliders not built | `frontend/` |
 
 See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
@@ -195,7 +196,10 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 - [x] 4 tools + chat answering the 4 example questions and follow-ups (`backend/tools.py`, `backend/agent.py`, `backend/api.py`). 36 tests pass.
 - [x] Map linked to the chat: Next.js app in `frontend/`, colored by Opportunity Score, sized by boardings; the agent highlights and zooms. Run with `./run.sh`.
 - [x] Widen to all 144 hubs (now the build default, 85 s, data checks pass). `find_airport` tool resolves city names.
-- [ ] Memo and sliders.
+- [x] Airport popup: verdict, score by weighted points, key numbers, "Ask the agent".
+- [x] Voice input (Whisper on Groq).
+- [x] Deploy: https://airport-plumber.vercel.app
+- [ ] Memo trend chart, weight and lead-time sliders (not built).
 
 ## 7. Evaluate 🔄
 
@@ -214,7 +218,9 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 After the fixes, the 4 example questions and the full test conversation (East Coast → constraints → LGA → compare DCA) answer on Azure in 3–9 s, with no flagged numbers.
 
+### Self-review (as an interviewer would)
 
+A critical review found the verdict rests on the least reliable input (runway capacity) and that the score measures need, not profit. Response: a robustness check (verdict recomputed with the heavy-mix capacity; 12 of 18 Need now verdicts hold), a flag for layouts beyond the 1995 table, airline concentration, and a "From need to profit" section in [DESIGN.md](DESIGN.md).
 
 ## 8. Production 📝
 
@@ -245,7 +251,7 @@ flowchart LR
 
 **Tradeoff: why not a server (e.g. EC2)?** An EC2 instance runs and is paid for 24/7 to do about an hour of work a month, and must be patched, secured and backed up. It becomes the better choice only if the pipeline outgrows job limits (many hours, large disk or memory), or we need a self-hosted database, private networking or specific compliance. None applies yet.
 
-**Not built yet:** the scheduled job, object storage, and the data checks from [DATA.md](DATA.md) (completeness, schema, ranges, freshness).
+**Not built yet:** the scheduled job, object storage, and the freshness and drift checks from [DATA.md](DATA.md) (completeness, schema and ranges already run in the build).
 
 ## 9. Iterate ⬜
 
