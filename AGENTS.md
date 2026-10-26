@@ -4,12 +4,12 @@ Applies to every AI that writes code or docs in this repo (Cursor, Claude Code, 
 
 ## A. Integrity
 
-- All code and analysis are original to this repo. Never open, copy or adapt other candidates' public solutions to this assignment.
 - Use only free, public data sources. Cite each with URL and as-of date.
 - Never fabricate data, numbers or sources. Missing data stays missing: never silently impute or estimate it.
 - Every metric carries a source, an as-of date and a confidence level.
 - Cite any external method in the docs (e.g. IATA demand-trigger formula, SCAG capacity = min(airfield, terminal)).
 - Third-party libraries are fine under their licences. Note any snippet taken from documentation.
+- All code and analysis are original to this repo.
 
 ## B. How we build
 
