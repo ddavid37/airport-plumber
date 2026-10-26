@@ -27,8 +27,9 @@ How this solution was designed, step by step. Each step records what we decided 
 **Decision:** which airports deserve capital for renovation or expansion, and why.
 
 **Why a renovation is profitable:** airport revenue scales with passengers:
+
 - **Aeronautical:** landing fees, gate fees, PFC (Passenger Facility Charge).
-- **Non-aeronautical:** concessions and parking.
+- **Non-aeronautical:** commerce, concessions and parking.
 
 A renovation pays off where **demand is growing and already presses on capacity**: the airport can't serve more passengers without new terminals or gates.
 
@@ -48,6 +49,7 @@ The 4 example questions are all views of the same thing:
 ## 2. Clarify ⏸️
 
 These questions are parked for now and may be sent to Hagar later:
+
 - What does "profitable" mean to the firm: revenue growth, ROI on capex, or something else?
 - What is the investment time horizon?
 - Which airports are in scope: all commercial airports, or large/medium hubs only?
@@ -58,6 +60,7 @@ Until we get answers, the assumptions are stated in the design doc.
 ## 3. Success ✅
 
 **For the analyst:**
+
 1. **Traceable:** every number has a source and an as-of date. The LLM never invents numbers.
 2. **Reproducible:** the same data always gives the same ranking, and each rank breaks down by factor.
 3. **Honest:** answers state their assumptions and confidence, and say "I don't know" when data is missing.
@@ -67,7 +70,8 @@ Until we get answers, the assumptions are stated in the design doc.
 **For the reviewers:** a clear split between the deterministic logic and the AI, a clear design doc, and evals that show it works.
 
 **The wow factor:**
-- **Interactive map, linked to the chat.** The agent drives the map (zoom, highlight, route arcs). Airports are colored by Opportunity Score and sized by passenger volume. Clicking an airport opens its memo.
+
+- **Interactive map, linked to the chat.** The agent drives the map (zoom, highlight, route arcs). Airports are colored by Opportunity Score and sized by passenger volume. Clicking an airport opens its memo (includes small graph with the trend over the last 5 years).
 - **Sensitivity check:** weight sliders re-color the map live, so you can see whether the ranking holds when assumptions change.
 - **Opportunity memo per airport:** demand, capacity, congestion, traffic mix, risks, sources and confidence.
 
@@ -103,6 +107,7 @@ Until we get answers, the assumptions are stated in the design doc.
    - dependence on a single airline (a risk).
 
 **Nice to have:**
+
 - regional population growth (Census);
 - nearby competing airports;
 - projects already funded by FAA (NPIAS).
@@ -116,8 +121,11 @@ Until we get answers, the assumptions are stated in the design doc.
 - [ ] Define the components: data layer, scoring, agent tools, chat, map.
 
 ## 6. MVP ⬜
+
 ## 7. Evaluate ⬜
+
 ## 8. Production ⬜
+
 ## 9. Iterate ⬜
 
 ---
