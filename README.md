@@ -1,5 +1,9 @@
 # airport-plumber: Airport Investment Intelligence Agent
 
+## Live demo
+
+[https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
+
 A screening copilot for analysts at a firm that invests in US airport modernization. It finds the airports where passenger and flight demand already presses on (or will soon exceed) capacity, which is where a renovation or expansion is most likely to pay off, and explains why.
 
 - **Deterministic scoring** of the 144 FAA hub airports: a verdict (Need now / Need later / Not needed) and an Opportunity Score, every number with source and date.
@@ -19,7 +23,7 @@ The agent knows this. Ask a follow-up (e.g. "what is holding these airports back
 - [DATA.md](DATA.md): data sources and their limits.
 - [PROGRESS.md](PROGRESS.md): how it was built, step by step, with a decision log.
 
-## Run
+## Run Local
 
 Needs Python 3.12+ (developed on 3.14) and Node 20+.
 
@@ -49,7 +53,3 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 ```
 
 70 tests, about 1 second (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, and the API. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
-
-## Live demo
-
-[https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
