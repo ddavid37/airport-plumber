@@ -16,8 +16,8 @@ How this solution was designed, step by step. Each step records what we decided 
 | 5 | Decompose | ✅ Done |
 | 6 | MVP | ✅ Done: pipeline, scoring, agent with model fallback, chat, map and voice on all 144 hubs; deployed at https://airport-plumber.vercel.app. Not built: memo trend chart, weight sliders |
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
-| 8 | Production | 📝 Designed (not built) |
-| 9 | Iterate | ⬜ Not started |
+| 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
+| 9 | Iterate | 🔄 In progress |
 
 ---
 
@@ -222,13 +222,14 @@ After the fixes, the 4 example questions and the full test conversation (East Co
 
 A critical review found the verdict rests on the least reliable input (runway capacity) and that the score measures need, not profit. Response: a robustness check (verdict recomputed with the heavy-mix capacity; 12 of 18 Need now verdicts hold), a flag for layouts beyond the 1995 table, airline concentration, and a "From need to profit" section in [DESIGN.md](DESIGN.md).
 
-## 8. Production 📝
+## 8. Production 🔄
 
-### Now (MVP): runs from a laptop, on purpose
+### Now
 
-- The pipeline runs once, locally, and writes `data/airports.json` (~1 MB at 144 hubs), which is committed. The app reads only that file.
+- **The app is in production:** https://airport-plumber.vercel.app (Next.js + FastAPI on Vercel); every push to `main` redeploys it.
+- **The data pipeline runs locally, on purpose:** it runs once, and writes `data/airports.json` (~1 MB at 144 hubs), which is committed. The app reads only that file.
 - Raw downloads (~760 MB in `data/raw/`) stay local and gitignored; the pipeline re-fetches anything missing.
-- **Why:** the data changes monthly and the heavy work is a one-off batch. Cloud infrastructure would add cost and setup time without changing what the analyst sees.
+- **Why local:** the data changes monthly and the heavy work is a one-off batch. Cloud infrastructure would add cost and setup time without changing what the analyst sees.
 
 ### Production design
 
@@ -253,9 +254,10 @@ flowchart LR
 
 **Not built yet:** the scheduled job, object storage, and the freshness and drift checks from [DATA.md](DATA.md) (completeness, schema and ranges already run in the build).
 
-## 9. Iterate ⬜
+## 9. Iterate 🔄
 
-- Optional: FAA NAS Status as a live "right now" badge (context only).
+- **Done so far:** fixes from manual chat testing (§7); self-review changes (verdict robustness, layout flag, airline concentration, "From need to profit"); simplification (Azure + Groq only, prototypes removed).
+- **Next ideas:** cross-check runway capacity against the FAA Capacity Profiles; a golden-question eval with a pass rate; weight sliders and a memo trend chart; FAA NAS Status as a live "right now" badge (context only).
 
 ---
 
