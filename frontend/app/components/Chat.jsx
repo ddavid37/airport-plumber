@@ -39,7 +39,8 @@ export default function Chat({ coverage, onMap }) {
       });
       const body = await r.json();
       if (!r.ok) throw new Error(body.detail || r.statusText);
-      setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers }]);
+      setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers,
+                                    model: body.model, fallbacks: body.fallbacks }]);
       onMap(body.map);
     } catch (e) {
       setMessages([...history, { role: "error", content: `Error: ${e.message}` }]);
@@ -64,6 +65,12 @@ export default function Chat({ coverage, onMap }) {
           <div key={i} className={`msg ${m.role}`}>
             <div dangerouslySetInnerHTML={render(m.content)} />
             {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
+            {m.model && (
+              <div className="trace">
+                Model: {m.model}
+                {m.fallbacks?.length > 0 && ` (after: ${m.fallbacks.map((f) => f.provider).join(", ")})`}
+              </div>
+            )}
             {m.unverified?.length > 0 && (
               <div className="unverified">Not found in tool results (check): {m.unverified.join(", ")}</div>
             )}

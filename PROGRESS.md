@@ -87,7 +87,7 @@ Until we get answers, the assumptions are stated in the design doc.
   - BTS data lags about 3 months.
   - OpenSky has rate limits.
 - **Map:** MapLibre or deck.gl. They are free and need no token. Mapbox and Palantir are out.
-- **LLM:** via OpenRouter, model set in `.env`. Default: free `nvidia/nemotron-3.5-super-vl:free` (50 requests/day); `openai/gpt-4.1-mini` once the account has credit.
+- **LLM:** free tiers, tried in order with fallback: Gemini `gemini-2.5-flash` → Groq `openai/gpt-oss-120b` (1,000 requests/day, 8k tokens/min) → OpenRouter `nvidia/nemotron-3.5-super-vl:free` (50 requests/day). Set in `.env`.
 - **Run:** the reviewer must be able to run it with one command. Build it deploy-ready so it can be deployed (Vercel) at the end.
 - **Repo:** private, at github.com/ddavid37/airport-plumber.
 
@@ -181,7 +181,7 @@ Until we get answers, the assumptions are stated in the design doc.
 | **Snapshot** | 144 hubs × ~25 metrics, < 1 MB; every metric with source and as-of date | `data/airports.json` |
 | **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
 | **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
-| **Agent** | OpenRouter tool calling: picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
+| **Agent** | Tool calling via Gemini, Groq or OpenRouter (fallback chain): picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
 | **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
 | **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
 
@@ -235,3 +235,5 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | Oct 26, 14:20 | Unmet demand = forecast commercial operations at the lead time above runway capacity | Answers "unmet demand at SFO" with one traceable number; the why comes from delays, taxi-out and load factor |
 | Oct 26, 14:20 | What-if answers come from the tools (`vs_default` rank and score changes); the LLM does no arithmetic; an output check flags untraced numbers | A test follow-up had the LLM compute deltas and misstate a rank change |
 | Oct 26, 14:20 | MapLibre 6.16 with its worker served from `frontend/public/` | Versions <= 6.4 have a critical XSS advisory; the bundler can't resolve the v6 worker |
+| Oct 26, 14:50 | LLM fallback chain Gemini → Groq → OpenRouter; on a quota or server error the whole turn restarts on the next provider; a provider that hit its quota is skipped for 5 min; the chat shows which model answered | Free tiers are small (Gemini hit 429 after 3 questions; Groq allows 8k tokens/min). Restarting the turn avoids mixing providers' tool-call formats mid-loop |
+| Oct 26, 14:50 | `rank_airports` returns short rows, top 20 by default | Keeps answers within free-tier token limits once the snapshot has 144 hubs |

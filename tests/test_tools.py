@@ -41,3 +41,9 @@ def test_custom_weights_report_changes_vs_default():
     assert bos["score_change"] == round(rows["BOS"]["opportunity_score"] - bos["default_score"], 1)
     assert all(a["vs_default"]["rank_change"] == a["vs_default"]["default_rank"] - a["rank"] for a in r["airports"])
     assert "vs_default" not in tools.call_tool("rank_airports", {"region": "New England"})["airports"][0]
+
+
+def test_rank_rows_are_short_and_limited():
+    r = tools.call_tool("rank_airports", {"limit": 3})
+    assert len(r["airports"]) == 3 and r["shown"].startswith("3 of ")
+    assert "terminal_pressure_parts_0_to_1" not in r["airports"][0]

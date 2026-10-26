@@ -140,6 +140,16 @@ def check_lead_time(lead_time: float | None) -> float:
 
 # --- Tools -------------------------------------------------------------------
 
+# Keeps ranking results small enough for free-tier token limits (Groq: 8k/min).
+DEFAULT_RANK_LIMIT = 20
+SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "opportunity_score", "runway_utilization",
+                "years_to_capacity", "unmet_demand_ops_at_lead_time", "components_0_to_1", "vs_default"]
+
+
+def _short(row: dict[str, Any]) -> dict[str, Any]:
+    return {k: row[k] for k in SHORT_FIELDS if k in row}
+
+
 def _assign_ranks(rows: list[dict[str, Any]]) -> None:
     rows.sort(key=lambda x: (VERDICT_ORDER.index(x["verdict"]), -(x["opportunity_score"] or -1)))
     for i, row in enumerate(rows, 1):
@@ -147,8 +157,8 @@ def _assign_ranks(rows: list[dict[str, Any]]) -> None:
 
 
 def rank_airports(region: str | None = None, states: list[str] | None = None, weights: dict[str, float] | None = None,
-                  lead_time: float | None = None, limit: int | None = None) -> dict[str, Any]:
-    """Rank airports by verdict, then Opportunity Score."""
+                  lead_time: float | None = None, limit: int | None = DEFAULT_RANK_LIMIT) -> dict[str, Any]:
+    """Rank airports by verdict, then Opportunity Score. Short rows; use explain_score for detail."""
     w, lt = check_weights(weights), check_lead_time(lead_time)
     wanted = set(s.upper() for s in states or [])
     if region:
@@ -176,9 +186,12 @@ def rank_airports(region: str | None = None, states: list[str] | None = None, we
                 "score_change": None if row["opportunity_score"] is None or old["opportunity_score"] is None
                 else round(row["opportunity_score"] - old["opportunity_score"], 1),
             }
-    if limit:
-        rows = rows[: int(limit)]
+    total = len(rows)
+    rows = [_short(r) for r in rows[: max(1, int(limit or DEFAULT_RANK_LIMIT))]]
     return {"filter": {"region": region, "states": sorted(wanted) or "all"}, "coverage": coverage(),
+            "shown": f"{len(rows)} of {total} airports",
+            "weights": w or scoring.DEFAULT_WEIGHTS, "lead_time_years": lt,
+            "confidence": "low (runway capacity is an estimate from the 1995 FAA ASV table; terminal capacity has no public data)",
             "method": "Sorted by verdict (Need now > Need later > Not needed), then Opportunity Score. "
                       "With custom weights or lead time, vs_default gives rank and score changes against the defaults "
                       "(rank_change > 0 = moved up)",
@@ -247,7 +260,11 @@ TOOLS = {
 
 _WEIGHTS_SCHEMA = {
     "type": "object", "description": "Opportunity Score weights (default urgency 50, terminal 30, scale 20)",
-    "properties": {k: {"type": "number"} for k in scoring.DEFAULT_WEIGHTS},
+    "properties": {
+        "urgency": {"type": "number", "description": "Runway capacity timing: years to capacity vs lead time"},
+        "terminal": {"type": "number", "description": "Congestion / terminal pressure: load factor, delays, taxi-out, growth since 2019"},
+        "scale": {"type": "number", "description": "Passenger volume (boardings)"},
+    },
 }
 _LEAD_SCHEMA = {"type": "number", "description": "Build lead time in years, 1-15 (default 5)"}
 _CODE_SCHEMA = {"type": "string", "description": "3-letter FAA airport code, e.g. BOS"}
@@ -260,7 +277,7 @@ TOOL_SCHEMAS = [
             "region": {"type": "string", "enum": [r.title() for r in REGIONS]},
             "states": {"type": "array", "items": {"type": "string"}, "description": "2-letter state codes"},
             "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA,
-            "limit": {"type": "integer"}}}}},
+            "limit": {"type": "integer", "description": f"Max rows (default {DEFAULT_RANK_LIMIT})"}}}}},
     {"type": "function", "function": {
         "name": "get_airport_profile",
         "description": "Every metric for one airport (demand, forecast, runway capacity, load factor, delays, traffic mix, freight) with source and as-of date, plus its score.",
