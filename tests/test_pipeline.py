@@ -103,7 +103,8 @@ def test_ontime_metrics():
 def test_read_transtats_matches_camelcase_columns(tmp_path):
     """On-Time zips come with every column in CamelCase; keep only the fields asked for."""
     path = tmp_path / "otp.zip"
-    csv = "Year,Month,Origin,OriginAirportID,DepDel15,Cancelled,TaxiOut\n2026,8,BOS,1,1.0,0,20\n2026,8,JFK,2,0.0,0,30\n"
+    csv = ("Year,Month,Reporting_Airline,Origin,OriginAirportID,DepDel15,Cancelled,TaxiOut\n"
+           "2026,8,B6,BOS,1,1.0,0,20\n2026,8,DL,JFK,2,0.0,0,30\n")
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("On_Time_2026_8.csv", csv)
         z.writestr("readme.html", "")
@@ -144,3 +145,17 @@ def test_single_runway_without_coordinates_is_config_1():
                         "le_heading_degT": None, "le_latitude_deg": None, "le_longitude_deg": None,
                         "he_latitude_deg": None, "he_longitude_deg": None}])
     assert build.layout_for(rw, "KECP").config == 1
+
+
+def test_ontime_top_airline_share():
+    df = pd.DataFrame({"ORIGIN": ["AAA"] * 4, "YEAR": [2026] * 4, "MONTH": [1] * 4, "DEP_DEL15": [0.0] * 4,
+                       "CANCELLED": [0] * 4, "TAXI_OUT": [10.0] * 4, "REPORTING_AIRLINE": ["UA", "UA", "UA", "OO"]})
+    out = build.ontime_metrics(df).loc["AAA"]
+    assert out["top_airline"] == "UA" and out["top_airline_share"] == pytest.approx(0.75)
+
+
+def test_layout_beyond_table_is_flagged():
+    five = [rw(f"{i}L", 0, 40 + i * 5_000 * FT, -70) for i in range(5)]
+    assert capacity.classify_layout(five).exceeds_table
+    two = [rw("09L/27R", 90, 40, -70), rw("09R/27L", 90, 40 - 5_000 * FT, -70)]
+    assert not capacity.classify_layout(two).exceeds_table

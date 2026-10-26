@@ -60,3 +60,5 @@ form button:disabled { opacity: .5; cursor: default; }
 .pop-table td:first-child { color: #6b7280; padding-right: 10px; }
 .pop-note { font-size: 11px; color: #9ca3af; }
 .pop-ask { margin-top: 8px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; cursor: pointer; font-size: 12px; }
+.pop-robust { font-size: 11px; color: #15803d; margin-top: 2px; }
+.pop-robust.warn { color: #b45309; }

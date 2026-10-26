@@ -43,9 +43,10 @@ TOPICS = {
     "demand": ["enplanements_latest", "enplanements_2019", "enplanement_growth_since_2019",
                "taf_commercial_operations_base", "taf_commercial_operations_plus10", "taf_commercial_operations_cagr",
                "passengers_departing_12m"],
-    "capacity": ["runway_config", "runway_capacity", "runway_capacity_heavy_mix", "taf_commercial_operations_base",
+    "capacity": ["runway_config", "runway_capacity", "runway_capacity_heavy_mix", "runway_layout_exceeds_table",
+                 "taf_commercial_operations_base",
                  "taf_operations_base"],
-    "traffic_mix": ["long_haul_departures_12m", "long_haul_departures_share_12m", "long_haul_pax_departures_share_12m", "long_haul_pax_share_12m",
+    "traffic_mix": ["top_airline_share_12m", "long_haul_departures_12m", "long_haul_departures_share_12m", "long_haul_pax_departures_share_12m", "long_haul_pax_share_12m",
                     "departures_12m", "freight_departing_12m", "long_haul_freight_share_12m"],
 }
 
@@ -74,6 +75,8 @@ def display(value: Any, unit: str) -> str | None:
     """A human-readable value the agent can quote as is."""
     if value is None:
         return None
+    if isinstance(value, bool):
+        return "yes" if value else "no"
     if isinstance(value, str):
         return value
     if unit.startswith("fraction"):
@@ -101,6 +104,12 @@ def score_view(r: scoring.AirportScore) -> dict[str, Any]:
     return {
         "source": "computed by backend/scoring.py from FAA TAF operations, AC 150/5060-5 runway capacity, BTS and FAA boardings",
         "verdict": r.verdict,
+        "verdict_robust": r.verdict_robust,
+        "verdict_check": None if r.verdict_robust is None else (
+            "Robust: same verdict with the alternative (heavy-mix) runway capacity" if r.verdict_robust else
+            f"Depends on the capacity estimate: {r.verdict_heavy_mix} with the alternative (heavy-mix) runway capacity"),
+        "verdict_with_heavy_mix_capacity": r.verdict_heavy_mix,
+        "capacity_caveat": "Layout exceeds the 1995 FAA table: capacity likely understated" if r.capacity_understated else None,
         "opportunity_score": None if r.opportunity_score is None else round(r.opportunity_score, 1),
         "runway_utilization": None if r.utilization is None else round(r.utilization, 2),
         "years_to_capacity": None if years is None else "never (forecast growth <= 0)" if years == math.inf else round(years, 1),
@@ -177,7 +186,8 @@ def check_lead_time(lead_time: float | None) -> float:
 
 # Keeps ranking results small enough for free-tier token limits (Groq: 8k/min).
 DEFAULT_RANK_LIMIT = 20
-SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "opportunity_score", "runway_utilization",
+SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "verdict_robust", "capacity_caveat",
+                "opportunity_score", "runway_utilization",
                 "years_to_capacity", "unmet_demand_ops_at_lead_time", "components_0_to_1", "vs_default"]
 
 

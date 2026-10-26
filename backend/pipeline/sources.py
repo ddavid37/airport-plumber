@@ -29,7 +29,7 @@ ONTIME_TABLE = "FGJ"  # Reporting Carrier On-Time Performance (1987-present)
 # The form only renders with its database id (as linked from the TranStats table pages).
 TRANSTATS_DATABASE = {T100_TABLE: "Nv4%20Pn44vr45", ONTIME_TABLE: "b0-gvzr"}
 T100_FIELDS = ["YEAR", "MONTH", "ORIGIN", "CLASS", "DEPARTURES_PERFORMED", "SEATS", "PASSENGERS", "FREIGHT", "DISTANCE"]
-ONTIME_FIELDS = ["YEAR", "MONTH", "ORIGIN", "DEP_DEL15", "CANCELLED", "TAXI_OUT"]
+ONTIME_FIELDS = ["YEAR", "MONTH", "ORIGIN", "DEP_DEL15", "CANCELLED", "TAXI_OUT", "REPORTING_AIRLINE"]
 
 SOURCES = {
     "faa_enplanements": {"name": "FAA CY passenger boardings (enplanements)", "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"},

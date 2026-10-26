@@ -73,6 +73,9 @@ class Layout:
     page: int
     runways_used: tuple[str, ...]
     note: str
+    # Figure 2-1 covers at most 4 parallel runways plus one crossing runway or pair;
+    # bigger layouts (e.g. DFW, ORD, BOS) map to the nearest config, understating capacity.
+    exceeds_table: bool = False
 
 
 def _to_feet(lat: float, lon: float, lat0: float) -> tuple[float, float]:
@@ -144,7 +147,9 @@ def classify_layout(runways: list[Runway]) -> Layout | None:
         note += f", separations {', '.join(f'{s:,.0f} ft' for s in seps)}"
     if crossing:
         note += f"; {sum(len(g) for g in others)} crossing runway(s)"
-    return Layout(config, desc, page, tuple(r.ident for r in usable), note)
+    crossing_count = sum(len(g) for g in others)
+    exceeds = n > 4 or crossing_count > 2
+    return Layout(config, desc, page, tuple(r.ident for r in usable), note, exceeds)
 
 
 def annual_service_volume(config: int, mix_band: str = DEFAULT_MIX_BAND) -> Capacity:

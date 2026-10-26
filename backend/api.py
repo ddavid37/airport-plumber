@@ -47,6 +47,8 @@ def get_airports(urgency: float = Query(50, ge=0), terminal: float = Query(30, g
                      "enplanements": a["metrics"]["enplanements_latest"]["value"],
                      "delay_pct_12m": a["metrics"]["delay_pct_12m"]["value"],
                      "load_factor_12m": a["metrics"]["load_factor_12m"]["value"],
+                     "top_airline_share_12m": a["metrics"]["top_airline_share_12m"]["value"],
+                     "top_airline_note": a["metrics"]["top_airline_share_12m"].get("note"),
                      **tools.score_view(r)})
     return {"generated_at": snap["generated_at"], "coverage": tools.coverage(), "sources": snap["sources"], "airports": rows}
 

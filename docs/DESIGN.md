@@ -76,9 +76,26 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 
 **Edge cases.** Growth ≤ 0 → never reaches capacity → Not needed. A missing input → no score, shown as "Insufficient data". Missing data is never imputed.
 
-**Result today (144 hubs):** 18 Need now, 3 Need later, 122 Not needed, 1 Insufficient data. Top 5: DFW, DEN, ORD, JFK, LGA.
+**Robustness.** Each verdict is computed twice: with the default runway capacity and with the heavy-mix capacity from the same FAA table. When both agree, the verdict is *robust*; otherwise it *depends on the capacity estimate*. Airports whose runway layout is bigger than the 1995 table covers (more than 4 parallels, or more than one crossing runway or pair) are flagged "capacity likely understated".
 
-## 4. Where and how AI is used
+**Why urgency doesn't rank by how far over capacity an airport is.** Every over-capacity airport gets urgency 1.0. Ranking them by *how far* over would weight the least reliable number most: at the biggest hubs, the overage mostly reflects the table understating capacity. Instead, the robustness check and the table-limit flag make that uncertainty visible.
+
+**Result today (144 hubs):** 18 Need now (12 robust; CLT, SAN, LAX, MSP, MIA, FLL depend on the capacity estimate), 3 Need later, 123 Not needed. Top 5: DFW, DEN, ORD, JFK, LGA. Layouts beyond the table: ATL, BOS, DFW, ORD.
+
+## 4. From need to profit
+
+The score finds where demand already presses on capacity. Turning that into an investment case:
+
+- **Why need means revenue.** Airport revenue scales with traffic: aeronautical (landing fees, terminal rents, passenger facility charges) and non-aeronautical (parking, concessions). Unmet demand is traffic an expansion would unlock; terminal pressure (full flights, delays, long taxi-outs) is where a renovation improves revenue per passenger.
+- **Shown, not scored:** airline concentration (the top airline's share of departures). A dominant hub carrier is both a demand anchor and a risk if it shrinks the hub.
+- **Not in the data, needed before investing:**
+  - **Airport financials:** revenue and cost per passenger, debt, and the airline use agreement (residual or compensatory).
+  - **Existing capital programs:** the need may already be funded (e.g. LGA's recent rebuild, JFK's terminal program).
+  - **Deal structure:** US airports are publicly owned; private capital usually enters through terminal public-private partnerships or concessions.
+  - **Physical and regulatory limits:** land, environmental review, slot controls (JFK, LGA, DCA).
+- **First questions for the client:** what "profitable" means to them (return on capital, revenue growth), the horizon, which investment forms they can use, and their tolerance for hub-carrier risk.
+
+## 5. Where and how AI is used
 
 **Only in the chat agent**, through tool calling. The model:
 
@@ -101,7 +118,7 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 
 **Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
 
-## 5. Key tradeoffs
+## 6. Key tradeoffs
 
 | Choice | Gain | Cost / risk |
 |--------|------|-------------|
@@ -114,15 +131,16 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 | Small tool outputs (top 20, `find_airport`) | Fits free-tier token limits | One extra call to resolve names |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](../PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
-## 6. Assumptions and uncertainty
+## 7. Assumptions and uncertainty
 
 - **Capacity is the main uncertainty.** Runway capacity is an estimate (low confidence); terminal capacity has no public data, so terminal need is inferred from pressure proxies. A cross-check against the FAA Capacity Profiles (PDF, 35 airports) would size the gap; not done yet.
 - **Build lead time = 5 years**, a stated assumption (IATA gives no value); adjustable.
 - **TAF is an FAA forecast**, unconstrained by capacity.
+- **Airline concentration** uses BTS On-Time data: large reporting airlines only (no data for HVN), and regional partners (e.g. SkyWest, Republic) count as separate airlines, so hub dominance is understated.
 - **Coverage gaps stay visible:** e.g. New Haven has no delay data (its airline doesn't report to BTS On-Time); such metrics are null with a reason.
 - **As-of dates differ by source** (CY2025 boardings, FY2024 TAF actuals, T-100 to Jul 2026, On-Time to Aug 2026); each metric carries its own.
 
-## 7. Run
+## 8. Run
 
 ```bash
 ./run.sh

@@ -79,3 +79,8 @@ def test_metro_area_and_group_totals():
     total = c["group_totals"]["long_haul_departures_12m"]
     raw = sum(tools.airports()[x]["metrics"]["long_haul_departures_12m"]["value"] for x in ["JFK", "LGA", "EWR"])
     assert total["display"] == tools.display(raw, "flights")
+
+
+def test_verdict_check_is_plain_language():
+    clt = tools.call_tool("explain_score", {"code": "CLT"})["result"]
+    assert clt["verdict_robust"] is False and clt["verdict_check"].startswith("Depends on the capacity estimate")

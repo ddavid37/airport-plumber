@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-26T15:40:11Z",
+  "generated_at": "2026-10-26T19:05:19Z",
   "scope": [
     "ABQ",
     "ALB",
@@ -277,6 +277,14 @@
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
         },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
+        },
         "passengers_departing_12m": {
           "value": 2561424.0,
           "unit": "passengers",
@@ -396,6 +404,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4783,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.4584,
           "unit": "percentage points (worst - best month)",
@@ -508,6 +524,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1622026.0,
@@ -628,6 +652,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3188,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.9655,
           "unit": "percentage points (worst - best month)",
@@ -740,6 +772,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2780760.0,
@@ -860,6 +900,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.7487,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.1079,
           "unit": "percentage points (worst - best month)",
@@ -972,6 +1020,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": true,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 51112134.0,
@@ -1092,6 +1148,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.7631,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 20.2016,
           "unit": "percentage points (worst - best month)",
@@ -1204,6 +1268,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 672862.0,
@@ -1324,6 +1396,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.4363,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.5319,
           "unit": "percentage points (worst - best month)",
@@ -1436,6 +1516,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 11061897.0,
@@ -1556,6 +1644,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.429,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.9635,
           "unit": "percentage points (worst - best month)",
@@ -1668,6 +1764,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1128124.0,
@@ -1788,6 +1892,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3108,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.9235,
           "unit": "percentage points (worst - best month)",
@@ -1900,6 +2012,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3206390.0,
@@ -2020,6 +2140,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.1943,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.3107,
           "unit": "percentage points (worst - best month)",
@@ -2132,6 +2260,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1638122.0,
@@ -2252,6 +2388,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2992,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.522,
           "unit": "percentage points (worst - best month)",
@@ -2364,6 +2508,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 506125.0,
@@ -2484,6 +2636,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.3967,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.0341,
           "unit": "percentage points (worst - best month)",
@@ -2596,6 +2756,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 13158949.0,
@@ -2716,6 +2884,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.5709,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.3304,
           "unit": "percentage points (worst - best month)",
@@ -2828,6 +3004,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2608425.0,
@@ -2948,6 +3132,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4364,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.3648,
           "unit": "percentage points (worst - best month)",
@@ -3060,6 +3252,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": true,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 20948897.0,
@@ -3180,6 +3380,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2602,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.3104,
           "unit": "percentage points (worst - best month)",
@@ -3292,6 +3500,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 700664.0,
@@ -3412,6 +3628,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3726,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OH (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.9374,
           "unit": "percentage points (worst - best month)",
@@ -3524,6 +3748,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2507682.0,
@@ -3644,6 +3876,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2627,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.7126,
           "unit": "percentage points (worst - best month)",
@@ -3756,6 +3996,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3064754.0,
@@ -3876,6 +4124,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5818,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.3498,
           "unit": "percentage points (worst - best month)",
@@ -3988,6 +4244,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 12018029.0,
@@ -4108,6 +4372,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.7653,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.0445,
           "unit": "percentage points (worst - best month)",
@@ -4220,6 +4492,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1488618.0,
@@ -4340,6 +4620,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2624,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.7988,
           "unit": "percentage points (worst - best month)",
@@ -4452,6 +4740,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 689222.0,
@@ -4572,6 +4868,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3351,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.3046,
           "unit": "percentage points (worst - best month)",
@@ -4684,6 +4988,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 665133.0,
@@ -4804,6 +5116,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2793,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OH (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.9396,
           "unit": "percentage points (worst - best month)",
@@ -4916,6 +5236,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3198111.0,
@@ -5036,6 +5364,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2093,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.7544,
           "unit": "percentage points (worst - best month)",
@@ -5148,6 +5484,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 826347.0,
@@ -5268,6 +5612,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.227,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.8214,
           "unit": "percentage points (worst - best month)",
@@ -5380,6 +5732,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4875616.0,
@@ -5500,6 +5860,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2206,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.3836,
           "unit": "percentage points (worst - best month)",
@@ -5612,6 +5980,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 24680006.0,
@@ -5732,6 +6108,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.6286,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 21.2478,
           "unit": "percentage points (worst - best month)",
@@ -5844,6 +6228,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4428214.0,
@@ -5964,6 +6356,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2913,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.956,
           "unit": "percentage points (worst - best month)",
@@ -6076,6 +6476,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1229404.0,
@@ -6196,6 +6604,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.4482,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.8541,
           "unit": "percentage points (worst - best month)",
@@ -6308,6 +6724,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4419721.0,
@@ -6428,6 +6852,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2233,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.8098,
           "unit": "percentage points (worst - best month)",
@@ -6540,6 +6972,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 8314639.0,
@@ -6660,6 +7100,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.9744,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 28.541,
           "unit": "percentage points (worst - best month)",
@@ -6772,6 +7220,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 623158.0,
@@ -6892,6 +7348,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.5815,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OH (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.1457,
           "unit": "percentage points (worst - best month)",
@@ -7004,6 +7468,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 12017675.0,
@@ -7124,6 +7596,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2817,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OH (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.9084,
           "unit": "percentage points (worst - best month)",
@@ -7236,6 +7716,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 40276526.0,
@@ -7356,6 +7844,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.3375,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.2931,
           "unit": "percentage points (worst - best month)",
@@ -7468,6 +7964,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": true,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 40945098.0,
@@ -7588,6 +8092,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5275,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.5024,
           "unit": "percentage points (worst - best month)",
@@ -7700,6 +8212,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4295741.0,
@@ -7820,6 +8340,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2885,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.0714,
           "unit": "percentage points (worst - best month)",
@@ -7932,6 +8460,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1625126.0,
@@ -8052,6 +8588,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.1686,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.0748,
           "unit": "percentage points (worst - best month)",
@@ -8164,6 +8708,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 16082358.0,
@@ -8284,6 +8836,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.4984,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 20.1589,
           "unit": "percentage points (worst - best month)",
@@ -8396,6 +8956,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 984577.0,
@@ -8516,6 +9084,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3445,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 21.0362,
           "unit": "percentage points (worst - best month)",
@@ -8628,6 +9204,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1958834.0,
@@ -8748,6 +9332,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5375,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.4528,
           "unit": "percentage points (worst - best month)",
@@ -8860,6 +9452,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 860089.0,
@@ -8980,6 +9580,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4638,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.5367,
           "unit": "percentage points (worst - best month)",
@@ -9092,6 +9700,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 23617089.0,
@@ -9212,6 +9828,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.5587,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.4091,
           "unit": "percentage points (worst - best month)",
@@ -9324,6 +9948,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 793055.0,
@@ -9444,6 +10076,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-02"
         },
+        "top_airline_share_12m": {
+          "value": 0.2605,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: MQ (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 20.1204,
           "unit": "percentage points (worst - best month)",
@@ -9556,6 +10196,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 566306.0,
@@ -9676,6 +10324,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.7951,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 28.8971,
           "unit": "percentage points (worst - best month)",
@@ -9788,6 +10444,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 610641.0,
@@ -9908,6 +10572,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.376,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 19.3975,
           "unit": "percentage points (worst - best month)",
@@ -10020,6 +10692,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1388937.0,
@@ -10140,6 +10820,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.5287,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.9204,
           "unit": "percentage points (worst - best month)",
@@ -10252,6 +10940,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 15585351.0,
@@ -10372,6 +11068,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.277,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 20.973,
           "unit": "percentage points (worst - best month)",
@@ -10484,6 +11188,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 749101.0,
@@ -10604,6 +11316,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.4648,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 21.4946,
           "unit": "percentage points (worst - best month)",
@@ -10716,6 +11436,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2130388.0,
@@ -10836,6 +11564,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.351,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.1845,
           "unit": "percentage points (worst - best month)",
@@ -10948,6 +11684,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 535675.0,
@@ -11068,6 +11812,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.359,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.0147,
           "unit": "percentage points (worst - best month)",
@@ -11180,6 +11932,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2128185.0,
@@ -11300,6 +12060,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.1557,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 19.0306,
           "unit": "percentage points (worst - best month)",
@@ -11412,6 +12180,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1019966.0,
@@ -11532,6 +12308,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2633,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 19.973,
           "unit": "percentage points (worst - best month)",
@@ -11644,6 +12428,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1560805.0,
@@ -11764,6 +12556,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2242,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.4834,
           "unit": "percentage points (worst - best month)",
@@ -11876,6 +12676,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 907758.0,
@@ -11996,6 +12804,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 1.0,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.7419,
           "unit": "percentage points (worst - best month)",
@@ -12108,6 +12924,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 10305943.0,
@@ -12228,6 +13052,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4034,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.3715,
           "unit": "percentage points (worst - best month)",
@@ -12340,6 +13172,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 6635038.0,
@@ -12460,6 +13300,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.9331,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 24.8722,
           "unit": "percentage points (worst - best month)",
@@ -12572,6 +13420,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1190842.0,
@@ -12692,6 +13548,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.5041,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.1077,
           "unit": "percentage points (worst - best month)",
@@ -12804,6 +13668,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 606103.0,
@@ -12924,6 +13796,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.5801,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.266,
           "unit": "percentage points (worst - best month)",
@@ -13036,6 +13916,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 890995.0,
@@ -13156,6 +14044,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.2743,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 9.8903,
           "unit": "percentage points (worst - best month)",
@@ -13268,6 +14164,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 729639.0,
@@ -13392,6 +14296,14 @@
           "confidence": "high",
           "reason": "Not available in source"
         },
+        "top_airline_share_12m": {
+          "value": null,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "reason": "Not available in source"
+        },
         "seasonality_pp_12m": {
           "value": null,
           "unit": "percentage points (worst - best month)",
@@ -13505,6 +14417,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 13624560.0,
@@ -13625,6 +14545,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.6391,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.0165,
           "unit": "percentage points (worst - best month)",
@@ -13737,6 +14665,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 23325239.0,
@@ -13857,6 +14793,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.6239,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.1496,
           "unit": "percentage points (worst - best month)",
@@ -13969,6 +14913,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 950994.0,
@@ -14089,6 +15041,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3202,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.3632,
           "unit": "percentage points (worst - best month)",
@@ -14201,6 +15161,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 962687.0,
@@ -14321,6 +15289,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3132,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.6896,
           "unit": "percentage points (worst - best month)",
@@ -14433,6 +15409,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 5283713.0,
@@ -14553,6 +15537,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2852,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.0884,
           "unit": "percentage points (worst - best month)",
@@ -14665,6 +15657,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 798693.0,
@@ -14785,6 +15785,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.5156,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.2416,
           "unit": "percentage points (worst - best month)",
@@ -14897,6 +15905,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 691307.0,
@@ -15017,6 +16033,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.4855,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.0687,
           "unit": "percentage points (worst - best month)",
@@ -15129,6 +16153,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1040301.0,
@@ -15249,6 +16281,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-04"
         },
+        "top_airline_share_12m": {
+          "value": 1.0,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.3979,
           "unit": "percentage points (worst - best month)",
@@ -15361,6 +16401,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 591528.0,
@@ -15481,6 +16529,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3451,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 27.0813,
           "unit": "percentage points (worst - best month)",
@@ -15593,6 +16649,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 595415.0,
@@ -15713,6 +16777,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3345,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.0464,
           "unit": "percentage points (worst - best month)",
@@ -15825,6 +16897,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3807674.0,
@@ -15945,6 +17025,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2358,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.1281,
           "unit": "percentage points (worst - best month)",
@@ -16057,6 +17145,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 29714424.0,
@@ -16177,6 +17273,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3469,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.9523,
           "unit": "percentage points (worst - best month)",
@@ -16289,6 +17393,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2018136.0,
@@ -16409,6 +17521,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4585,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.1979,
           "unit": "percentage points (worst - best month)",
@@ -16521,6 +17641,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 25525953.0,
@@ -16641,6 +17769,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5028,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.1825,
           "unit": "percentage points (worst - best month)",
@@ -16753,6 +17889,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 36039571.0,
@@ -16873,6 +18017,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2145,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.0219,
           "unit": "percentage points (worst - best month)",
@@ -16985,6 +18137,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 577666.0,
@@ -17105,6 +18265,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4117,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.0994,
           "unit": "percentage points (worst - best month)",
@@ -17217,6 +18385,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 805291.0,
@@ -17337,6 +18513,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2402,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.3739,
           "unit": "percentage points (worst - best month)",
@@ -17449,6 +18633,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 15997215.0,
@@ -17569,6 +18761,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4172,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.7242,
           "unit": "percentage points (worst - best month)",
@@ -17681,6 +18881,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1782754.0,
@@ -17801,6 +19009,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.8782,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.0916,
           "unit": "percentage points (worst - best month)",
@@ -17913,6 +19129,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1821204.0,
@@ -18033,6 +19257,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4554,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.3999,
           "unit": "percentage points (worst - best month)",
@@ -18145,6 +19377,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1146817.0,
@@ -18265,6 +19505,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.3045,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: MQ (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.0705,
           "unit": "percentage points (worst - best month)",
@@ -18377,6 +19625,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 727707.0,
@@ -18497,6 +19753,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4045,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.2029,
           "unit": "percentage points (worst - best month)",
@@ -18609,6 +19873,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 5743766.0,
@@ -18729,6 +20001,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4723,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.7315,
           "unit": "percentage points (worst - best month)",
@@ -18841,6 +20121,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 28112706.0,
@@ -18961,6 +20249,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3206,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 19.1501,
           "unit": "percentage points (worst - best month)",
@@ -19073,6 +20369,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 853216.0,
@@ -19193,6 +20497,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.212,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.3932,
           "unit": "percentage points (worst - best month)",
@@ -19305,6 +20617,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 9539284.0,
@@ -19425,6 +20745,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.9432,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 23.0967,
           "unit": "percentage points (worst - best month)",
@@ -19537,6 +20865,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2345827.0,
@@ -19657,6 +20993,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.1796,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.7689,
           "unit": "percentage points (worst - best month)",
@@ -19769,6 +21113,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 545109.0,
@@ -19889,6 +21241,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-04"
         },
+        "top_airline_share_12m": {
+          "value": 0.3477,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.8303,
           "unit": "percentage points (worst - best month)",
@@ -20001,6 +21361,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 540984.0,
@@ -20121,6 +21489,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.7324,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.9438,
           "unit": "percentage points (worst - best month)",
@@ -20233,6 +21609,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 667630.0,
@@ -20353,6 +21737,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.4709,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.8175,
           "unit": "percentage points (worst - best month)",
@@ -20465,6 +21857,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 26358206.0,
@@ -20585,6 +21985,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.5789,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.3784,
           "unit": "percentage points (worst - best month)",
@@ -20697,6 +22105,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2862294.0,
@@ -20817,6 +22233,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.3409,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.3934,
           "unit": "percentage points (worst - best month)",
@@ -20929,6 +22353,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1298139.0,
@@ -21049,6 +22481,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2008,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.2341,
           "unit": "percentage points (worst - best month)",
@@ -21161,6 +22601,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 537287.0,
@@ -21281,6 +22729,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.3363,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.8371,
           "unit": "percentage points (worst - best month)",
@@ -21393,6 +22849,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 17230016.0,
@@ -21513,6 +22977,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.5643,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.6949,
           "unit": "percentage points (worst - best month)",
@@ -21625,6 +23097,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 6039872.0,
@@ -21745,6 +23225,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3751,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.9574,
           "unit": "percentage points (worst - best month)",
@@ -21857,6 +23345,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1670810.0,
@@ -21977,6 +23473,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.181,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.433,
           "unit": "percentage points (worst - best month)",
@@ -22089,6 +23593,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4145251.0,
@@ -22209,6 +23721,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.8846,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.0124,
           "unit": "percentage points (worst - best month)",
@@ -22321,6 +23841,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3453366.0,
@@ -22441,6 +23969,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4272,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.4538,
           "unit": "percentage points (worst - best month)",
@@ -22553,6 +24089,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2314881.0,
@@ -22673,6 +24217,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3219,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.6158,
           "unit": "percentage points (worst - best month)",
@@ -22785,6 +24337,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2628598.0,
@@ -22905,6 +24465,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3152,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.2531,
           "unit": "percentage points (worst - best month)",
@@ -23017,6 +24585,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 3503227.0,
@@ -23137,6 +24713,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4514,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.2488,
           "unit": "percentage points (worst - best month)",
@@ -23249,6 +24833,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": true,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 42325511.0,
@@ -23369,6 +24961,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2813,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.8784,
           "unit": "percentage points (worst - best month)",
@@ -23481,6 +25081,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2529416.0,
@@ -23601,6 +25209,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.1836,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 19.1434,
           "unit": "percentage points (worst - best month)",
@@ -23713,6 +25329,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 9287434.0,
@@ -23833,6 +25457,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.3869,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 9.1943,
           "unit": "percentage points (worst - best month)",
@@ -23945,6 +25577,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1131564.0,
@@ -24066,6 +25706,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 1.0,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.698,
           "unit": "percentage points (worst - best month)",
@@ -24178,6 +25826,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 14831720.0,
@@ -24298,6 +25954,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.4584,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.417,
           "unit": "percentage points (worst - best month)",
@@ -24410,6 +26074,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 25378865.0,
@@ -24530,6 +26202,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3382,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.7763,
           "unit": "percentage points (worst - best month)",
@@ -24642,6 +26322,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1397969.0,
@@ -24762,6 +26450,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 1.0,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.5111,
           "unit": "percentage points (worst - best month)",
@@ -24874,6 +26570,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4812020.0,
@@ -24994,6 +26698,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.2722,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.828,
           "unit": "percentage points (worst - best month)",
@@ -25106,6 +26818,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1534069.0,
@@ -25226,6 +26946,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2068,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.9609,
           "unit": "percentage points (worst - best month)",
@@ -25338,6 +27066,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 531959.0,
@@ -25458,6 +27194,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-05"
         },
+        "top_airline_share_12m": {
+          "value": 0.7559,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 6.8864,
           "unit": "percentage points (worst - best month)",
@@ -25570,6 +27314,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1628738.0,
@@ -25690,6 +27442,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3908,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 8.7308,
           "unit": "percentage points (worst - best month)",
@@ -25802,6 +27562,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2074650.0,
@@ -25922,6 +27690,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3295,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.1534,
           "unit": "percentage points (worst - best month)",
@@ -26034,6 +27810,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 554754.0,
@@ -26154,6 +27938,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.6208,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 8.2114,
           "unit": "percentage points (worst - best month)",
@@ -26266,6 +28058,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1282355.0,
@@ -26386,6 +28186,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3267,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.8947,
           "unit": "percentage points (worst - best month)",
@@ -26498,6 +28306,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 641123.0,
@@ -26618,6 +28434,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.6051,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.2562,
           "unit": "percentage points (worst - best month)",
@@ -26730,6 +28554,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 7866972.0,
@@ -26850,6 +28682,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2153,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.2633,
           "unit": "percentage points (worst - best month)",
@@ -26962,6 +28802,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2545179.0,
@@ -27082,6 +28930,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.257,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.3042,
           "unit": "percentage points (worst - best month)",
@@ -27194,6 +29050,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2456696.0,
@@ -27314,6 +29178,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4004,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.4436,
           "unit": "percentage points (worst - best month)",
@@ -27426,6 +29298,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1404582.0,
@@ -27546,6 +29426,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2059,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 21.7194,
           "unit": "percentage points (worst - best month)",
@@ -27658,6 +29546,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 5568001.0,
@@ -27778,6 +29674,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.2377,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.5161,
           "unit": "percentage points (worst - best month)",
@@ -27890,6 +29794,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 13429500.0,
@@ -28010,6 +29922,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.3862,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.7603,
           "unit": "percentage points (worst - best month)",
@@ -28122,6 +30042,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 5109449.0,
@@ -28242,6 +30170,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3774,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 14.9453,
           "unit": "percentage points (worst - best month)",
@@ -28354,6 +30290,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2093818.0,
@@ -28474,6 +30418,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.1992,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.2024,
           "unit": "percentage points (worst - best month)",
@@ -28586,6 +30538,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 755954.0,
@@ -28706,6 +30666,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.3327,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.5816,
           "unit": "percentage points (worst - best month)",
@@ -28818,6 +30786,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 544685.0,
@@ -28938,6 +30914,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.6977,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 22.1463,
           "unit": "percentage points (worst - best month)",
@@ -29050,6 +31034,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2235885.0,
@@ -29170,6 +31162,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2565,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: YX (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.3565,
           "unit": "percentage points (worst - best month)",
@@ -29282,6 +31282,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 25314782.0,
@@ -29402,6 +31410,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.4672,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AS (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.1856,
           "unit": "percentage points (worst - best month)",
@@ -29514,6 +31530,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1544389.0,
@@ -29634,6 +31658,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 1.0,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.6992,
           "unit": "percentage points (worst - best month)",
@@ -29746,6 +31778,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 26488605.0,
@@ -29866,6 +31906,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4177,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: UA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 20.6597,
           "unit": "percentage points (worst - best month)",
@@ -29978,6 +32026,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 757822.0,
@@ -30098,6 +32154,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5177,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: MQ (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.3745,
           "unit": "percentage points (worst - best month)",
@@ -30210,6 +32274,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 4937455.0,
@@ -30330,6 +32402,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.6107,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.2129,
           "unit": "percentage points (worst - best month)",
@@ -30442,6 +32522,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 6521793.0,
@@ -30562,6 +32650,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3434,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: B6 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 13.9351,
           "unit": "percentage points (worst - best month)",
@@ -30674,6 +32770,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 13540904.0,
@@ -30794,6 +32898,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-08"
         },
+        "top_airline_share_12m": {
+          "value": 0.4641,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 9.1176,
           "unit": "percentage points (worst - best month)",
@@ -30906,6 +33018,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 6735084.0,
@@ -31026,6 +33146,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.5698,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 10.4798,
           "unit": "percentage points (worst - best month)",
@@ -31138,6 +33266,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 5527071.0,
@@ -31258,6 +33394,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3237,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 11.5932,
           "unit": "percentage points (worst - best month)",
@@ -31370,6 +33514,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 2277479.0,
@@ -31490,6 +33642,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.2567,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.4924,
           "unit": "percentage points (worst - best month)",
@@ -31602,6 +33762,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 7423070.0,
@@ -31722,6 +33890,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.6216,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.3338,
           "unit": "percentage points (worst - best month)",
@@ -31834,6 +34010,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 813312.0,
@@ -31954,6 +34138,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-03"
         },
+        "top_airline_share_12m": {
+          "value": 0.4149,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 18.233,
           "unit": "percentage points (worst - best month)",
@@ -32066,6 +34258,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1425551.0,
@@ -32186,6 +34386,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.1657,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: AA (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 17.6075,
           "unit": "percentage points (worst - best month)",
@@ -32298,6 +34506,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 12009170.0,
@@ -32418,6 +34634,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-07"
         },
+        "top_airline_share_12m": {
+          "value": 0.3111,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 16.4216,
           "unit": "percentage points (worst - best month)",
@@ -32530,6 +34754,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1651501.0,
@@ -32650,6 +34882,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.3056,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: WN (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 12.0585,
           "unit": "percentage points (worst - best month)",
@@ -32762,6 +35002,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1885123.0,
@@ -32882,6 +35130,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.4168,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: OO (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 7.5559,
           "unit": "percentage points (worst - best month)",
@@ -32994,6 +35250,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1861854.0,
@@ -33114,6 +35378,14 @@
           "confidence": "high",
           "note": "Worst month: 2025-12"
         },
+        "top_airline_share_12m": {
+          "value": 0.2439,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: G4 (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 15.7973,
           "unit": "percentage points (worst - best month)",
@@ -33226,6 +35498,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1253013.0,
@@ -33346,6 +35626,14 @@
           "confidence": "high",
           "note": "Worst month: 2026-06"
         },
+        "top_airline_share_12m": {
+          "value": 0.2432,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: DL (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
+        },
         "seasonality_pp_12m": {
           "value": 21.7665,
           "unit": "percentage points (worst - best month)",
@@ -33458,6 +35746,14 @@
           "as_of": "AC 150/5060-5 CHG 2 (1995)",
           "confidence": "low",
           "note": "Sensitivity: mix index 121-180 (many heavy aircraft)"
+        },
+        "runway_layout_exceeds_table": {
+          "value": false,
+          "unit": "yes/no",
+          "source": "faa_ac_150_5060_5",
+          "as_of": "AC 150/5060-5 CHG 2 (1995)",
+          "confidence": "high",
+          "note": "Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated"
         },
         "passengers_departing_12m": {
           "value": 1267244.0,
@@ -33577,6 +35873,14 @@
           "as_of": "2025-09 to 2026-08",
           "confidence": "high",
           "note": "Worst month: 2026-06"
+        },
+        "top_airline_share_12m": {
+          "value": 0.4103,
+          "unit": "fraction",
+          "source": "bts_ontime",
+          "as_of": "2025-09 to 2026-08",
+          "confidence": "medium",
+          "note": "Top airline: MQ (operating carrier). BTS reporting carriers only; regional partners count separately, so hub dominance is understated"
         },
         "seasonality_pp_12m": {
           "value": 11.8152,

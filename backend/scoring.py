@@ -133,6 +133,11 @@ class AirportScore:
     opportunity_score: float | None
     lead_time: float
     weights: dict[str, float]
+    # Robustness: the verdict again with the heavy-mix capacity (same FAA table, more
+    # heavy aircraft). Robust when both agree; otherwise it depends on the capacity estimate.
+    verdict_heavy_mix: str = INSUFFICIENT
+    verdict_robust: bool | None = None
+    capacity_understated: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -147,6 +152,8 @@ def score_airport(airport: dict[str, Any], weights: dict[str, float] | None = No
     v = {k: m["value"] for k, m in airport["metrics"].items()}
     ops, cap, cagr = v.get("taf_commercial_operations_base"), v.get("runway_capacity"), v.get("taf_commercial_operations_cagr")
     years = years_to_capacity(ops, cap, cagr)
+    alt = verdict(years_to_capacity(ops, v.get("runway_capacity_heavy_mix"), cagr), lead_time)
+    base = verdict(years, lead_time)
     urg = urgency(years, lead_time)
     pressure, parts = terminal_pressure(v.get("load_factor_12m"), v.get("delay_pct_12m"),
                                         v.get("taxi_out_min_12m"), v.get("enplanement_growth_since_2019"))
@@ -156,7 +163,7 @@ def score_airport(airport: dict[str, Any], weights: dict[str, float] | None = No
         code=airport["code"],
         utilization=utilization(ops, cap),
         years_to_capacity=years,
-        verdict=verdict(years, lead_time),
+        verdict=base,
         unmet_demand_ops=unmet_demand(ops, cap, cagr, lead_time),
         urgency=urg,
         terminal_pressure=pressure,
@@ -165,4 +172,7 @@ def score_airport(airport: dict[str, Any], weights: dict[str, float] | None = No
         opportunity_score=opportunity_score({"urgency": urg, "terminal": pressure, "scale": sc}, weights),
         lead_time=lead_time,
         weights=dict(weights),
+        verdict_heavy_mix=alt,
+        verdict_robust=None if INSUFFICIENT in (base, alt) else base == alt,
+        capacity_understated=bool(v.get("runway_layout_exceeds_table")),
     )

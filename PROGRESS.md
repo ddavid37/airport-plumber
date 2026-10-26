@@ -255,7 +255,7 @@ flowchart LR
 
 ## Key tradeoffs
 
-See [docs/DESIGN.md](docs/DESIGN.md#5-key-tradeoffs).
+See [docs/DESIGN.md](docs/DESIGN.md#6-key-tradeoffs).
 
 ## Decision log
 
@@ -295,3 +295,6 @@ See [docs/DESIGN.md](docs/DESIGN.md#5-key-tradeoffs).
 | Oct 26, 18:15 | Deploy on Vercel as one project with two services (Next.js + FastAPI), `/api/*` routed to the backend; runtime and dev requirements split | Reviewers get a link and can try it without keys or installs; one URL and one config file are easy to explain. Fallback: two separate Vercel projects |
 | Oct 26, 18:45 | Airport popup: verdict badge, score bar split into weighted points, key numbers, confidence note, and "Ask the agent" button; airports above score 90 pulse | Shows why an airport scores what it does at a glance, and links the map to the chat |
 | Oct 26, 19:40 | Simplify: LLM chain = Azure + Groq only; map prototypes removed; one tradeoffs table (DESIGN.md); pipeline builds all hubs by default | Fewer moving parts to explain; the free Gemini/OpenRouter tiers were stopgaps before Azure |
+| Oct 26, 20:30 | Verdict robustness: verdict recomputed with heavy-mix capacity (robust vs depends on capacity); flag layouts beyond the 1995 table | Self-review: the verdict rests on the least reliable input. 12 of 18 Need now verdicts are robust; ATL, BOS, DFW, ORD exceed the table |
+| Oct 26, 20:30 | Urgency not ranked by how far over capacity | The overage is the least reliable number (table understates big hubs); weighting it would amplify the artifact |
+| Oct 26, 20:30 | Investor lens: "From need to profit" section in DESIGN.md; airline concentration shown, not scored (from On-Time files already on disk) | The score measures need, not profit; no new data imported, gaps listed instead |

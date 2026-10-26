@@ -254,6 +254,11 @@ def ontime_metrics(df: pd.DataFrame) -> pd.DataFrame:
     worst = monthly.groupby("ORIGIN").idxmax()
     out["worst_month"] = worst.map(lambda k: f"{k[1]}-{k[2]:02d}")
     out["seasonality_pp"] = out["worst_month_delay_pct"] - out["best_month_delay_pct"]
+    if "REPORTING_AIRLINE" in df:
+        by_airline = df.groupby(["ORIGIN", "REPORTING_AIRLINE"]).size()
+        top = by_airline.groupby("ORIGIN").idxmax()
+        out["top_airline"] = top.map(lambda k: k[1])
+        out["top_airline_share"] = by_airline.groupby("ORIGIN").max() / out["flights"]
     return out
 
 
@@ -334,8 +339,10 @@ def build(codes: list[str] | None = None) -> dict[str, Any]:
                                           note=f"Estimate: Annual Service Volume, mix index {capacity.DEFAULT_MIX_BAND}; runways from OurAirports")
             m["runway_capacity_heavy_mix"] = metric(heavy.asv_per_year, "operations/year", "faa_ac_150_5060_5", "AC 150/5060-5 CHG 2 (1995)", "low",
                                                     note="Sensitivity: mix index 121-180 (many heavy aircraft)")
+            m["runway_layout_exceeds_table"] = metric(layout.exceeds_table, "yes/no", "faa_ac_150_5060_5", "AC 150/5060-5 CHG 2 (1995)", "high",
+                                                      note="Yes: more runways than Figure 2-1 covers (4 parallels + 1 crossing runway or pair), so capacity is likely understated")
         else:
-            for k in ["runway_config", "runway_capacity", "runway_capacity_heavy_mix"]:
+            for k in ["runway_config", "runway_capacity", "runway_capacity_heavy_mix", "runway_layout_exceeds_table"]:
                 m[k] = metric(None, "", "faa_ac_150_5060_5", "", "none", reason=f"No usable runway data (>= {capacity.MIN_RUNWAY_FT:,} ft) in OurAirports")
 
         m["passengers_departing_12m"] = metric(_get(t100, code, "passengers"), "passengers", "bts_t100", t100_as_of, "high")
@@ -361,6 +368,10 @@ def build(codes: list[str] | None = None) -> dict[str, Any]:
         worst = otp.at[code, "worst_month"] if code in otp.index else None
         m["worst_month_delay_pct_12m"] = metric(_get(otp, code, "worst_month_delay_pct"), "% of departures 15+ min late", "bts_ontime", otp_as_of, "high",
                                                 note=f"Worst month: {worst}" if worst else None)
+        top_airline = otp.at[code, "top_airline"] if code in otp.index and "top_airline" in otp else None
+        m["top_airline_share_12m"] = metric(_get(otp, code, "top_airline_share"), "fraction", "bts_ontime", otp_as_of, "medium",
+                                            note=(f"Top airline: {top_airline} (operating carrier). BTS reporting carriers only; "
+                                                  "regional partners count separately, so hub dominance is understated") if top_airline else None)
         m["seasonality_pp_12m"] = metric(_get(otp, code, "seasonality_pp"), "percentage points (worst - best month)", "bts_ontime", otp_as_of, "high")
 
         airports.append({

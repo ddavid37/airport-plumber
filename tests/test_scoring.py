@@ -81,3 +81,13 @@ def test_score_airport_missing_capacity_is_insufficient():
     r = s.score_airport(_airport(taf_commercial_operations_base=1000, runway_capacity=None,
                                  taf_commercial_operations_cagr=0.02, enplanements_latest=1_000_000))
     assert r.verdict == s.INSUFFICIENT and r.opportunity_score is None
+
+
+def test_verdict_robustness_uses_heavy_mix_capacity():
+    base = dict(taf_commercial_operations_base=260_000, runway_capacity=250_000, taf_commercial_operations_cagr=0.0,
+                load_factor_12m=0.8, enplanements_latest=5_000_000)
+    fragile = s.score_airport(_airport(**base, runway_capacity_heavy_mix=400_000))
+    assert fragile.verdict == s.NEED_NOW and fragile.verdict_heavy_mix == s.NOT_NEEDED and fragile.verdict_robust is False
+    solid = s.score_airport(_airport(**base, runway_capacity_heavy_mix=255_000))
+    assert solid.verdict_robust is True
+    assert s.score_airport(_airport(**base, runway_layout_exceeds_table=True)).capacity_understated
