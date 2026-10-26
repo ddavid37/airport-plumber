@@ -2,6 +2,8 @@
 
 A screening copilot for analysts at a firm that invests in US airport modernization. It ranks airports by renovation or expansion need, explains why, and answers follow-up questions in chat, with a map.
 
+**Live demo:** https://airport-plumber.vercel.app
+
 ## 1. Problem and scope
 
 - **Question:** where does demand already press on, or soon exceed, what an airport can handle? Airport revenue scales with passengers, so that is where renovation is most likely to pay off.
