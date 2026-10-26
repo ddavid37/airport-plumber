@@ -24,7 +24,8 @@ The data behind the scores, and its limits. Verified Oct 26, 2026 against our te
   - **C. Cross-check:** compare A with the FAA Capacity Profiles for LAX, SFO, BOS and SNA; report the gap in step 7. This follows IATA's practice of independently reviewing capacity before trusting it.
 - **Each subsystem in its own unit** (IATA): airfield capacity is compared with TAF **operations**, not passengers; terminals with passengers.
 - **Terminal capacity has no public dataset.** Capacity is airfield-only and flagged lower confidence.
-- **Build lead time is an assumption.** IATA's trigger uses lead time (years), but gives no values. Stated as an assumption until sourced.
+- **Build lead time = 5 years** (default). IATA's trigger uses lead time but gives no values, so this is a stated assumption, adjustable with a slider.
+- **Scope = FAA commercial hubs** (large, medium, small hub categories): investment-scale airports with reliable data.
 - **Dated snapshot.** Data is fetched by a script; as-of dates are shown in the app.
 - **Missing data stays missing.** Never imputed (see [AGENTS.md](AGENTS.md)).
 
