@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | 🔄 In progress (runs end to end on all 144 hubs; memo and sliders next) |
+| 6 | MVP | 🔄 In progress: pipeline, scoring, agent with model fallback, chat and map on all 144 hubs ✅; memo, sliders, deploy ⬜ |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |
