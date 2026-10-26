@@ -61,7 +61,7 @@ flowchart LR
 
 | Check | Rule | On fail |
 |-------|------|---------|
-| Completeness | All hubs in scope present; required fields non-null | Fail |
+| Completeness | All hubs in scope present; identity fields (code, name, hub, coordinates) non-null. Metrics may be null with a reason | Fail |
 | Schema | Expected columns and types | Fail |
 | Ranges | Load factor 0–1.05; delay % 0–100; taxi-out 0–60 min; utilization 0–2 | Fail |
 | Freshness | As-of dates ≥ previous snapshot's | Fail |
