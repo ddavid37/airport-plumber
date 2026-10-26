@@ -132,7 +132,7 @@ Until we get answers, the assumptions are stated in the design doc.
 
 ### Next
 
-- [ ] Check which data sources are actually available (live API or download) and what fields they provide.
+- [ ] Check which data sources are actually available (live API or download) and what fields they provide. Record results in [DATA.md](DATA.md).
 - [ ] Design the scoring together.
 - [ ] Define the components: data layer, scoring, agent tools, chat, map.
 
@@ -159,3 +159,4 @@ Until we get answers, the assumptions are stated in the design doc.
 | Oct 26, 10:14 | Main output = renovation need now + need later (years to saturation) | Matches the investor's real question: where is capacity short today, and where will it be |
 | Oct 26, 10:14 | Do not open or reuse other candidates' public repos for this assignment | Integrity: the solution must be our own work; differentiate on framing, transparency and UX |
 | Oct 26, 10:16 | One rulebook for AI coding agents: AGENTS.md (read by Claude via CLAUDE.md) | Same integrity, build and guardrail rules for every agent |
+| Oct 26, 10:40 | Add DATA.md documenting sources and limits | Make assumptions and uncertainty explicit, as the assignment requires |
