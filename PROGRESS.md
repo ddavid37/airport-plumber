@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | 🔄 In progress: pipeline, scoring, agent with model fallback, chat and map on all 144 hubs ✅; memo, sliders, deploy ⬜ |
+| 6 | MVP | ✅ Done: pipeline, scoring, agent with model fallback, chat, map and voice on all 144 hubs; deployed at https://airport-plumber.vercel.app. Not built: memo trend chart, weight sliders |
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |

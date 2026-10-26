@@ -1,16 +1,40 @@
 # airport-plumber: Airport Investment Intelligence Agent
 
-The goal is to help analysts find the US airports where renovation or expansion would be most profitable. The agent draws on public aviation data and ranks airports with deterministic scoring. Analysts explore the results through a chat agent and an interactive map.
+A screening copilot for analysts at a firm that invests in US airport modernization. It finds the airports where passenger and flight demand already presses on (or will soon exceed) capacity, which is where a renovation or expansion is most likely to pay off, and explains why.
+
+- **Deterministic scoring** of the 144 FAA hub airports: a verdict (Need now / Need later / Not needed) and an Opportunity Score, every number with source and date.
+- **Chat agent** that picks tools and explains; it never calculates.
+- **Interactive map** linked to the chat, with an airport popup and "Ask the agent".
+- **Voice input** (speech to text).
+
+## Read first
+
+- [DESIGN.md](DESIGN.md): architecture, scoring methodology, where AI is used, tradeoffs.
+- [DATA.md](DATA.md): data sources and their limits.
+- [PROGRESS.md](PROGRESS.md): how it was built, step by step, with a decision log.
 
 ## Run
 
-Needs Python 3.12+ and Node 20+.
+Needs Python 3.12+ (developed on 3.14) and Node 20+.
 
 ```bash
 ./run.sh
 ```
 
-Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add the Azure OpenAI settings and/or a free `GROQ_API_KEY` there (Groq alone is enough; it also powers voice input). The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build` (the first download takes about an hour).
+Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add the Azure OpenAI settings and/or a free `GROQ_API_KEY` (Groq alone is enough; it also powers voice input).
+
+Try: "Which airports in New England are strong candidates for terminal expansion?", "Compare LA and Santa Ana airport congestion levels.", "What is the percentage of long haul flights out of Anchorage?", "What is the unmet flight demand in SFO and why?"
+
+The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin/python -m backend.pipeline.build` (the first download takes about an hour).
+
+## Repository
+
+| Folder | What |
+|--------|------|
+| `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot |
+| `backend/` | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
+| `frontend/` | Next.js app: chat and MapLibre map |
+| `data/`, `tests/` | The snapshot; 70 tests |
 
 ## Tests
 
@@ -20,10 +44,6 @@ Then open http://localhost:3000. The first run installs dependencies and creates
 
 70 tests, about 1 second (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, and the API. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
-## Deploy (Vercel)
+## Live demo
 
-One Vercel project, two services ([vercel.json](vercel.json)): the Next.js app (`frontend/`) and the FastAPI backend (`backend.api:app`). Requests to `/api/*` go to the backend, everything else to the frontend. Set the LLM keys from `.env.example` as Vercel environment variables. The backend installs only `requirements.txt` (runtime); `requirements-dev.txt` adds the pipeline and tests. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
-
-Design (scoring, AI use, tradeoffs): [DESIGN.md](DESIGN.md).
-
-Data sources and their limits: [DATA.md](DATA.md).
+https://airport-plumber.vercel.app
