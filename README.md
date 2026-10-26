@@ -12,7 +12,13 @@ Needs Python 3.12+ and Node 20+.
 
 Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add the Azure OpenAI settings and/or a free `GROQ_API_KEY` there (Groq alone is enough; it also powers voice input). The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build` (the first download takes about an hour).
 
-Tests: `.venv/bin/python -m pytest`
+## Tests
+
+```bash
+.venv/bin/python -m pytest
+```
+
+70 tests, about 1 second (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, and the API. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
 ## Deploy (Vercel)
 
