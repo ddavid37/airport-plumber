@@ -233,12 +233,6 @@ flowchart LR
 
 **Not built yet:** the scheduled job, object storage, and the data checks from [DATA.md](DATA.md) (completeness, schema, ranges, freshness).
 
-### Demo plan
-
-- **Where:** deploy to Vercel (API keys in Vercel environment variables, never in the repo), so the reviewer gets a link. `./run.sh` locally as backup, plus a 2–3 minute screen recording.
-- **Models:** the Gemini → Groq → OpenRouter fallback covers one provider failing. A burst can still exhaust all free quotas and land on the weakest model, so pace the questions, or add ~$5 OpenRouter credit and put `openai/gpt-4.1-mini` first for consistent answers.
-- **Flow (~10 min):** the 4 example questions; one follow-up ("drop congestion and re-rank"); point out the tool trace, model label, sources and dates, and JFK answered as "not covered"; one architecture diagram; then the limits (runway capacity is an estimate, terminal capacity has no public data, the monthly refresh is designed but not automated).
-
 ## 9. Iterate ⬜
 
 - Optional: FAA NAS Status as a live "right now" badge (context only).
