@@ -271,44 +271,44 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 
 ## Decision log
 
-| When | Decision | Why |
-|------|----------|-----|
-| Oct 26, 09:25 | Repo `airport-plumber`, private | Daniel's choice |
-| Oct 26, 09:31 | Park the clarifying questions; aim slightly broader | Build an excellent solution that still serves the goal |
-| Oct 26, 09:36 | Interactive map linked to the chat | Makes it an analyst tool; strong impression |
-| Oct 26, 09:45 | Build deploy-ready from the start | Keeps the final deploy short |
-| Oct 26, 10:14 | Main output: need now + need later (years to capacity) | The investor's real question: where is capacity short now, and later |
-| Oct 26, 10:14 | Don't open or reuse other candidates' repos | Integrity: our own work |
-| Oct 26, 10:16 | One rulebook for AI agents: AGENTS.md (Claude reads it via CLAUDE.md) | Same rules for every agent |
-| Oct 26, 10:40 | DATA.md for sources and limits | Assumptions and uncertainty made explicit |
-| Oct 26, 10:55 | Sources verified; Capacity Profiles and AC 150/5060-5 marked as gaps (PDF only) | Everything else is available as tables; capacity is the weak spot |
-| Oct 26, 10:57 | Capacity = runway-layout estimate (FAA ASV) + planned cross-check vs Capacity Profiles | One explainable method for every airport |
-| Oct 26, 11:00 | Lead time 5 years (assumption); scope = FAA hubs | Daniel's call; hubs are investment-scale, with reliable data |
-| Oct 26, 11:12 | Precomputed snapshot (`airports.json`); tool calling, not RAG | Fast, reproducible, traceable |
-| Oct 26, 11:22 | Drop FAA NAS Status; use congestion over time from BTS On-Time | A one-moment delay snapshot says nothing about long-term need |
-| Oct 26, 13:10 | Scope = 144 hubs (30 large, 35 medium, 79 small) | Daniel's correction (not ~400) |
-| Oct 26, 13:10 | Map = MapLibre (prototype A) | Same look as deck.gl, one library |
-| Oct 26, 13:10 | TranStats reader matches columns by name, ignoring case | On-Time files ignore the field selection (CamelCase columns) |
-| Oct 26, 14:20 | LLM via OpenRouter free model (later replaced) | Key had no credit; free model handles tool calling |
-| Oct 26, 14:20 | Utilization uses air carrier + air taxi operations | All TAF operations include GA and military (SNA: 330k vs 122k) |
-| Oct 26, 14:20 | Unmet demand = forecast operations at the lead time above capacity | One traceable number for "unmet demand at SFO" |
-| Oct 26, 14:20 | What-ifs come from the tools (`vs_default`); output check flags untraced numbers | A test answer computed deltas and misstated a rank |
-| Oct 26, 14:20 | MapLibre 6.16, worker served from `frontend/public/` | Versions ≤ 6.4 have a critical XSS advisory |
-| Oct 26, 14:50 | Provider fallback: the turn restarts on the next provider; 5-min cooldown; model shown per answer | Free tiers are small; restarting avoids mixing tool-call formats |
-| Oct 26, 14:50 | `rank_airports` returns short rows, top 20 | Fits free-tier token limits |
-| Oct 26, 15:05 | Pipeline local; production = scheduled job + object storage + serverless, not EC2 | ~1 hour of batch work a month doesn't need an always-on server |
-| Oct 26, 15:45 | Match on FAA code, map to IATA for BTS, alias DJT = PBI | IATA matching put GPI in Colombia and IWA in Russia |
-| Oct 26, 15:45 | Data checks in the build; a failure writes no snapshot | Catches wrong matches like those above |
-| Oct 26, 15:45 | `find_airport` tool instead of an airport list in the prompt | A 144-airport list breaks Groq's 8k tokens/min |
-| Oct 26, 16:05 | DESIGN.md around one code-vs-model diagram | The assignment's core requirement, at a glance |
-| Oct 26, 16:55 | Azure OpenAI `gpt-4.1-mini` first in the chain | Free tiers ran out in one conversation; ~$0.004 per question |
-| Oct 26, 16:55 | General knowledge only in a labelled "General context" section, no numbers | Daniel's call: helpful, kept separate from sourced figures |
-| Oct 26, 17:20 | Voice: browser records, Whisper on Groq transcribes, user reviews before sending | Chrome's built-in speech failed; Whisper works everywhere |
-| Oct 26, 18:15 | Vercel: one project, Next.js + FastAPI services; runtime vs dev requirements | One link for reviewers; one config file |
-| Oct 26, 18:45 | Popup with verdict, score parts, key numbers, "Ask the agent"; top airports pulse | Explains a score at a glance; links map to chat |
-| Oct 26, 19:40 | Simplify: Azure + Groq only; prototypes removed; one tradeoffs table | Fewer moving parts to explain |
-| Oct 26, 20:30 | Verdict robustness (heavy-mix capacity); flag layouts beyond the 1995 table | Self-review: verdicts rest on the weakest input; 12 of 18 Need now hold |
-| Oct 26, 20:30 | Urgency not ranked by how far over capacity | The overage is the least reliable number |
-| Oct 26, 20:30 | Investor lens: "From need to profit"; airline concentration shown, not scored | The score measures need, not profit; no new data |
-| Oct 26, 20:50 | Plain-Python agent loop, no LangChain | One loop, 5 tools: a framework adds more than it removes |
-| Oct 26, 21:00 | Unsourced investment context (programs, land, slots, politics) stays out of the score | Not grounded in our data; scored numbers stay traceable |
+| # | Decision | Why |
+|---|----------|-----|
+| 1 | Repo `airport-plumber`, private | Daniel's choice |
+| 2 | Park the clarifying questions; aim slightly broader | Build an excellent solution that still serves the goal |
+| 3 | Interactive map linked to the chat | Makes it an analyst tool; strong impression |
+| 4 | Build deploy-ready from the start | Keeps the final deploy short |
+| 5 | Main output: need now + need later (years to capacity) | The investor's real question: where is capacity short now, and later |
+| 6 | Don't open or reuse other candidates' repos | Integrity: our own work |
+| 7 | One rulebook for AI agents: AGENTS.md (Claude reads it via CLAUDE.md) | Same rules for every agent |
+| 8 | DATA.md for sources and limits | Assumptions and uncertainty made explicit |
+| 9 | Sources verified; Capacity Profiles and AC 150/5060-5 marked as gaps (PDF only) | Everything else is available as tables; capacity is the weak spot |
+| 10 | Capacity = runway-layout estimate (FAA ASV) + planned cross-check vs Capacity Profiles | One explainable method for every airport |
+| 11 | Lead time 5 years (assumption); scope = FAA hubs | Daniel's call; hubs are investment-scale, with reliable data |
+| 12 | Precomputed snapshot (`airports.json`); tool calling, not RAG | Fast, reproducible, traceable |
+| 13 | Drop FAA NAS Status; use congestion over time from BTS On-Time | A one-moment delay snapshot says nothing about long-term need |
+| 14 | Scope = 144 hubs (30 large, 35 medium, 79 small) | Daniel's correction (not ~400) |
+| 15 | Map = MapLibre (prototype A) | Same look as deck.gl, one library |
+| 16 | TranStats reader matches columns by name, ignoring case | On-Time files ignore the field selection (CamelCase columns) |
+| 17 | LLM via OpenRouter free model (later replaced) | Key had no credit; free model handles tool calling |
+| 18 | Utilization uses air carrier + air taxi operations | All TAF operations include GA and military (SNA: 330k vs 122k) |
+| 19 | Unmet demand = forecast operations at the lead time above capacity | One traceable number for "unmet demand at SFO" |
+| 20 | What-ifs come from the tools (`vs_default`); output check flags untraced numbers | A test answer computed deltas and misstated a rank |
+| 21 | MapLibre 6.16, worker served from `frontend/public/` | Versions ≤ 6.4 have a critical XSS advisory |
+| 22 | Provider fallback: the turn restarts on the next provider; 5-min cooldown; model shown per answer | Free tiers are small; restarting avoids mixing tool-call formats |
+| 23 | `rank_airports` returns short rows, top 20 | Fits free-tier token limits |
+| 24 | Pipeline local; production = scheduled job + object storage + serverless, not EC2 | ~1 hour of batch work a month doesn't need an always-on server |
+| 25 | Match on FAA code, map to IATA for BTS, alias DJT = PBI | IATA matching put GPI in Colombia and IWA in Russia |
+| 26 | Data checks in the build; a failure writes no snapshot | Catches wrong matches like those above |
+| 27 | `find_airport` tool instead of an airport list in the prompt | A 144-airport list breaks Groq's 8k tokens/min |
+| 28 | DESIGN.md around one code-vs-model diagram | The assignment's core requirement, at a glance |
+| 29 | Azure OpenAI `gpt-4.1-mini` first in the chain | Free tiers ran out in one conversation; ~$0.004 per question |
+| 30 | General knowledge only in a labelled "General context" section, no numbers | Daniel's call: helpful, kept separate from sourced figures |
+| 31 | Voice: browser records, Whisper on Groq transcribes, user reviews before sending | Chrome's built-in speech failed; Whisper works everywhere |
+| 32 | Vercel: one project, Next.js + FastAPI services; runtime vs dev requirements | One link for reviewers; one config file |
+| 33 | Popup with verdict, score parts, key numbers, "Ask the agent"; top airports pulse | Explains a score at a glance; links map to chat |
+| 34 | Simplify: Azure + Groq only; prototypes removed; one tradeoffs table | Fewer moving parts to explain |
+| 35 | Verdict robustness (heavy-mix capacity); flag layouts beyond the 1995 table | Self-review: verdicts rest on the weakest input; 12 of 18 Need now hold |
+| 36 | Urgency not ranked by how far over capacity | The overage is the least reliable number |
+| 37 | Investor lens: "From need to profit"; airline concentration shown, not scored | The score measures need, not profit; no new data |
+| 38 | Plain-Python agent loop, no LangChain | One loop, 5 tools: a framework adds more than it removes |
+| 39 | Unsourced investment context (programs, land, slots, politics) stays out of the score | Not grounded in our data; scored numbers stay traceable |
