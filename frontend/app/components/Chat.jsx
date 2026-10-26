@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const EXAMPLES = [
   "Which airports in New England are strong candidates for terminal expansion?",
@@ -9,10 +11,11 @@ const EXAMPLES = [
   "What is the unmet flight demand in SFO airport and why?",
 ];
 
-// Minimal, safe Markdown: escape HTML, then **bold**.
-function render(text) {
-  const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return { __html: esc.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") };
+// FastAPI errors: detail is a string, or a list of validation errors.
+function errorText(body, fallback) {
+  const d = body?.detail;
+  if (Array.isArray(d)) return d.map((e) => e.msg).join("; ");
+  return typeof d === "string" ? d : fallback;
 }
 
 const describe = (t) => `${t.name}(${Object.entries(t.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})${t.error ? " → error" : ""}`;
@@ -37,8 +40,8 @@ export default function Chat({ coverage, onMap }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })) }),
       });
-      const body = await r.json();
-      if (!r.ok) throw new Error(body.detail || r.statusText);
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(errorText(body, r.statusText));
       setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers,
                                     model: body.model, fallbacks: body.fallbacks }]);
       onMap(body.map);
@@ -63,7 +66,9 @@ export default function Chat({ coverage, onMap }) {
         )}
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role}`}>
-            <div dangerouslySetInnerHTML={render(m.content)} />
+            {m.role === "assistant"
+              ? <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
+              : <div>{m.content}</div>}
             {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
             {m.model && (
               <div className="trace">

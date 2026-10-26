@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import re
 
-NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(million|M|k|K)?(?![\w])")
+# Thousands may be grouped with commas or (narrow) spaces: 21,021,153 / 194 552.
+NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:[,\u00a0\u202f\u2009 ]\d{3})+|\d+)(\.\d+)?\s*(million|M|k|K)?(?![\w])")
 MULTIPLIER = {"million": 1e6, "M": 1e6, "k": 1e3, "K": 1e3}
 
 
@@ -17,7 +18,7 @@ def numbers(text: str) -> list[tuple[str, float, int]]:
     out = []
     for m in NUMBER.finditer(text):
         whole, frac, suffix = m.group(1), m.group(2) or "", m.group(3)
-        value = float(whole.replace(",", "") + frac) * MULTIPLIER.get(suffix or "", 1)
+        value = float(re.sub(r"[,\u00a0\u202f\u2009 ]", "", whole) + frac) * MULTIPLIER.get(suffix or "", 1)
         decimals = len(frac) - 1 if frac else 0
         out.append((m.group(0).strip(), value, decimals))
     return out

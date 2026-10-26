@@ -18,3 +18,8 @@ def test_computed_numbers_are_flagged():
 
 def test_small_ints_and_years_are_ignored():
     assert g.unverified_numbers("1. In 2019, 5 years lead time", []) == []
+
+
+def test_space_grouped_thousands():
+    assert [v for _, v, _ in g.numbers("194 552 ops and 21 021 seats")] == [194552, 21021]
+    assert g.unverified_numbers("Unmet demand 194 552 ops", ['{"unmet": 194552}']) == []

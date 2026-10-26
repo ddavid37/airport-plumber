@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from backend import agent, scoring, tools
 
@@ -17,7 +17,15 @@ app = FastAPI(title="airport-plumber")
 
 class Message(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(max_length=agent.MAX_MESSAGE_CHARS)
+    # Previous assistant answers are our own output and can be long (tables);
+    # only user messages get the tight limit.
+    content: str = Field(max_length=20_000)
+
+    @model_validator(mode="after")
+    def user_message_length(self) -> "Message":
+        if self.role == "user" and len(self.content) > agent.MAX_MESSAGE_CHARS:
+            raise ValueError(f"Message is longer than {agent.MAX_MESSAGE_CHARS} characters")
+        return self
 
 
 class ChatRequest(BaseModel):
