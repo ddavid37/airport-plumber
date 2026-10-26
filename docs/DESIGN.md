@@ -93,6 +93,7 @@ The score finds where demand already presses on capacity. Turning that into an i
   - **Existing capital programs:** the need may already be funded (e.g. LGA's recent rebuild, JFK's terminal program).
   - **Deal structure:** US airports are publicly owned; private capital usually enters through terminal public-private partnerships or concessions.
   - **Physical and regulatory limits:** land, environmental review, slot controls (JFK, LGA, DCA).
+- **The examples above (LGA, JFK, slot controls) are general knowledge, not from our data.** They are likely true and matter for an investment decision, but nothing in the project sources them, so they stay out of the score (see the tradeoff in section 6).
 - **First questions for the client:** what "profitable" means to them (return on capital, revenue growth), the horizon, which investment forms they can use, and their tolerance for hub-carrier risk.
 
 ## 5. Where and how AI is used
@@ -127,6 +128,7 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Commercial operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
 | Fixed scales for terminal pressure | Scores don't move when airports are added | Scale bounds are stated assumptions |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
+| Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
 | Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
 | Azure OpenAI first, free tiers as fallback | Reliable and fast on student credit; still runnable with any free key | Free fallbacks run out in bursts and vary in quality (model shown per answer) |
 | Small tool outputs (top 20, `find_airport`) | Fits free-tier token limits | One extra call to resolve names |
