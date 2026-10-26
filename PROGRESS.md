@@ -255,7 +255,7 @@ flowchart LR
 
 ## Key tradeoffs
 
-See [docs/DESIGN.md](docs/DESIGN.md#6-key-tradeoffs).
+See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 
 ## Decision log
 
@@ -288,7 +288,7 @@ See [docs/DESIGN.md](docs/DESIGN.md#6-key-tradeoffs).
 | Oct 26, 15:45 | Match airports on FAA code, map to IATA for BTS, alias renamed codes (DJT = PBI) | Matching on IATA put Glacier Park (GPI) in Colombia and Mesa (IWA) in Russia; Palm Beach changed code mid-window |
 | Oct 26, 15:45 | Data checks run in the build (completeness, schema, ranges, US-only); a failure writes no snapshot | DATA.md rule; catches wrong matches like the two above |
 | Oct 26, 15:45 | Agent finds airports with a `find_airport` tool instead of a list in the prompt | Listing 144 airports costs ~2-3k tokens per call and breaks Groq's 8k tokens/min |
-| Oct 26, 16:05 | Design doc in `docs/DESIGN.md`, built around one diagram that separates code (deterministic) from model reasoning | The assignment's core requirement; reviewers see the split at a glance |
+| Oct 26, 16:05 | Design doc in `DESIGN.md`, built around one diagram that separates code (deterministic) from model reasoning | The assignment's core requirement; reviewers see the split at a glance |
 | Oct 26, 16:55 | Azure OpenAI `gpt-4.1-mini` first in the LLM chain (Azure for Students credit) | Free tiers ran out during one test conversation; Azure gives 2,500 requests/min at ~$0.004/question. Free providers stay as fallback |
 | Oct 26, 16:55 | General knowledge allowed only in a labelled "General context (not from our data, unverified)" section, no numbers | Daniel's call (option B): more helpful for questions the data can't answer, and kept visibly separate from sourced figures |
 | Oct 26, 17:20 | Voice input: browser records, Whisper (`whisper-large-v3-turbo` on Groq) transcribes, transcript shown for review before sending; speech to text only | The browser's built-in speech service failed with a network error (Chrome); Whisper works in every browser, can be primed with airport codes, and the Groq key already has it |

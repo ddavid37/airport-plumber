@@ -24,6 +24,6 @@ Then open http://localhost:3000. The first run installs dependencies and creates
 
 One Vercel project, two services ([vercel.json](vercel.json)): the Next.js app (`frontend/`) and the FastAPI backend (`backend.api:app`). Requests to `/api/*` go to the backend, everything else to the frontend. Set the LLM keys from `.env.example` as Vercel environment variables. The backend installs only `requirements.txt` (runtime); `requirements-dev.txt` adds the pipeline and tests. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
 
-Design (scoring, AI use, tradeoffs): [docs/DESIGN.md](docs/DESIGN.md).
+Design (scoring, AI use, tradeoffs): [DESIGN.md](DESIGN.md).
 
 Data sources and their limits: [DATA.md](DATA.md).
