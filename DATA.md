@@ -1,26 +1,33 @@
 # Data
 
-The data behind the scores, and its limits.
+The data behind the scores, and its limits. Verified Oct 26, 2026 against our test airports (BOS, PVD, BDL, MHT, PWM, BTV, LAX, SNA, ANC, SFO).
 
 ## Sources
 
 | Source | What we use it for | Access | Freshness | Key limits | Status |
 |--------|--------------------|--------|-----------|------------|--------|
-| FAA enplanements (CY passenger boardings) | Demand now; growth since 2019 | Download | Yearly, ~1-year lag | Commercial-service airports only; boardings ≠ total passengers | To verify (step 5) |
-| FAA Terminal Area Forecast (TAF) | Demand later (passenger and operations forecast) | Download | Yearly | An FAA forecast, not actuals; known to be optimistic for some airports | To verify (step 5) |
-| FAA Airport Capacity Profiles | Measured runway capacity (hourly) | Download (PDF/tables) | Dated (2014 edition) | Only ~30 busiest airports; airfield only | To verify (step 5) |
-| OurAirports runways | Estimated capacity for all other airports, via FAA standard capacity per runway layout | Download | Updated often (community data) | Estimate, lower confidence | To verify (step 5) |
-| BTS T-100 Segment | Load factor, routes, distance (long-haul share, map arcs) | Download | Monthly, ~3-month lag | US carriers, plus foreign carriers to/from the US | To verify (step 5) |
-| BTS On-Time Performance | Delays and cancellations (congestion) | Download | Monthly, ~2-month lag | Reporting carriers only (large airlines) | To verify (step 5) |
-| FAA NAS Status | Live delays and ground stops | Live API | Real time | A snapshot only; not in the score, shown as live context | To verify (step 5) |
-| FAA NPIAS | Independent check of our ranking (planned development $) | Download | Every 2 years | Not an input to the score | To verify (step 5) |
+| [FAA enplanements](https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger) (CY passenger boardings) | Demand now; growth since 2019 | Excel download, one file per year (back to 2000) | Yearly | Commercial-service airports only (~520); boardings ≠ total passengers | ✅ Verified (as-of CY2025, final) |
+| [FAA Terminal Area Forecast](https://taf.faa.gov) (TAF) | Demand later: enplanements and operations per airport per year | Zip of Excel tables (`APO100_TAF_Final_2025.zip`) | Yearly | An FAA forecast, not actuals; fiscal years; FAA states it is unconstrained by capacity | ✅ Verified (TAF 2025: history + forecast to 2055) |
+| [FAA Airport Capacity Profiles](https://www.faa.gov/airports/planning_capacity/profiles) | Measured hourly runway capacity | PDF only; values in charts | 2014–2019 editions | 35 airports (has LAX, SFO, BOS, SNA; not PVD, BDL, MHT, PWM, BTV, ANC); airfield only | ⚠️ Gap: PDF only, manual reading |
+| [OurAirports runways](https://davidmegginson.github.io/ourairports-data/runways.csv) | Runway count, length, heading, coordinates, for capacity estimates and the map | CSV download | Updated often (community data) | Community data; layout must be mapped to an FAA configuration | ✅ Verified |
+| [FAA AC 150/5060-5](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5060_5.pdf) (Annual Service Volume per runway layout) | Standard annual capacity per runway configuration | Scanned PDF (1983, Change 2 1995) | Static | Old; OCR is partly garbled, so some values need manual reading | ⚠️ Partial: table found, values to transcribe |
+| [BTS T-100 Segment](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FMG) (all carriers) | Load factor, routes, distance (long-haul share, map arcs), freight | Scripted download from the TranStats form, per month | Monthly (latest Jul 2026) | US carriers plus foreign carriers to/from the US | ✅ Verified |
+| [BTS On-Time Performance](https://transtats.bts.gov/PREZIP/) | Delays, cancellations, taxi-out time (congestion) | Monthly zip (~30 MB each) | Monthly (latest Aug 2026) | Reporting carriers only (large airlines); domestic flights | ✅ Verified |
+| [FAA NAS Status](https://nasstatus.faa.gov/api/airport-status-information) | Live delays, ground stops, closures | Live API (XML), no key | Real time | A snapshot only; not in the score, shown as live context | ✅ Verified |
+| [FAA NPIAS 2025–2029](https://www.faa.gov/airports/planning_capacity/npias/current) | Independent check of our ranking (5-year development estimate, $) | Excel (Appendix A) | Every 2 years | Not an input to the score | ✅ Verified |
 
 ## Key assumptions
 
 - **Capacity = min(airfield, terminal)** (SCAG constrained-airports rule).
-- **Terminal capacity has no public dataset.** Where only runway data exists, capacity is airfield-only and flagged lower confidence.
+- **Terminal capacity has no public dataset.** Capacity is airfield-only and flagged lower confidence.
 - **Dated snapshot.** Data is fetched by a script; as-of dates are shown in the app.
 - **Missing data stays missing.** Never imputed (see [AGENTS.md](AGENTS.md)).
+
+## Open issues
+
+- **Capacity method** (decision pending): runway layout → FAA Annual Service Volume, with Capacity Profiles as a cross-check where they exist.
+- **TAF `SER_VOL` field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
+- **Anchorage is a cargo hub.** Passenger long-haul share alone understates its traffic mix; T-100 freight is available.
 
 ## Not used
 
