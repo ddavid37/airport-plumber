@@ -1,0 +1,4 @@
+# Runtime packages for the API (what Vercel installs). Pipeline and tests: requirements-dev.txt
+fastapi==0.162.0
+requests==2.34.2
+python-multipart==0.0.32

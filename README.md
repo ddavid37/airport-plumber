@@ -14,6 +14,10 @@ Then open http://localhost:3000. The first run installs dependencies and creates
 
 Tests: `.venv/bin/python -m pytest`
 
+## Deploy (Vercel)
+
+One Vercel project, two services ([vercel.json](vercel.json)): the Next.js app (`frontend/`) and the FastAPI backend (`backend.api:app`). Requests to `/api/*` go to the backend, everything else to the frontend. Set the LLM keys from `.env.example` as Vercel environment variables. The backend installs only `requirements.txt` (runtime); `requirements-dev.txt` adds the pipeline and tests.
+
 Work in progress. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
 
 Design (scoring, AI use, tradeoffs): [docs/DESIGN.md](docs/DESIGN.md).

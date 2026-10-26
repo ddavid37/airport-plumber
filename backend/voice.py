@@ -13,7 +13,7 @@ from backend import agent
 
 URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 DEFAULT_MODEL = "whisper-large-v3-turbo"
-MAX_AUDIO_BYTES = 5_000_000  # ~1-2 minutes of compressed audio
+MAX_AUDIO_BYTES = 4_000_000  # ~1 minute of compressed audio; Vercel caps request bodies at 4.5 MB
 # Whisper's prompt biases spelling toward words it has seen: airport codes and terms.
 HINT = ("US airport investment screening. Airports: JFK, LGA, EWR, BOS, DCA, IAD, BWI, ORD, MDW, LAX, SNA, SFO, "
         "SEA, DFW, DEN, ATL, ANC, PVD, BDL, MHT, PWM, BTV. Terms: enplanements, runway utilization, "

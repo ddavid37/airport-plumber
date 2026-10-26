@@ -1,0 +1,7 @@
+# Local development: the API plus the offline data pipeline and tests.
+-r requirements.txt
+uvicorn==0.54.0
+pandas==3.1.0
+openpyxl==3.1.5
+pytest==8.4.2
+httpx==0.28.1
