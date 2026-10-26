@@ -55,7 +55,6 @@ These questions were not sent; the assumptions are stated instead, and the same 
 - Which airports are in scope: all commercial airports, or large/medium hubs only?
 - Is a cached data snapshot acceptable, or must the data be live?
 
-
 ## 3. Success ✅
 
 **Main output:** a renovation need indicator per airport, on two horizons:
@@ -83,14 +82,19 @@ These questions were not sent; the assumptions are stated instead, and the same 
 
 ## 4. Constraints ✅
 
-- **Time:** 24 hours.
-- **Data:** free, public sources only.
-  - BTS data lags about 3 months.
-  - OpenSky has rate limits.
-- **Map:** MapLibre or deck.gl. They are free and need no token. Mapbox and Palantir are out.
-- **LLM:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. Set in `.env`.
-- **Run:** the reviewer must be able to run it with one command. Build it deploy-ready so it can be deployed (Vercel) at the end.
-- **Repo:** private, at github.com/ddavid37/airport-plumber.
+### Use case (the analyst's reality)
+
+- **Decisions need sources:** every number in a screen must trace to a public, dated source; nothing estimated without saying so.
+- **Data is slow-moving and lags:** BTS traffic data lags about 3 months; FAA boardings and the TAF forecast are yearly. Fine for capital planning (5–15 year horizons), not for day-to-day operations.
+- **Capacity is poorly measured:** no public terminal capacity data; runway capacity only as an FAA planning table or a few measured profiles. Capacity is the main uncertainty.
+- **Key deal factors aren't in any dataset:** land, politics, existing capital programs, airport finances. The tool screens; it doesn't decide.
+- **Fast and conversational:** an analyst asks follow-ups and expects answers in seconds.
+
+### Build (take-home)
+
+- **Time:** 24 hours. **Data:** free, public sources only (paid ones like OAG and Cirium are out).
+- **Map:** MapLibre (free, no token). **LLM:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min) with a free Groq fallback; set in `.env`.
+- **Run:** one command for a reviewer; deployed on Vercel. **Repo:** private, github.com/ddavid37/airport-plumber.
 
 ## 5. Decompose ✅
 
