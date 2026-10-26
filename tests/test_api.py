@@ -31,3 +31,28 @@ def test_long_previous_answer_is_accepted_but_long_user_message_is_not(monkeypat
                                                      {"role": "user", "content": "follow-up"}]})
     assert ok.status_code == 200
     assert client.post("/api/chat", json={"messages": [{"role": "user", "content": long}]}).status_code == 422
+
+
+def test_transcribe_returns_text(monkeypatch):
+    from backend import voice
+    monkeypatch.setattr(voice, "transcribe", lambda audio, name, ctype: "compare LGA and DCA")
+    r = client.post("/api/transcribe", files={"audio": ("q.webm", b"fake-audio", "audio/webm")})
+    assert r.status_code == 200 and r.json() == {"text": "compare LGA and DCA"}
+
+
+def test_transcribe_rejects_non_audio():
+    r = client.post("/api/transcribe", files={"audio": ("q.txt", b"hello", "text/plain")})
+    assert r.status_code == 415
+
+
+def test_voice_sends_hint_and_model(monkeypatch):
+    from backend import voice
+
+    class R:
+        status_code = 200
+        def json(self): return {"text": " Compare LGA and DCA "}
+    seen = {}
+    monkeypatch.setattr(voice.agent, "_env", lambda: {"GROQ_API_KEY": "q"})
+    monkeypatch.setattr(voice.requests, "post", lambda url, **kw: seen.update(kw) or R())
+    assert voice.transcribe(b"x", "q.webm", "audio/webm") == "Compare LGA and DCA"
+    assert seen["data"]["model"] == voice.DEFAULT_MODEL and "LGA" in seen["data"]["prompt"]

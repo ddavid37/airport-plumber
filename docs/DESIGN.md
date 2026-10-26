@@ -85,6 +85,8 @@ Terminal pressure uses fixed scales, not min-max across airports, so a score doe
 1. **Understands the question** and picks tools and arguments: e.g. "LA vs Santa Ana congestion" → `find_airport`, then `compare_airports(["LAX","SNA"], "congestion")`.
 2. **Explains** the tool results: cites source and as-of date, states assumptions and confidence, and says "I don't know" when data is missing.
 
+**Voice input (bonus):** a mic button records the question in the browser; `backend/voice.py` sends it to Whisper (`whisper-large-v3-turbo` on Groq), primed with airport codes so "LGA" isn't misheard. The transcript lands in the input box for the analyst to check, then goes through the same chat, tools and guardrails. Speech-to-text only; answers are not read aloud.
+
 **Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. Not RAG: the data is numbers, so the agent queries it through code instead of retrieving text.
 
 **Guardrails**

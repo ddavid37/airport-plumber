@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, scoring, tools
+from backend import agent, scoring, tools, voice
 
 app = FastAPI(title="airport-plumber")
 
@@ -57,3 +57,15 @@ def post_chat(req: ChatRequest) -> dict:
         return agent.chat([m.model_dump() for m in req.messages])
     except Exception as e:  # LLM provider errors: report, don't crash
         raise HTTPException(502, f"Agent error: {e}") from e
+
+
+@app.post("/api/transcribe")
+async def post_transcribe(audio: UploadFile = File(...)) -> dict:
+    """Speech to text for the chat input (Groq Whisper)."""
+    if not (audio.content_type or "").startswith("audio/"):
+        raise HTTPException(415, "Expected an audio recording")
+    data = await audio.read(voice.MAX_AUDIO_BYTES + 1)
+    try:
+        return {"text": voice.transcribe(data, audio.filename or "question.webm", audio.content_type)}
+    except voice.VoiceError as e:
+        raise HTTPException(502, str(e)) from e

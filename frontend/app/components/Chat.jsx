@@ -25,8 +25,51 @@ export default function Chat({ coverage, onMap }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef(null);
+  const recorder = useRef(null);
+  const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [canListen, setCanListen] = useState(false);
+  const [micError, setMicError] = useState("");
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  // Voice input: record in the browser, transcribe on the backend (Whisper on Groq).
+  // The text goes into the input box for the user to check before sending.
+  useEffect(() => setCanListen(!!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined"), []);
+
+  async function toggleListening() {
+    if (listening) return recorder.current.stop();
+    setMicError("");
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      return setMicError("Microphone blocked: allow it for this site in the browser (and for the browser in macOS Settings → Privacy → Microphone).");
+    }
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      setListening(false);
+      setTranscribing(true);
+      try {
+        const type = rec.mimeType || "audio/webm";
+        const form = new FormData();
+        form.append("audio", new Blob(chunks, { type }), type.includes("mp4") ? "question.mp4" : "question.webm");
+        const r = await fetch("/api/transcribe", { method: "POST", body: form });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(errorText(body, r.statusText));
+        setInput(body.text || "");
+        if (!body.text) setMicError("No speech heard. Try again.");
+      } catch (e) {
+        setMicError(`Voice input failed: ${e.message}`);
+      } finally {
+        setTranscribing(false);
+      }
+    };
+    recorder.current = rec;
+    rec.start();
+    setListening(true);
+  }
 
   async function send(text) {
     if (!text.trim() || busy) return;
@@ -84,8 +127,15 @@ export default function Chat({ coverage, onMap }) {
         {busy && <div className="msg assistant">Thinking…</div>}
         <div ref={end} />
       </div>
+      {micError && <div className="mic-error">{micError}</div>}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about US hub airports…" maxLength={2000} />
+        <input value={input} onChange={(e) => setInput(e.target.value)}
+               placeholder={listening ? "Listening… click 🎤 to stop" : transcribing ? "Transcribing…" : "Ask about US hub airports…"} maxLength={2000} />
+        {canListen && (
+          <button type="button" className={`mic${listening ? " on" : ""}`} onClick={toggleListening}
+                  disabled={busy || transcribing} title={listening ? "Stop listening" : "Speak your question"}
+                  aria-label={listening ? "Stop listening" : "Speak your question"}>🎤</button>
+        )}
         <button disabled={busy || !input.trim()}>Send</button>
       </form>
     </section>
