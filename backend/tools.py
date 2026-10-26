@@ -1,0 +1,293 @@
+"""Agent tools over the snapshot. Every number they return comes from
+data/airports.json or backend/scoring.py, with source and as-of date.
+
+Each tool returns a JSON-able dict. `map` tells the frontend which airports
+to highlight.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from backend import scoring
+
+SNAPSHOT = Path(__file__).resolve().parents[1] / "data" / "airports.json"
+
+REGIONS = {
+    "new england": ["CT", "MA", "ME", "NH", "RI", "VT"],
+    "west coast": ["CA", "OR", "WA"],
+}
+HUB_NAMES = {"L": "large hub", "M": "medium hub", "S": "small hub"}
+VERDICT_ORDER = [scoring.NEED_NOW, scoring.NEED_LATER, scoring.NOT_NEEDED, scoring.INSUFFICIENT]
+
+TOPICS = {
+    "congestion": ["delay_pct_12m", "delay_pct_2019", "taxi_out_min_12m", "taxi_out_min_2019", "cancel_pct_12m",
+                   "cancel_pct_2019", "worst_month_delay_pct_12m", "seasonality_pp_12m", "load_factor_12m"],
+    "demand": ["enplanements_latest", "enplanements_2019", "enplanement_growth_since_2019",
+               "taf_commercial_operations_base", "taf_commercial_operations_plus10", "taf_commercial_operations_cagr",
+               "passengers_departing_12m"],
+    "capacity": ["runway_config", "runway_capacity", "runway_capacity_heavy_mix", "taf_commercial_operations_base",
+                 "taf_operations_base"],
+    "traffic_mix": ["long_haul_departures_share_12m", "long_haul_pax_departures_share_12m", "long_haul_pax_share_12m",
+                    "departures_12m", "freight_departing_12m", "long_haul_freight_share_12m"],
+}
+
+
+@lru_cache(maxsize=1)
+def load_snapshot() -> dict[str, Any]:
+    return json.loads(SNAPSHOT.read_text())
+
+
+def airports() -> dict[str, dict[str, Any]]:
+    return {a["code"]: a for a in load_snapshot()["airports"]}
+
+
+def coverage() -> str:
+    codes = ", ".join(airports())
+    return f"The snapshot covers {len(airports())} airports ({codes}); results rank only these."
+
+
+# --- Formatting --------------------------------------------------------------
+
+def display(value: Any, unit: str) -> str | None:
+    """A human-readable value the agent can quote as is."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    if unit.startswith("fraction"):
+        return f"{value * 100:.1f}%" + ("/yr" if unit.endswith("/year") else "")
+    if unit.startswith("%") or unit.startswith("percentage points"):
+        return f"{value:.1f}" + ("%" if unit.startswith("%") else " pp")
+    if unit == "minutes":
+        return f"{value:.1f} min"
+    if abs(value) >= 1000:
+        return f"{value:,.0f}"
+    return f"{value:g}"
+
+
+def metric_view(m: dict[str, Any]) -> dict[str, Any]:
+    out = {"display": display(m["value"], m["unit"]), "unit": m["unit"], "source": m["source"],
+           "as_of": m["as_of"], "confidence": m["confidence"]}
+    for k in ("note", "reason"):
+        if m.get(k):
+            out[k] = m[k]
+    return out
+
+
+def score_view(r: scoring.AirportScore) -> dict[str, Any]:
+    years = r.years_to_capacity
+    return {
+        "verdict": r.verdict,
+        "opportunity_score": None if r.opportunity_score is None else round(r.opportunity_score, 1),
+        "runway_utilization": None if r.utilization is None else round(r.utilization, 2),
+        "years_to_capacity": None if years is None else "never (forecast growth <= 0)" if years == math.inf else round(years, 1),
+        "unmet_demand_ops_at_lead_time": None if r.unmet_demand_ops is None else round(r.unmet_demand_ops),
+        "components_0_to_1": {
+            "urgency": _r(r.urgency), "terminal_pressure": _r(r.terminal_pressure), "scale": _r(r.scale),
+        },
+        "terminal_pressure_parts_0_to_1": {f"{k}_points": round(v, 2) for k, v in r.terminal_parts.items()},
+        "lead_time_years": r.lead_time,
+        "weights": r.weights,
+        "confidence": "low (runway capacity is an estimate from the 1995 FAA ASV table; terminal capacity has no public data)",
+    }
+
+
+def _r(x: float | None) -> float | None:
+    return None if x is None else round(x, 2)
+
+
+def identity(a: dict[str, Any]) -> dict[str, Any]:
+    return {"code": a["code"], "name": a["name"], "city": a["city"], "state": a["state"],
+            "hub": HUB_NAMES.get(a["hub"], a["hub"])}
+
+
+# --- Validation --------------------------------------------------------------
+
+class ToolError(ValueError):
+    pass
+
+
+def check_code(code: str) -> dict[str, Any]:
+    code = str(code).strip().upper()
+    if not re.fullmatch(r"[A-Z]{3}", code):
+        raise ToolError(f"'{code}' is not a 3-letter FAA/IATA airport code")
+    if code not in airports():
+        raise ToolError(f"{code} is not in the snapshot. {coverage()}")
+    return airports()[code]
+
+
+def check_weights(weights: dict[str, float] | None) -> dict[str, float] | None:
+    if not weights:
+        return None
+    w = {k: float(weights.get(k, 0)) for k in scoring.DEFAULT_WEIGHTS}
+    if any(v < 0 for v in w.values()) or sum(w.values()) <= 0:
+        raise ToolError("Weights must be >= 0 and not all zero (keys: urgency, terminal, scale)")
+    return w
+
+
+def check_lead_time(lead_time: float | None) -> float:
+    lt = scoring.DEFAULT_LEAD_TIME if lead_time is None else float(lead_time)
+    if not 1 <= lt <= 15:
+        raise ToolError("lead_time must be between 1 and 15 years")
+    return lt
+
+
+# --- Tools -------------------------------------------------------------------
+
+def _assign_ranks(rows: list[dict[str, Any]]) -> None:
+    rows.sort(key=lambda x: (VERDICT_ORDER.index(x["verdict"]), -(x["opportunity_score"] or -1)))
+    for i, row in enumerate(rows, 1):
+        row["rank"] = i
+
+
+def rank_airports(region: str | None = None, states: list[str] | None = None, weights: dict[str, float] | None = None,
+                  lead_time: float | None = None, limit: int | None = None) -> dict[str, Any]:
+    """Rank airports by verdict, then Opportunity Score."""
+    w, lt = check_weights(weights), check_lead_time(lead_time)
+    wanted = set(s.upper() for s in states or [])
+    if region:
+        key = region.strip().lower()
+        if key not in REGIONS:
+            raise ToolError(f"Unknown region '{region}'. Known: {', '.join(REGIONS)}; or pass states")
+        wanted |= set(REGIONS[key])
+    rows = []
+    for a in airports().values():
+        if wanted and a["state"] not in wanted:
+            continue
+        r = scoring.score_airport(a, w, lt)
+        rows.append({**identity(a), **score_view(r)})
+    _assign_ranks(rows)
+    if w is not None or lt != scoring.DEFAULT_LEAD_TIME:
+        base = [{**identity(a), **score_view(scoring.score_airport(a))} for a in airports().values()
+                if not wanted or a["state"] in wanted]
+        _assign_ranks(base)
+        before = {r["code"]: r for r in base}
+        for row in rows:
+            old = before[row["code"]]
+            row["vs_default"] = {
+                "default_rank": old["rank"], "rank_change": old["rank"] - row["rank"],
+                "default_score": old["opportunity_score"], "default_verdict": old["verdict"],
+                "score_change": None if row["opportunity_score"] is None or old["opportunity_score"] is None
+                else round(row["opportunity_score"] - old["opportunity_score"], 1),
+            }
+    if limit:
+        rows = rows[: int(limit)]
+    return {"filter": {"region": region, "states": sorted(wanted) or "all"}, "coverage": coverage(),
+            "method": "Sorted by verdict (Need now > Need later > Not needed), then Opportunity Score. "
+                      "With custom weights or lead time, vs_default gives rank and score changes against the defaults "
+                      "(rank_change > 0 = moved up)",
+            "airports": rows, "map": {"highlight": [r["code"] for r in rows]}}
+
+
+def get_airport_profile(code: str, weights: dict[str, float] | None = None, lead_time: float | None = None) -> dict[str, Any]:
+    """All metrics for one airport, with provenance, plus its score."""
+    a = check_code(code)
+    r = scoring.score_airport(a, check_weights(weights), check_lead_time(lead_time))
+    return {**identity(a), "score": score_view(r),
+            "metrics": {k: metric_view(m) for k, m in a["metrics"].items()},
+            "map": {"highlight": [a["code"]]}}
+
+
+def compare_airports(codes: list[str], topic: str = "all", weights: dict[str, float] | None = None,
+                     lead_time: float | None = None) -> dict[str, Any]:
+    """Side-by-side metrics for 2-6 airports on one topic."""
+    if not 2 <= len(codes) <= 6:
+        raise ToolError("Compare 2 to 6 airports")
+    if topic != "all" and topic not in TOPICS:
+        raise ToolError(f"Unknown topic '{topic}'. Known: all, {', '.join(TOPICS)}")
+    keys = [k for t in (TOPICS if topic == "all" else [topic]) for k in TOPICS[t]]
+    keys = list(dict.fromkeys(keys))
+    w, lt = check_weights(weights), check_lead_time(lead_time)
+    out = []
+    for c in codes:
+        a = check_code(c)
+        out.append({**identity(a), "score": score_view(scoring.score_airport(a, w, lt)),
+                    "metrics": {k: metric_view(a["metrics"][k]) for k in keys if k in a["metrics"]}})
+    return {"topic": topic, "airports": out, "map": {"highlight": [a["code"] for a in out]}}
+
+
+def explain_score(code: str, weights: dict[str, float] | None = None, lead_time: float | None = None) -> dict[str, Any]:
+    """How the verdict and Opportunity Score were computed, step by step."""
+    a = check_code(code)
+    w, lt = check_weights(weights) or scoring.DEFAULT_WEIGHTS, check_lead_time(lead_time)
+    r = scoring.score_airport(a, w, lt)
+    used = ["taf_commercial_operations_base", "taf_commercial_operations_cagr", "runway_capacity", "runway_config",
+            "load_factor_12m", "delay_pct_12m", "taxi_out_min_12m", "enplanement_growth_since_2019", "enplanements_latest"]
+    return {
+        **identity(a),
+        "inputs": {k: metric_view(a["metrics"][k]) for k in used},
+        "result": score_view(r),
+        "method": {
+            "runway_utilization": "commercial operations / runway capacity",
+            "years_to_capacity": "ln(capacity / operations) / ln(1 + CAGR); 0 if already over capacity (IATA demand trigger, rearranged)",
+            "verdict": f"Need now if years to capacity <= lead time ({lt:g}); Need later if within {scoring.NEED_LATER_HORIZON} more years; else Not needed",
+            "unmet_demand": f"operations x (1 + CAGR)^{lt:g} - capacity, floored at 0",
+            "urgency": f"1 - years to capacity / {lt + scoring.NEED_LATER_HORIZON:g}, clipped 0..1",
+            "terminal_pressure": "mean of proxies on fixed scales: " + "; ".join(
+                f"{k} {lo:g}->0, {hi:g}->1" for k, (lo, hi) in scoring.PRESSURE_SCALES.items()),
+            "scale": "log10(boardings): 100,000 -> 0, 50,000,000 -> 1",
+            "opportunity_score": f"100 x weighted mean of urgency, terminal pressure, scale; weights {w}",
+        },
+        "map": {"highlight": [a["code"]]},
+    }
+
+
+TOOLS = {
+    "rank_airports": rank_airports,
+    "get_airport_profile": get_airport_profile,
+    "compare_airports": compare_airports,
+    "explain_score": explain_score,
+}
+
+_WEIGHTS_SCHEMA = {
+    "type": "object", "description": "Opportunity Score weights (default urgency 50, terminal 30, scale 20)",
+    "properties": {k: {"type": "number"} for k in scoring.DEFAULT_WEIGHTS},
+}
+_LEAD_SCHEMA = {"type": "number", "description": "Build lead time in years, 1-15 (default 5)"}
+_CODE_SCHEMA = {"type": "string", "description": "3-letter FAA airport code, e.g. BOS"}
+
+TOOL_SCHEMAS = [
+    {"type": "function", "function": {
+        "name": "rank_airports",
+        "description": "Rank airports for renovation/expansion need: verdict (Need now / Need later / Not needed) then Opportunity Score 0-100. Filter by region or states.",
+        "parameters": {"type": "object", "properties": {
+            "region": {"type": "string", "enum": [r.title() for r in REGIONS]},
+            "states": {"type": "array", "items": {"type": "string"}, "description": "2-letter state codes"},
+            "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA,
+            "limit": {"type": "integer"}}}}},
+    {"type": "function", "function": {
+        "name": "get_airport_profile",
+        "description": "Every metric for one airport (demand, forecast, runway capacity, load factor, delays, traffic mix, freight) with source and as-of date, plus its score.",
+        "parameters": {"type": "object", "properties": {"code": _CODE_SCHEMA, "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA},
+                       "required": ["code"]}}},
+    {"type": "function", "function": {
+        "name": "compare_airports",
+        "description": "Compare 2-6 airports side by side on one topic: congestion (delays, taxi-out, cancellations, load factor), demand, capacity, traffic_mix (long-haul share, freight), or all.",
+        "parameters": {"type": "object", "properties": {
+            "codes": {"type": "array", "items": {"type": "string"}},
+            "topic": {"type": "string", "enum": ["all", *TOPICS]},
+            "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA}, "required": ["codes"]}}},
+    {"type": "function", "function": {
+        "name": "explain_score",
+        "description": "Step-by-step breakdown of how one airport's verdict, unmet demand and Opportunity Score were computed, with every input and formula.",
+        "parameters": {"type": "object", "properties": {"code": _CODE_SCHEMA, "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA},
+                       "required": ["code"]}}},
+]
+
+
+def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Run a tool by name. Errors come back as {"error": ...} for the agent to report."""
+    if name not in TOOLS:
+        return {"error": f"Unknown tool {name}"}
+    try:
+        return TOOLS[name](**args)
+    except ToolError as e:
+        return {"error": str(e)}
+    except TypeError as e:
+        return {"error": f"Bad arguments for {name}: {e}"}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-26T11:05:08Z",
+  "generated_at": "2026-10-26T11:26:26Z",
   "scope": [
     "BOS",
     "PVD",
@@ -74,21 +74,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 512310.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0224,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 401340.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 502832.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0228,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 13,
@@ -135,6 +162,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 189962.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0711,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0721,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 199301264.0,
@@ -245,21 +296,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 85946.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0214,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 45229.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 60464.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0295,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 9,
@@ -306,6 +384,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 21934.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0015,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0016,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 12677111.0,
@@ -416,21 +518,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 97758.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0179,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 66168.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 81508.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0211,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 9,
@@ -477,6 +606,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 30447.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.009,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0101,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 139076024.0,
@@ -587,21 +740,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 47605.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.007,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 28306.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 31583.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.011,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 9,
@@ -648,6 +828,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 10525.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0004,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0005,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 94485203.0,
@@ -758,21 +962,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 69566.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0214,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 33235.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 42089.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0239,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 9,
@@ -819,6 +1050,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 14976.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 5973770.0,
@@ -929,21 +1184,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 92124.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": -0.004,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 24157.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 31564.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0271,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 1,
@@ -990,6 +1272,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 10051.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0001,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0001,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 2470972.0,
@@ -1100,21 +1406,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 714157.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0209,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 567181.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 699037.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0211,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 8,
@@ -1161,6 +1494,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 267187.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.1342,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.1199,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 1701568864.0,
@@ -1271,21 +1628,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 408453.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0214,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 122269.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 145916.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0178,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 1,
@@ -1332,6 +1716,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 51396.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 24147581.0,
@@ -1442,21 +1850,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 337835.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0156,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 214389.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 252638.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0166,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 10,
@@ -1503,6 +1938,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 87249.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.2951,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.0278,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 5714666249.0,
@@ -1613,21 +2072,48 @@
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2024 (actual)",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_plus10": {
           "value": 515492.0,
           "unit": "operations/year",
           "source": "faa_taf",
           "as_of": "FY2034 (forecast)",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
         },
         "taf_operations_cagr": {
           "value": 0.0306,
           "unit": "fraction/year",
           "source": "faa_taf",
           "as_of": "FY2024-FY2034",
-          "confidence": "medium"
+          "confidence": "medium",
+          "note": "All operations (air carrier, air taxi, general aviation, military)"
+        },
+        "taf_commercial_operations_base": {
+          "value": 371876.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2024 (actual)",
+          "confidence": "high",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_plus10": {
+          "value": 503648.0,
+          "unit": "operations/year",
+          "source": "faa_taf",
+          "as_of": "FY2034 (forecast)",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
+        },
+        "taf_commercial_operations_cagr": {
+          "value": 0.0308,
+          "unit": "fraction/year",
+          "source": "faa_taf",
+          "as_of": "FY2024-FY2034",
+          "confidence": "medium",
+          "note": "Air carrier + air taxi operations; used for runway utilization"
         },
         "runway_config": {
           "value": 13,
@@ -1674,6 +2160,30 @@
           "as_of": "2025-08 to 2026-07",
           "confidence": "high",
           "note": "Departing passengers on segments >= 3,000 miles"
+        },
+        "departures_12m": {
+          "value": 189964.0,
+          "unit": "flights",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Departures performed, passenger and cargo"
+        },
+        "long_haul_departures_share_12m": {
+          "value": 0.1318,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of all departing flights (passenger and cargo) on segments >= 3,000 miles"
+        },
+        "long_haul_pax_departures_share_12m": {
+          "value": 0.1286,
+          "unit": "fraction",
+          "source": "bts_t100",
+          "as_of": "2025-08 to 2026-07",
+          "confidence": "high",
+          "note": "Share of departing passenger flights on segments >= 3,000 miles"
         },
         "freight_departing_12m": {
           "value": 545668894.0,

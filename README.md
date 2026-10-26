@@ -2,6 +2,18 @@
 
 The goal is to help analysts find the US airports where renovation or expansion would be most profitable. The agent draws on public aviation data and ranks airports with deterministic scoring. Analysts explore the results through a chat agent and an interactive map.
 
+## Run
+
+Needs Python 3.12+ and Node 20+.
+
+```bash
+./run.sh
+```
+
+Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add your `OPENROUTER_API_KEY` there. The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build` (the first download takes about an hour).
+
+Tests: `.venv/bin/python -m pytest`
+
 Work in progress. See [PROGRESS.md](PROGRESS.md) for the step-by-step plan and status.
 
 Data sources and their limits: [DATA.md](DATA.md).

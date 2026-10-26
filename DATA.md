@@ -69,7 +69,7 @@ flowchart LR
 
 - **TAF `SER_VOL` field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
 - **Anchorage is a cargo hub.** Passenger long-haul share alone understates its traffic mix; T-100 freight is available.
-- **Runway utilization > 1 at 5 of 10 test airports** (SNA 1.57, BOS 1.39, SFO 1.29, LAX 1.03, ANC 1.02). TAF operations include general aviation and military (SNA's GA uses a runway < 5,000 ft that the estimate skips), and the 1995 ASV table is conservative for busy hubs. Options: compare runways with air carrier + air taxi operations only; check against Capacity Profiles (step 7).
+- **Runway utilization > 1** with all TAF operations at 5 of 10 test airports (SNA 1.57, BOS 1.39, SFO 1.29, LAX 1.03, ANC 1.02), because they include general aviation and military. Now computed with air carrier + air taxi operations only: BOS 1.36, SFO 1.26, LAX 1.00, ANC 0.75, SNA 0.58. BOS and SFO stay above 1, likely because the 1995 ASV table is conservative for busy hubs; the step 7 check against FAA Capacity Profiles will size the gap.
 - **As-of dates differ by source:** enplanements CY2025, TAF actuals FY2024, T-100 to Jul 2026, On-Time to Aug 2026. Each metric carries its own as-of date.
 - **On-Time downloads are full files** (~30 MB per month, all columns): TranStats ignores the field selection. The first build takes about an hour; a monthly refresh needs one new month.
 

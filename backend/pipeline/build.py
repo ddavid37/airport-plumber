@@ -70,6 +70,9 @@ def load_enplanements(path: Path) -> pd.DataFrame:
 # --- FAA TAF operations -----------------------------------------------------
 
 TAF_OPS_COLUMNS = ["itn_Ac", "itn_at", "itn_ga", "itn_mil", "loc_ga", "loc_mil"]
+# Airline + air taxi: the traffic that uses the airline runways in our capacity
+# estimate. General aviation and military often use shorter runways we skip.
+TAF_COMMERCIAL_COLUMNS = ["itn_Ac", "itn_at"]
 
 
 def load_taf_operations(zip_path: Path) -> pd.DataFrame:
@@ -77,10 +80,11 @@ def load_taf_operations(zip_path: Path) -> pd.DataFrame:
         df = pd.read_excel(z.open("AirportsOperations.xlsx"))
     df["locid"] = df["locid"].astype(str).str.strip()
     df["ops"] = df[TAF_OPS_COLUMNS].sum(axis=1)
+    df["commercial_ops"] = df[TAF_COMMERCIAL_COLUMNS].sum(axis=1)
     return df
 
 
-def taf_projection(taf: pd.DataFrame, code: str) -> tuple[int, float, float] | None:
+def taf_projection(taf: pd.DataFrame, code: str, column: str = "ops") -> tuple[int, float, float] | None:
     """(base year, ops in base year, ops BASE + horizon). Base = last actual year."""
     rows = taf[taf["locid"] == code]
     hist = rows[rows["scenario"] == 0]
@@ -91,8 +95,8 @@ def taf_projection(taf: pd.DataFrame, code: str) -> tuple[int, float, float] | N
     target = fcst[fcst["ayear"] == base_year + FORECAST_HORIZON_YEARS]
     if target.empty:
         return None
-    base = float(hist.loc[hist["ayear"] == base_year, "ops"].iloc[0])
-    return base_year, base, float(target["ops"].iloc[0])
+    base = float(hist.loc[hist["ayear"] == base_year, column].iloc[0])
+    return base_year, base, float(target[column].iloc[0])
 
 
 # --- OurAirports runways ----------------------------------------------------
@@ -153,11 +157,17 @@ def t100_metrics(df: pd.DataFrame) -> pd.DataFrame:
         "passengers": pax.groupby("ORIGIN")["PASSENGERS"].sum(),
         "seats": pax.groupby("ORIGIN")["SEATS"].sum(),
         "long_haul_passengers": pax[long.loc[pax.index]].groupby("ORIGIN")["PASSENGERS"].sum(),
+        "departures": df.groupby("ORIGIN")["DEPARTURES_PERFORMED"].sum(),
+        "long_haul_departures": df[long].groupby("ORIGIN")["DEPARTURES_PERFORMED"].sum(),
+        "pax_departures": pax.groupby("ORIGIN")["DEPARTURES_PERFORMED"].sum(),
+        "long_haul_pax_departures": pax[long.loc[pax.index]].groupby("ORIGIN")["DEPARTURES_PERFORMED"].sum(),
         "freight_lbs": df.groupby("ORIGIN")["FREIGHT"].sum(),
         "long_haul_freight_lbs": df[long].groupby("ORIGIN")["FREIGHT"].sum(),
     }).fillna(0)
     out["load_factor"] = out["passengers"] / out["seats"].where(out["seats"] > 0)
     out["long_haul_pax_share"] = out["long_haul_passengers"] / out["passengers"].where(out["passengers"] > 0)
+    out["long_haul_departures_share"] = out["long_haul_departures"] / out["departures"].where(out["departures"] > 0)
+    out["long_haul_pax_departures_share"] = out["long_haul_pax_departures"] / out["pax_departures"].where(out["pax_departures"] > 0)
     out["long_haul_freight_share"] = out["long_haul_freight_lbs"] / out["freight_lbs"].where(out["freight_lbs"] > 0)
     return out
 
@@ -228,16 +238,20 @@ def build(codes: list[str]) -> dict[str, Any]:
         growth = e_now / e_2019 - 1 if e_2019 > 0 else float("nan")
         m["enplanement_growth_since_2019"] = metric(growth, "fraction", "faa_enplanements", "CY2019 to CY2025", "high")
 
-        proj = taf_projection(taf, code)
-        if proj:
-            base_year, base, future = proj
-            m["taf_operations_base"] = metric(base, "operations/year", "faa_taf", f"FY{base_year} (actual)", "high")
-            m["taf_operations_plus10"] = metric(future, "operations/year", "faa_taf", f"FY{base_year + FORECAST_HORIZON_YEARS} (forecast)", "medium")
-            m["taf_operations_cagr"] = metric(cagr(base, future, FORECAST_HORIZON_YEARS), "fraction/year", "faa_taf",
-                                              f"FY{base_year}-FY{base_year + FORECAST_HORIZON_YEARS}", "medium")
-        else:
-            for k in ["taf_operations_base", "taf_operations_plus10", "taf_operations_cagr"]:
-                m[k] = metric(None, "", "faa_taf", "TAF 2025", "none", reason="Airport or forecast year not in TAF")
+        for prefix, column, note in [
+            ("taf_operations", "ops", "All operations (air carrier, air taxi, general aviation, military)"),
+            ("taf_commercial_operations", "commercial_ops", "Air carrier + air taxi operations; used for runway utilization"),
+        ]:
+            proj = taf_projection(taf, code, column)
+            if proj:
+                base_year, base, future = proj
+                m[f"{prefix}_base"] = metric(base, "operations/year", "faa_taf", f"FY{base_year} (actual)", "high", note=note)
+                m[f"{prefix}_plus10"] = metric(future, "operations/year", "faa_taf", f"FY{base_year + FORECAST_HORIZON_YEARS} (forecast)", "medium", note=note)
+                m[f"{prefix}_cagr"] = metric(cagr(base, future, FORECAST_HORIZON_YEARS), "fraction/year", "faa_taf",
+                                             f"FY{base_year}-FY{base_year + FORECAST_HORIZON_YEARS}", "medium", note=note)
+            else:
+                for k in ["base", "plus10", "cagr"]:
+                    m[f"{prefix}_{k}"] = metric(None, "", "faa_taf", "TAF 2025", "none", reason="Airport or forecast year not in TAF")
 
         layout = None if oa.empty else capacity.classify_layout(runways_for(oa_runways, oa["ident"].iloc[0]))
         if layout:
@@ -257,6 +271,12 @@ def build(codes: list[str]) -> dict[str, Any]:
         m["load_factor_12m"] = metric(_get(t100, code, "load_factor"), "fraction", "bts_t100", t100_as_of, "high")
         m["long_haul_pax_share_12m"] = metric(_get(t100, code, "long_haul_pax_share"), "fraction", "bts_t100", t100_as_of, "high",
                                               note=f"Departing passengers on segments >= {LONG_HAUL_MILES:,} miles")
+        m["departures_12m"] = metric(_get(t100, code, "departures"), "flights", "bts_t100", t100_as_of, "high",
+                                     note="Departures performed, passenger and cargo")
+        m["long_haul_departures_share_12m"] = metric(_get(t100, code, "long_haul_departures_share"), "fraction", "bts_t100", t100_as_of, "high",
+                                                     note=f"Share of all departing flights (passenger and cargo) on segments >= {LONG_HAUL_MILES:,} miles")
+        m["long_haul_pax_departures_share_12m"] = metric(_get(t100, code, "long_haul_pax_departures_share"), "fraction", "bts_t100", t100_as_of, "high",
+                                                         note=f"Share of departing passenger flights on segments >= {LONG_HAUL_MILES:,} miles")
         m["freight_departing_12m"] = metric(_get(t100, code, "freight_lbs"), "lbs", "bts_t100", t100_as_of, "high")
         m["long_haul_freight_share_12m"] = metric(_get(t100, code, "long_haul_freight_share"), "fraction", "bts_t100", t100_as_of, "high",
                                                   note=f"Departing freight on segments >= {LONG_HAUL_MILES:,} miles")

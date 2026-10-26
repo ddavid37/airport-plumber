@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | 🔄 In progress (pipeline for 10 test airports done; scoring next) |
+| 6 | MVP | 🔄 In progress (thin slice runs end to end on 10 airports; widen next) |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | ⬜ Not started |
 | 9 | Iterate | ⬜ Not started |
@@ -87,7 +87,7 @@ Until we get answers, the assumptions are stated in the design doc.
   - BTS data lags about 3 months.
   - OpenSky has rate limits.
 - **Map:** MapLibre or deck.gl. They are free and need no token. Mapbox and Palantir are out.
-- **LLM:** OpenAI `gpt-4.1-mini` (default, to be confirmed).
+- **LLM:** via OpenRouter, model set in `.env`. Default: free `nvidia/nemotron-3.5-super-vl:free` (50 requests/day); `openai/gpt-4.1-mini` once the account has credit.
 - **Run:** the reviewer must be able to run it with one command. Build it deploy-ready so it can be deployed (Vercel) at the end.
 - **Repo:** private, at github.com/ddavid37/airport-plumber.
 
@@ -149,9 +149,10 @@ Until we get answers, the assumptions are stated in the design doc.
 
 **Per airport:**
 
-1. **Runway utilization now** = annual operations / runway capacity (method A).
+1. **Runway utilization now** = annual air carrier + air taxi operations (TAF) / runway capacity (method A). General aviation and military are left out: they often use shorter runways the estimate skips.
 2. **Years to capacity** = ln(capacity / operations) / ln(1 + CAGR), CAGR from the TAF operations forecast.
-3. **Terminal pressure signal** = passenger growth since 2019, load factor, delays, taxi-out. A signal, not a capacity measure.
+3. **Terminal pressure signal** = mean of passenger growth since 2019, load factor, delays, taxi-out, each on a fixed 0–1 scale (`backend/scoring.py`, `PRESSURE_SCALES`). Fixed scales, not min-max, so a score does not move when airports are added. A signal, not a capacity measure.
+5. **Unmet demand** = commercial operations × (1 + CAGR)^lead time − runway capacity, floored at 0.
 4. **Congestion over time** (BTS On-Time) = delay % and taxi-out trend (2019 vs latest 12 months), seasonality, worst-month delay %.
 
 **Verdict (IATA trigger, lead time default 5 years):**
@@ -180,7 +181,7 @@ Until we get answers, the assumptions are stated in the design doc.
 | **Snapshot** | 144 hubs × ~25 metrics, < 1 MB; every metric with source and as-of date | `data/airports.json` |
 | **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
 | **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, map actions | `backend/tools.py` |
-| **Agent** | OpenAI tool calling (`gpt-4.1-mini`): picks tools, explains, cites; never calculates. Input/output guardrails | `backend/agent.py` |
+| **Agent** | OpenRouter tool calling: picks tools, explains, cites; never calculates. Input guardrails (code validation, length, scope) and an output check that flags numbers not found in tool results | `backend/agent.py`, `backend/guardrails.py` |
 | **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
 | **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
 
@@ -192,9 +193,9 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 - [x] Pipeline for the 10 test airports (`python -m backend.pipeline.build`, 13 tests pass). Map prototypes A (MapLibre) and B (deck.gl) in `frontend/prototypes/`.
   - Surprise: runway utilization > 1 at SNA, BOS, SFO, LAX, ANC (see [DATA.md](DATA.md#open-issues)); revisit in scoring.
-- [ ] Scoring functions + tests.
-- [ ] 3–4 tools + minimal chat answering the 4 example questions.
-- [ ] Map linked to the chat.
+- [x] Scoring functions + tests (`backend/scoring.py`).
+- [x] 4 tools + chat answering the 4 example questions and follow-ups (`backend/tools.py`, `backend/agent.py`, `backend/api.py`). 36 tests pass.
+- [x] Map linked to the chat: Next.js app in `frontend/`, colored by Opportunity Score, sized by boardings; the agent highlights and zooms. Run with `./run.sh`.
 - [ ] Widen to all 144 hubs; memo and sliders.
 
 ## 7. Evaluate ⬜
@@ -229,3 +230,8 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 | Oct 26, 13:10 | Scope fixed at 144 hubs (30 large, 35 medium, 79 small), not ~400 | Daniel's correction; matches the FAA hub categories |
 | Oct 26, 13:10 | Map = MapLibre (prototype A); deck.gl arcs can be layered on later | Both prototypes look the same; A is one library and enough for the MVP. B is MapLibre plus a deck.gl layer, so arcs need no rewrite |
 | Oct 26, 13:10 | TranStats reader matches columns by name, ignoring case and underscores | On-Time downloads ignore the field selection and return every column in CamelCase |
+| Oct 26, 14:20 | LLM via OpenRouter; default model `nvidia/nemotron-3.5-super-vl:free` | Daniel's OpenRouter key has no credit; this free model handles tool calling. `gpt-4.1-mini` works when credit is added (one `.env` line) |
+| Oct 26, 14:20 | Runway utilization uses air carrier + air taxi operations | All TAF operations include general aviation and military (SNA: 330k all vs 122k commercial) on runways the estimate skips |
+| Oct 26, 14:20 | Unmet demand = forecast commercial operations at the lead time above runway capacity | Answers "unmet demand at SFO" with one traceable number; the why comes from delays, taxi-out and load factor |
+| Oct 26, 14:20 | What-if answers come from the tools (`vs_default` rank and score changes); the LLM does no arithmetic; an output check flags untraced numbers | A test follow-up had the LLM compute deltas and misstate a rank change |
+| Oct 26, 14:20 | MapLibre 6.16 with its worker served from `frontend/public/` | Versions <= 6.4 have a critical XSS advisory; the bundler can't resolve the v6 worker |

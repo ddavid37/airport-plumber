@@ -17,3 +17,8 @@ logs/
 data/raw/
 
 .DS_Store
+
+assignment.md
+
+# Copied from node_modules on npm install
+frontend/public/maplibre-gl-worker.mjs

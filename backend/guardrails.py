@@ -1,0 +1,40 @@
+"""Output guardrail: every number in an answer should trace to a tool result.
+
+Deterministic check, run after the LLM answers. It cannot prove an answer is
+right, but it flags figures the model may have computed or invented.
+"""
+
+from __future__ import annotations
+
+import re
+
+NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(million|M|k|K)?(?![\w])")
+MULTIPLIER = {"million": 1e6, "M": 1e6, "k": 1e3, "K": 1e3}
+
+
+def numbers(text: str) -> list[tuple[str, float, int]]:
+    """(as written, value, decimals) for each number in the text."""
+    out = []
+    for m in NUMBER.finditer(text):
+        whole, frac, suffix = m.group(1), m.group(2) or "", m.group(3)
+        value = float(whole.replace(",", "") + frac) * MULTIPLIER.get(suffix or "", 1)
+        decimals = len(frac) - 1 if frac else 0
+        out.append((m.group(0).strip(), value, decimals))
+    return out
+
+
+def unverified_numbers(answer: str, evidence: list[str]) -> list[str]:
+    """Numbers in `answer` that do not match (up to rounding) any number in `evidence`."""
+    known = [v for text in evidence for _, v, _ in numbers(text)]
+    flagged = []
+    for written, value, decimals in numbers(answer):
+        if value <= 31 and decimals == 0:
+            continue  # small counts, list numbers, days, lead times: too ambiguous to check
+        if 1990 <= value <= 2060 and decimals == 0:
+            continue  # years
+        scale = 10 ** -decimals
+        has_suffix = written[-1:] in "MKk" or written.endswith("million")
+        tol = 0.05 * value if has_suffix else 0.5 * scale + 1e-9
+        if not any(abs(value - k) <= tol for k in known):
+            flagged.append(written)
+    return list(dict.fromkeys(flagged))

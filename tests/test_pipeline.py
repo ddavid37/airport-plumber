@@ -73,8 +73,11 @@ def test_t100_metrics():
         "SEATS": [100, 100, 0],
         "FREIGHT": [10, 30, 60],
         "DISTANCE": [500, 3_500, 4_000],
+        "DEPARTURES_PERFORMED": [3, 1, 2],
     })
     out = build.t100_metrics(df).loc["AAA"]
+    assert out["long_haul_departures_share"] == pytest.approx(3 / 6)
+    assert out["long_haul_pax_departures_share"] == pytest.approx(1 / 4)
     assert out["load_factor"] == pytest.approx(170 / 200)
     assert out["long_haul_pax_share"] == pytest.approx(90 / 170)
     assert out["long_haul_freight_share"] == pytest.approx(90 / 100)
