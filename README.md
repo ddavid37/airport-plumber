@@ -7,6 +7,12 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 - **Interactive map** linked to the chat, with an airport popup and "Ask the agent".
 - **Voice input** (speech to text).
 
+### What the recommendations leave out, on purpose
+
+Land availability, local politics and community opposition, environmental review, slot controls and existing capital programs often decide whether a renovation can happen at all. They are critical for an investment decision, but they are **kept out of the data pipeline and the score**: there is no consistent public dataset for them across the 144 hubs, and the build is scoped to analysis of specific public data, so every scored number stays traceable to a dated source.
+
+The agent knows this. Ask a follow-up (e.g. "what is holding these airports back from expanding?") and it first says what the data doesn't cover, then discusses these factors in a separate, labelled **"General context (not from our data, unverified)"** section, qualitative and with no numbers. See [DESIGN.md](DESIGN.md) §4 and §6.
+
 ## Read first
 
 - [DESIGN.md](DESIGN.md): architecture, scoring methodology, where AI is used, tradeoffs.
@@ -29,12 +35,12 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 
 ## Repository
 
-| Folder | What |
-|--------|------|
-| `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot |
-| `backend/` | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
-| `frontend/` | Next.js app: chat and MapLibre map |
-| `data/`, `tests/` | The snapshot; 70 tests |
+| Folder              | What                                                                 |
+| ------------------- | -------------------------------------------------------------------- |
+| `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
+| `backend/`          | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
+| `frontend/`         | Next.js app: chat and MapLibre map                                   |
+| `data/`, `tests/`   | The data snapshot; 70 tests                                          |
 
 ## Tests
 
@@ -46,4 +52,4 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 
 ## Live demo
 
-https://airport-plumber.vercel.app
+[https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
