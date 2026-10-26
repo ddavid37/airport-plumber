@@ -298,3 +298,4 @@ See [docs/DESIGN.md](docs/DESIGN.md#6-key-tradeoffs).
 | Oct 26, 20:30 | Verdict robustness: verdict recomputed with heavy-mix capacity (robust vs depends on capacity); flag layouts beyond the 1995 table | Self-review: the verdict rests on the least reliable input. 12 of 18 Need now verdicts are robust; ATL, BOS, DFW, ORD exceed the table |
 | Oct 26, 20:30 | Urgency not ranked by how far over capacity | The overage is the least reliable number (table understates big hubs); weighting it would amplify the artifact |
 | Oct 26, 20:30 | Investor lens: "From need to profit" section in DESIGN.md; airline concentration shown, not scored (from On-Time files already on disk) | The score measures need, not profit; no new data imported, gaps listed instead |
+| Oct 26, 20:50 | Agent loop in plain Python, no LangChain or other framework | The agent is one loop over 5 tools: a framework would add more concepts than it removes, and AGENTS.md asks for no heavy libraries |

@@ -127,6 +127,7 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Commercial operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
 | Fixed scales for terminal pressure | Scores don't move when airports are added | Scale bounds are stated assumptions |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
+| Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
 | Azure OpenAI first, free tiers as fallback | Reliable and fast on student credit; still runnable with any free key | Free fallbacks run out in bursts and vary in quality (model shown per answer) |
 | Small tool outputs (top 20, `find_airport`) | Fits free-tier token limits | One extra call to resolve names |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](../PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
