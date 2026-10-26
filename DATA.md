@@ -41,8 +41,7 @@ flowchart LR
     end
     SRC --> PIPE["Offline pipeline<br/>Extract → Harmonize →<br/>Aggregate → Compute"]
     PIPE --> GATE{"Data checks<br/>(deterministic)"}
-    GATE -- pass --> PR["Monthly PR +<br/>human review"]
-    PR -- merged --> SNAP[("data/airports.json<br/>new version<br/>1 row per hub, source + as-of")]
+    GATE -- pass --> SNAP[("data/airports.json<br/>updated data version<br/>1 row per hub, source + as-of")]
     GATE -- fail --> KEEP["Keep last month's<br/>airports.json"]
     KEEP --> ALERT["Alert<br/>(GitHub email)"]
     ALERT -. "retry next run" .-> PIPE
