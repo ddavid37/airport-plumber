@@ -51,7 +51,7 @@ flowchart LR
 The diagram is the production design. Today the refresh is one manual command (`python -m backend.pipeline.build`), with the data checks enforced in the build.
 
 - **Harmonize:** one airport code, aligned years and months, clear units. **Aggregate:** e.g. a month of flights → one row per airport.
-- **Refresh:** one local command for the MVP; in production a monthly GitHub Actions job (plus a manual button). After merge, Vercel redeploys.
+- **Refresh:** one local command for the MVP; in production a monthly GitHub Actions job (plus a manual button). After the update, Vercel redeploys.
 - **Congestion over time:** from BTS On-Time, not a live feed: delay % and taxi-out trend (2019 vs latest 12 months), seasonality, and worst-month delay %.
 
 **Data input checks**
@@ -62,7 +62,7 @@ The diagram is the production design. Today the refresh is one manual command (`
 | Schema | Expected columns and types | Fail |
 | Ranges | Load factor 0–1.05; delay % 0–100; taxi-out 0–60 min; utilization 0–2 | Fail |
 | Freshness | As-of dates ≥ previous snapshot's | Fail |
-| Drift | A metric moves > 30% month over month, or a rank moves 10+ places | Flagged in the PR summary for the reviewer (not a fail) |
+| Drift | A metric moves > 30% month over month, or a rank moves 10+ places | Flagged in the run summary for review (not a fail) |
 
 ## Open issues
 

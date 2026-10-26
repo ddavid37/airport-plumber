@@ -237,9 +237,9 @@ flowchart LR
     CRON["Monthly schedule<br/>(GitHub Actions)"] --> JOB["Pipeline job<br/>new month only"]
     RAW[("Object storage<br/>raw files (S3/R2)")] <--> JOB
     JOB --> CHECK{"Data checks"}
-    CHECK -- pass --> PR["PR with snapshot diff<br/>+ human review"]
+    CHECK -- pass --> SNAP[("data/airports.json<br/>updated data version")]
     CHECK -- fail --> KEEP["Keep last snapshot<br/>+ alert"]
-    PR -- merge --> DEPLOY["Vercel redeploy<br/>(app + API)"]
+    SNAP --> DEPLOY["Vercel redeploy<br/>(app + API)"]
 ```
 
 | Part | Shape of the work | Choice |
