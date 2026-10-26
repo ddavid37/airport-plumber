@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | ⬜ Next |
+| 6 | MVP | 🔄 In progress (components defined; build next) |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | ⬜ Not started |
 | 9 | Iterate | ⬜ Not started |
@@ -167,9 +167,32 @@ Until we get answers, the assumptions are stated in the design doc.
 - CAGR ≤ 0 → never reaches capacity → Not needed.
 - Missing input → no score, shown as "insufficient data".
 
-## 6. MVP ⬜
+## 6. MVP 🔄
 
-- [ ] Define the components: data layer, scoring, agent tools, chat, map.
+- [x] Define the components (below).
+
+### Components
+
+| Component | What it does | Where |
+|-----------|--------------|-------|
+| **Data pipeline** | Offline: download → harmonize → aggregate → compute → write one snapshot | `backend/pipeline/` → `data/airports.json` |
+| **Snapshot** | ~400 hubs × ~30 columns, < 1 MB; every metric with source and as-of date | `data/airports.json` |
+| **Scoring** | Pure functions: utilization, years to capacity, verdict, Opportunity Score. Unit tested | `backend/scoring.py` |
+| **Agent tools** | `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `get_traffic_mix`, `run_sensitivity`, `get_live_status`, map actions | `backend/tools.py` |
+| **Agent** | OpenAI tool calling (`gpt-4.1-mini`): picks tools, explains, cites; never calculates. Input/output guardrails | `backend/agent.py` |
+| **API** | Python (FastAPI), deployable as Vercel functions | `backend/api.py` |
+| **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
+| **Live layer** | FAA NAS Status at question time; short cache; context only, never in the score | `backend/live.py` |
+
+**Not RAG:** the data is numbers, not text, so the agent calls tools over the snapshot. Method notes fit in the system prompt.
+
+### Build order (thin slice first)
+
+- [ ] Pipeline for the 10 test airports.
+- [ ] Scoring functions + tests.
+- [ ] 3–4 tools + minimal chat answering the 4 example questions.
+- [ ] Map linked to the chat.
+- [ ] Widen to all hubs; memo and sliders.
 
 ## 7. Evaluate ⬜
 
@@ -196,3 +219,4 @@ Until we get answers, the assumptions are stated in the design doc.
 | Oct 26, 10:55 | Data sources verified; none dropped. Capacity Profiles and AC 150/5060-5 marked as gaps (PDF only) | All demand, forecast, traffic, delay and NPIAS data is available as tables; capacity is the weak spot |
 | Oct 26, 10:57 | Capacity = runway-layout estimate (FAA ASV) + cross-check vs FAA Capacity Profiles | Covers every airport with one explainable method; check follows IATA's independent-review practice |
 | Oct 26, 11:00 | Lead time default 5 years (assumption, slider); scope = FAA large/medium/small hubs | Daniel's call; hubs are investment-scale and have reliable data |
+| Oct 26, 11:12 | Precomputed monthly snapshot (`airports.json`) + thin live layer; tool calling, not RAG | Fast, reproducible, traceable and deployable; live data adds context without changing scores |
