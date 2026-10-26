@@ -184,6 +184,8 @@ Until we get answers, the assumptions are stated in the design doc.
 | **Frontend** | Next.js: chat, MapLibre map driven by the agent, airport memo, weight and lead-time sliders | `frontend/` |
 | **Live layer** | FAA NAS Status at question time; short cache; context only, never in the score | `backend/live.py` |
 
+See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
+
 **Not RAG:** the data is numbers, not text, so the agent calls tools over the snapshot. Method notes fit in the system prompt.
 
 ### Build order (thin slice first)

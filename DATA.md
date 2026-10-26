@@ -31,6 +31,19 @@ The data behind the scores, and its limits. Verified Oct 26, 2026 against our te
 
 ## How the data flows
 
+```mermaid
+flowchart LR
+    subgraph Monthly["Monthly refresh (offline)"]
+        SRC["Public sources<br/>FAA · BTS · OurAirports"] --> PIPE["Pipeline<br/>extract → harmonize →<br/>aggregate → compute"]
+        PIPE --> CHECK{"Checks pass?"}
+    end
+    CHECK -- yes --> SNAP[("data/airports.json<br/>one row per hub")]
+    CHECK -- no --> KEEP["Keep previous snapshot"]
+    SNAP --> TOOLS["Agent tools"]
+    NAS["FAA NAS Status<br/>(live, context only)"] -.-> TOOLS
+    TOOLS --> AGENT["Chat agent"] --> UI["Chat + map"]
+```
+
 **Snapshot layer.** An offline pipeline runs extract → harmonize → aggregate → compute and writes `data/airports.json`: one row per hub, every metric with source and as-of date. It serves every request until the next refresh.
 
 - **Harmonize:** one airport code, aligned years and months, clear units.
