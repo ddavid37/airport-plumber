@@ -56,11 +56,7 @@ function popupContent(a, onAsk) {
       Opportunity Score <b>${a.opportunity_score == null ? "n/a" : fmt(a.opportunity_score, 1)}</b></div>
     ${bar}
     <table class="pop-table">${rows}</table>
-    <div class="pop-robust ${a.verdict_robust === false ? "warn" : ""}">${
-      a.verdict_robust == null ? "" : a.verdict_robust ? "✓ Verdict holds under the alternative capacity estimate"
-        : `⚠ Depends on the capacity estimate (${esc(a.verdict_with_heavy_mix_capacity)} with heavy-mix capacity)`}</div>
     ${a.capacity_caveat ? `<div class="pop-robust warn">⚠ ${esc(a.capacity_caveat)}</div>` : ""}
-    <div class="pop-note">Runway capacity is an estimate (low confidence).</div>
     <button class="pop-ask">Ask the agent about ${esc(a.code)} →</button>`;
   el.querySelector(".pop-ask").addEventListener("click", () => onAsk(a.code));
   return el;
