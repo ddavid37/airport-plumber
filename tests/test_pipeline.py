@@ -110,3 +110,37 @@ def test_read_transtats_matches_camelcase_columns(tmp_path):
     df = build.read_transtats([path], ["BOS"], sources.ONTIME_FIELDS)
     assert sorted(df.columns) == sorted(sources.ONTIME_FIELDS)
     assert df["ORIGIN"].tolist() == ["BOS"] and df["TAXI_OUT"].iloc[0] == 20
+
+
+def _oa(rows):
+    cols = ["ident", "iata_code", "local_code", "iso_country", "latitude_deg", "longitude_deg"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_match_ourairports_uses_faa_code_and_stays_in_us():
+    oa = _oa([["SKGP", "GPI", "GPI", "CO", 2.6, -77.9],     # Guapi, Colombia: IATA GPI
+              ["KGPI", "FCA", "GPI", "US", 48.3, -114.3]])  # Glacier Park: FAA GPI
+    assert build.match_ourairports(oa, "GPI")["ident"].iloc[0] == "KGPI"
+    assert build.match_ourairports(oa, "XXX").empty
+
+
+def test_bts_code_map_translates_iata_and_aliases():
+    oa = _oa([["KGPI", "FCA", "GPI", "US", 48.3, -114.3], ["KPBI", "DJT", "PBI", "US", 26.7, -80.1]])
+    m = build.bts_code_map(["GPI", "DJT"], oa)
+    assert m["FCA"] == "GPI" and m["PBI"] == "DJT" and m["DJT"] == "DJT"
+
+
+def test_apply_aliases_renames_old_codes():
+    assert build.apply_aliases(pd.Series(["PBI", "BOS"])).tolist() == ["DJT", "BOS"]
+
+
+def test_hub_codes_selects_large_medium_small():
+    df = pd.DataFrame({"Hub": ["L", "M", "S", "N"]}, index=["AAA", "BBB", "CCC", "DDD"])
+    assert build.hub_codes(df) == ["AAA", "BBB", "CCC"]
+
+
+def test_single_runway_without_coordinates_is_config_1():
+    rw = pd.DataFrame([{"airport_ident": "KECP", "closed": 0, "length_ft": 10_000, "le_ident": "16", "he_ident": "34",
+                        "le_heading_degT": None, "le_latitude_deg": None, "le_longitude_deg": None,
+                        "he_latitude_deg": None, "he_longitude_deg": None}])
+    assert build.layout_for(rw, "KECP").config == 1

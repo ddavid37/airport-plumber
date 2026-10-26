@@ -9,7 +9,7 @@ def test_rank_new_england_filters_by_state():
 
 
 def test_unknown_or_bad_codes_return_errors():
-    assert "not in the snapshot" in tools.call_tool("get_airport_profile", {"code": "JFK"})["error"]
+    assert "not in the snapshot" in tools.call_tool("get_airport_profile", {"code": "ZZZ"})["error"]
     assert "3-letter" in tools.call_tool("get_airport_profile", {"code": "B0S1"})["error"]
     assert "Unknown tool" in tools.call_tool("drop_tables", {})["error"]
 
@@ -47,3 +47,15 @@ def test_rank_rows_are_short_and_limited():
     r = tools.call_tool("rank_airports", {"limit": 3})
     assert len(r["airports"]) == 3 and r["shown"].startswith("3 of ")
     assert "terminal_pressure_parts_0_to_1" not in r["airports"][0]
+
+
+def test_find_airport_by_city_and_code():
+    r = tools.call_tool("find_airport", {"query": "Santa Ana"})
+    assert [m["code"] for m in r["matches"]] == ["SNA"]
+    assert tools.call_tool("find_airport", {"query": "sfo"})["matches"][0]["code"] == "SFO"
+    assert tools.call_tool("find_airport", {"query": "Atlantis"})["matches"] == []
+
+
+def test_find_airport_prefers_exact_matches_and_aliases():
+    assert [m["code"] for m in tools.call_tool("find_airport", {"query": "LA"})["matches"]] == ["LAX"]
+    assert [m["code"] for m in tools.call_tool("find_airport", {"query": "Hartford"})["matches"]] == ["BDL"]

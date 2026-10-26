@@ -18,9 +18,20 @@ from backend import scoring
 
 SNAPSHOT = Path(__file__).resolve().parents[1] / "data" / "airports.json"
 
+# Census Bureau regions and divisions, plus two common groupings.
 REGIONS = {
     "new england": ["CT", "MA", "ME", "NH", "RI", "VT"],
+    "mid-atlantic": ["NJ", "NY", "PA"],
+    "northeast": ["CT", "MA", "ME", "NH", "RI", "VT", "NJ", "NY", "PA"],
+    "midwest": ["IL", "IN", "MI", "OH", "WI", "IA", "KS", "MN", "MO", "NE", "ND", "SD"],
+    "south": ["DE", "DC", "FL", "GA", "MD", "NC", "SC", "VA", "WV", "AL", "KY", "MS", "TN", "AR", "LA", "OK", "TX"],
+    "southeast": ["FL", "GA", "NC", "SC", "VA", "AL", "MS", "TN"],
+    "west": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY", "AK", "CA", "HI", "OR", "WA"],
+    "mountain": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY"],
+    "pacific": ["AK", "CA", "HI", "OR", "WA"],
     "west coast": ["CA", "OR", "WA"],
+    "southwest": ["AZ", "NM", "NV", "TX", "OK"],
+    "territories": ["PR", "GU", "VI", "MP", "AS"],
 }
 HUB_NAMES = {"L": "large hub", "M": "medium hub", "S": "small hub"}
 VERDICT_ORDER = [scoring.NEED_NOW, scoring.NEED_LATER, scoring.NOT_NEEDED, scoring.INSUFFICIENT]
@@ -48,8 +59,12 @@ def airports() -> dict[str, dict[str, Any]]:
 
 
 def coverage() -> str:
-    codes = ", ".join(airports())
-    return f"The snapshot covers {len(airports())} airports ({codes}); results rank only these."
+    rows = airports().values()
+    hubs = {h: sum(a["hub"] == h for a in rows) for h in HUB_NAMES}
+    if len(rows) > 20:
+        return (f"The snapshot covers {len(rows)} FAA hub airports ({hubs['L']} large, {hubs['M']} medium, "
+                f"{hubs['S']} small); non-hub airports are out of scope.")
+    return f"The snapshot covers {len(rows)} airports ({', '.join(airports())}); results rank only these."
 
 
 # --- Formatting --------------------------------------------------------------
@@ -83,6 +98,7 @@ def metric_view(m: dict[str, Any]) -> dict[str, Any]:
 def score_view(r: scoring.AirportScore) -> dict[str, Any]:
     years = r.years_to_capacity
     return {
+        "source": "computed by backend/scoring.py from FAA TAF operations, AC 150/5060-5 runway capacity, BTS and FAA boardings",
         "verdict": r.verdict,
         "opportunity_score": None if r.opportunity_score is None else round(r.opportunity_score, 1),
         "runway_utilization": None if r.utilization is None else round(r.utilization, 2),
@@ -251,7 +267,44 @@ def explain_score(code: str, weights: dict[str, float] | None = None, lead_time:
     }
 
 
+# Common names that are not substrings of the FAA city field.
+PLACE_ALIASES = {"la": "los angeles", "nyc": "new york", "sf": "san francisco", "dc": "washington",
+                 "vegas": "las vegas", "philly": "philadelphia", "hartford": "windsor locks"}
+
+
+def find_airport(query: str) -> dict[str, Any]:
+    """Resolve a city, airport name, state or code to snapshot airports, best matches first."""
+    q = str(query).strip().lower()
+    if not q:
+        raise ToolError("Empty query")
+    q = PLACE_ALIASES.get(q, q)
+    ranked = []
+    for a in airports().values():
+        codes = {a["code"].lower(), (a.get("iata") or "").lower()}
+        city, name, state = a["city"].lower(), a["name"].lower(), a["state"].lower()
+        if q in codes:
+            rank = 0
+        elif q == city:
+            rank = 1
+        elif city.startswith(q) or q in name:
+            rank = 2
+        elif q == state:
+            rank = 3
+        elif len(q) >= 4 and q in city:
+            rank = 4
+        else:
+            continue
+        ranked.append((rank, a["code"], {**identity(a), "iata": a.get("iata")}))
+    ranked.sort(key=lambda x: (x[0], x[1]))
+    best = [r for r in ranked if r[0] == ranked[0][0]] if ranked else []
+    hits = [h for _, _, h in best][:10]
+    if not hits:
+        return {"query": query, "matches": [], "note": f"No hub airport matches. {coverage()}"}
+    return {"query": query, "matches": hits, "map": {"highlight": [h["code"] for h in hits]}}
+
+
 TOOLS = {
+    "find_airport": find_airport,
     "rank_airports": rank_airports,
     "get_airport_profile": get_airport_profile,
     "compare_airports": compare_airports,
@@ -270,6 +323,10 @@ _LEAD_SCHEMA = {"type": "number", "description": "Build lead time in years, 1-15
 _CODE_SCHEMA = {"type": "string", "description": "3-letter FAA airport code, e.g. BOS"}
 
 TOOL_SCHEMAS = [
+    {"type": "function", "function": {
+        "name": "find_airport",
+        "description": "Find hub airports by city, airport name, state or code (e.g. 'Santa Ana', 'Hartford', 'TX'). Use it before other tools when the user names a place instead of a code.",
+        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}},
     {"type": "function", "function": {
         "name": "rank_airports",
         "description": "Rank airports for renovation/expansion need: verdict (Need now / Need later / Not needed) then Opportunity Score 0-100. Filter by region or states.",

@@ -3,6 +3,7 @@
 Run from the repo root:
     python -m backend.pipeline.build                 # the 10 test airports
     python -m backend.pipeline.build --airports BOS,SFO
+    python -m backend.pipeline.build --all-hubs      # all FAA hubs (large, medium, small)
 
 Each metric is {value, unit, source, as_of, confidence}. Missing data stays
 null with a reason; nothing is imputed.
@@ -21,9 +22,18 @@ from typing import Any
 
 import pandas as pd
 
-from backend.pipeline import capacity, sources
+from backend.pipeline import capacity, checks, sources
 
 TEST_AIRPORTS = ["BOS", "PVD", "BDL", "MHT", "PWM", "BTV", "LAX", "SNA", "ANC", "SFO"]
+HUB_CATEGORIES = ("L", "M", "S")  # FAA large, medium, small hubs
+
+# Airports whose code changed: current FAA code -> older codes still used by
+# some sources. Palm Beach International became President Donald J Trump
+# International (DJT): the CY2025 FAA boardings file and OurAirports use DJT,
+# while CY2019 boardings, TAF 2025 and BTS files before the change use PBI.
+CODE_ALIASES = {"DJT": ["PBI"]}
+# US states plus territories that have FAA hubs (Puerto Rico, Guam, Virgin Islands, ...).
+US_COUNTRIES = {"US", "PR", "GU", "VI", "MP", "AS"}
 OUTPUT = Path(__file__).resolve().parents[2] / "data" / "airports.json"
 
 LONG_HAUL_MILES = 3_000
@@ -49,6 +59,44 @@ def metric(value: float | int | str | None, unit: str, source: str, as_of: str,
     if note:
         m["note"] = note
     return m
+
+
+def hub_codes(enplanements: pd.DataFrame) -> list[str]:
+    """All FAA hub airports (large, medium, small) in the boardings file."""
+    return sorted(enplanements.index[enplanements["Hub"].isin(HUB_CATEGORIES)])
+
+
+def apply_aliases(codes: pd.Series) -> pd.Series:
+    """Rename older codes to the current FAA code."""
+    return codes.replace({old: new for new, olds in CODE_ALIASES.items() for old in olds})
+
+
+def match_ourairports(oa: pd.DataFrame, code: str) -> pd.DataFrame:
+    """The OurAirports row for an FAA code, US only.
+
+    Matching on FAA code (`local_code`), not IATA: FAA and IATA codes differ at
+    some airports (Glacier Park: FAA GPI, IATA FCA), and an IATA match can land
+    abroad (IATA GPI is Guapi, Colombia).
+    """
+    us = oa[oa["iso_country"].isin(US_COUNTRIES)]
+    for col, val in [("local_code", code), ("ident", f"K{code}"), ("iata_code", code)]:
+        hit = us[us[col] == val]
+        if not hit.empty:
+            return hit.head(1)
+    return us.head(0)
+
+
+def bts_code_map(codes: list[str], oa: pd.DataFrame) -> dict[str, str]:
+    """BTS uses IATA codes: map each IATA (and older) code to our FAA code."""
+    out: dict[str, str] = {}
+    for code in codes:
+        out[code] = code
+        row = match_ourairports(oa, code)
+        if not row.empty and pd.notna(row["iata_code"].iloc[0]):
+            out[str(row["iata_code"].iloc[0])] = code
+        for old in CODE_ALIASES.get(code, []):
+            out[old] = code
+    return out
 
 
 def cagr(start: float, end: float, years: int) -> float | None:
@@ -125,6 +173,20 @@ def runways_for(rw: pd.DataFrame, ident: str) -> list[capacity.Runway]:
     return out
 
 
+def layout_for(rw: pd.DataFrame, ident: str) -> capacity.Layout | None:
+    """Runway layout; a single long runway is config 1 even without coordinates."""
+    layout = capacity.classify_layout(runways_for(rw, ident))
+    if layout:
+        return layout
+    rows = rw[(rw["airport_ident"] == ident) & (rw["closed"] == 0) & (rw["length_ft"] >= capacity.MIN_RUNWAY_FT)]
+    if len(rows) == 1:
+        r = rows.iloc[0]
+        desc, page, _ = capacity.ASV_TABLE[1]
+        return capacity.Layout(1, desc, page, (f"{r['le_ident']}/{r['he_ident']}",),
+                               "1 runway >= 5,000 ft (no coordinates in OurAirports; one runway needs none)")
+    return None
+
+
 # --- BTS T-100 ---------------------------------------------------------------
 
 def _canon(column: str) -> str:
@@ -132,8 +194,10 @@ def _canon(column: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", column.upper())
 
 
-def read_transtats(paths: list[Path], codes: list[str], fields: list[str]) -> pd.DataFrame:
+def read_transtats(paths: list[Path], codes: dict[str, str] | list[str], fields: list[str]) -> pd.DataFrame:
     """Read the given fields from TranStats zips, keeping rows for our airports.
+
+    `codes` maps BTS codes to our FAA codes (a plain list means same codes).
 
     On-Time downloads ignore the field selection and return every column in
     CamelCase, so columns are matched to `fields` by canonical name.
@@ -145,7 +209,10 @@ def read_transtats(paths: list[Path], codes: list[str], fields: list[str]) -> pd
             name = next(n for n in z.namelist() if n.endswith(".csv") and "Documentation" not in n)
             df = pd.read_csv(z.open(name), usecols=lambda c: _canon(c) in wanted, low_memory=False)
         df = df.rename(columns=lambda c: wanted[_canon(c)])
-        frames.append(df[df["ORIGIN"].isin(codes)])
+        code_map = codes if isinstance(codes, dict) else {c: c for c in codes}
+        df = df[df["ORIGIN"].isin(code_map)].copy()
+        df["ORIGIN"] = df["ORIGIN"].map(code_map)
+        frames.append(df)
     return pd.concat(frames, ignore_index=True)
 
 
@@ -203,23 +270,29 @@ def _get(df: pd.DataFrame, code: str, col: str) -> float:
     return float(df.at[code, col]) if code in df.index and pd.notna(df.at[code, col]) else float("nan")
 
 
-def build(codes: list[str]) -> dict[str, Any]:
+def build(codes: list[str] | None = None) -> dict[str, Any]:
+    """Snapshot for the given FAA codes, or all hubs when codes is None."""
     enp_latest = load_enplanements(sources.download(sources.ENPLANEMENT_URLS[2025], "enplanements_cy2025.xlsx"))
     enp_2019 = load_enplanements(sources.download(sources.ENPLANEMENT_URLS[2019], "enplanements_cy2019.xlsx"))
+    enp_2019.index = apply_aliases(enp_2019.index.to_series())
     taf = load_taf_operations(sources.download(sources.TAF_URL, "taf_2025.zip"))
+    taf["locid"] = apply_aliases(taf["locid"])
     oa_airports = pd.read_csv(sources.download(sources.OURAIRPORTS_AIRPORTS_URL, "ourairports_airports.csv"), keep_default_na=False, na_values=[""])
     oa_runways = pd.read_csv(sources.download(sources.OURAIRPORTS_RUNWAYS_URL, "ourairports_runways.csv"))
+    if codes is None:
+        codes = hub_codes(enp_latest)
+    bts_codes = bts_code_map(codes, oa_airports)
 
     t100_months = sources.last_12_months(*sources.transtats_latest(sources.T100_TABLE))
     t100 = t100_metrics(read_transtats(
-        [sources.transtats_month(sources.T100_TABLE, sources.T100_FIELDS, y, m) for y, m in t100_months], codes, sources.T100_FIELDS))
+        [sources.transtats_month(sources.T100_TABLE, sources.T100_FIELDS, y, m) for y, m in t100_months], bts_codes, sources.T100_FIELDS))
 
     otp_months = sources.last_12_months(*sources.transtats_latest(sources.ONTIME_TABLE))
     otp_2019_months = [(BASELINE_YEAR, m) for m in range(1, 13)]
     otp = ontime_metrics(read_transtats(
-        [sources.transtats_month(sources.ONTIME_TABLE, sources.ONTIME_FIELDS, y, m) for y, m in otp_months], codes, sources.ONTIME_FIELDS))
+        [sources.transtats_month(sources.ONTIME_TABLE, sources.ONTIME_FIELDS, y, m) for y, m in otp_months], bts_codes, sources.ONTIME_FIELDS))
     otp_2019 = ontime_metrics(read_transtats(
-        [sources.transtats_month(sources.ONTIME_TABLE, sources.ONTIME_FIELDS, y, m) for y, m in otp_2019_months], codes, sources.ONTIME_FIELDS))
+        [sources.transtats_month(sources.ONTIME_TABLE, sources.ONTIME_FIELDS, y, m) for y, m in otp_2019_months], bts_codes, sources.ONTIME_FIELDS))
 
     t100_as_of, otp_as_of = _period(t100_months), _period(otp_months)
     airports = []
@@ -227,7 +300,7 @@ def build(codes: list[str]) -> dict[str, Any]:
         if code not in enp_latest.index:
             raise ValueError(f"{code} is not in the FAA enplanements file")
         faa = enp_latest.loc[code]
-        oa = oa_airports[oa_airports["iata_code"] == code]
+        oa = match_ourairports(oa_airports, code)
         lat = float(oa["latitude_deg"].iloc[0]) if not oa.empty else None
         lon = float(oa["longitude_deg"].iloc[0]) if not oa.empty else None
         m: dict[str, Metric] = {}
@@ -253,7 +326,7 @@ def build(codes: list[str]) -> dict[str, Any]:
                 for k in ["base", "plus10", "cagr"]:
                     m[f"{prefix}_{k}"] = metric(None, "", "faa_taf", "TAF 2025", "none", reason="Airport or forecast year not in TAF")
 
-        layout = None if oa.empty else capacity.classify_layout(runways_for(oa_runways, oa["ident"].iloc[0]))
+        layout = None if oa.empty else layout_for(oa_runways, oa["ident"].iloc[0])
         if layout:
             cap = capacity.annual_service_volume(layout.config)
             heavy = capacity.annual_service_volume(layout.config, "121-180")
@@ -292,7 +365,10 @@ def build(codes: list[str]) -> dict[str, Any]:
 
         airports.append({
             "code": code, "name": str(faa["Airport Name"]), "city": str(faa["City"]), "state": str(faa["ST"]),
-            "hub": str(faa["Hub"]), "lat": lat, "lon": lon, "metrics": m,
+            "hub": str(faa["Hub"]), "lat": lat, "lon": lon,
+            "country": None if oa.empty else str(oa["iso_country"].iloc[0]),
+            "iata": None if oa.empty or pd.isna(oa["iata_code"].iloc[0]) else str(oa["iata_code"].iloc[0]),
+            "metrics": m,
         })
 
     return {
@@ -306,8 +382,13 @@ def build(codes: list[str]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--airports", default=",".join(TEST_AIRPORTS), help="Comma-separated FAA codes")
-    codes = [c.strip().upper() for c in parser.parse_args().airports.split(",") if c.strip()]
+    parser.add_argument("--all-hubs", action="store_true", help="All FAA large, medium and small hubs")
+    args = parser.parse_args()
+    codes = None if args.all_hubs else [c.strip().upper() for c in args.airports.split(",") if c.strip()]
     snapshot = build(codes)
+    errors = checks.run_checks(snapshot)
+    if errors:
+        raise SystemExit("Data checks failed; snapshot not written:\n- " + "\n- ".join(errors))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(snapshot, indent=2) + "\n")
     print(f"Wrote {OUTPUT} ({len(snapshot['airports'])} airports)")

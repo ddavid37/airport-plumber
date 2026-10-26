@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | 🔄 In progress (thin slice runs end to end on 10 airports; widen next) |
+| 6 | MVP | 🔄 In progress (runs end to end on all 144 hubs; memo and sliders next) |
 | 7 | Evaluate | ⬜ Not started |
 | 8 | Production | 📝 Designed (not built) |
 | 9 | Iterate | ⬜ Not started |
@@ -196,7 +196,8 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 - [x] Scoring functions + tests (`backend/scoring.py`).
 - [x] 4 tools + chat answering the 4 example questions and follow-ups (`backend/tools.py`, `backend/agent.py`, `backend/api.py`). 36 tests pass.
 - [x] Map linked to the chat: Next.js app in `frontend/`, colored by Opportunity Score, sized by boardings; the agent highlights and zooms. Run with `./run.sh`.
-- [ ] Widen to all 144 hubs; memo and sliders.
+- [x] Widen to all 144 hubs (`--all-hubs`, 85 s build, data checks pass). `find_airport` tool resolves city names.
+- [ ] Memo and sliders.
 
 ## 7. Evaluate ⬜
 
@@ -267,3 +268,6 @@ flowchart LR
 | Oct 26, 14:50 | LLM fallback chain Gemini → Groq → OpenRouter; on a quota or server error the whole turn restarts on the next provider; a provider that hit its quota is skipped for 5 min; the chat shows which model answered | Free tiers are small (Gemini hit 429 after 3 questions; Groq allows 8k tokens/min). Restarting the turn avoids mixing providers' tool-call formats mid-loop |
 | Oct 26, 14:50 | `rank_airports` returns short rows, top 20 by default | Keeps answers within free-tier token limits once the snapshot has 144 hubs |
 | Oct 26, 15:05 | MVP runs from a laptop; production = scheduled job + object storage + serverless hosting, snapshot reviewed by PR; not EC2 | Monthly batch work plus a stateless app: an always-on server would cost and need care 24/7 for ~1 hour of work a month |
+| Oct 26, 15:45 | Match airports on FAA code, map to IATA for BTS, alias renamed codes (DJT = PBI) | Matching on IATA put Glacier Park (GPI) in Colombia and Mesa (IWA) in Russia; Palm Beach changed code mid-window |
+| Oct 26, 15:45 | Data checks run in the build (completeness, schema, ranges, US-only); a failure writes no snapshot | DATA.md rule; catches wrong matches like the two above |
+| Oct 26, 15:45 | Agent finds airports with a `find_airport` tool instead of a list in the prompt | Listing 144 airports costs ~2-3k tokens per call and breaks Groq's 8k tokens/min |

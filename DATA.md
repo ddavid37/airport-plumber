@@ -70,6 +70,10 @@ flowchart LR
 - **TAF `SER_VOL` field:** the TAF airport table has a `SER_VOL` value per airport (likely annual service volume), but the FAA docs we found don't define it, and some values look off (JFK is below its actual operations). Not used unless a definition is found.
 - **Anchorage is a cargo hub.** Passenger long-haul share alone understates its traffic mix; T-100 freight is available.
 - **Runway utilization > 1** with all TAF operations at 5 of 10 test airports (SNA 1.57, BOS 1.39, SFO 1.29, LAX 1.03, ANC 1.02), because they include general aviation and military. Now computed with air carrier + air taxi operations only: BOS 1.36, SFO 1.26, LAX 1.00, ANC 0.75, SNA 0.58. BOS and SFO stay above 1, likely because the 1995 ASV table is conservative for busy hubs; the step 7 check against FAA Capacity Profiles will size the gap.
+- **FAA vs IATA codes:** sources key airports differently (FAA boardings and TAF: FAA code; BTS: IATA code). Glacier Park is GPI (FAA) / FCA (IATA), Mesa Gateway IWA / AZA. The pipeline matches on FAA code and maps to IATA for BTS.
+- **Renamed airport:** Palm Beach International (PBI) is now President Donald J Trump International (DJT). CY2019 boardings, TAF and older BTS months use PBI; the pipeline treats PBI as DJT.
+- **New Haven (HVN) has no On-Time data:** its main airline (Avelo) is not a BTS reporting carrier, so HVN's delay and taxi-out metrics are null and its terminal pressure uses load factor and growth only.
+- **Capacity table tops out at 4 parallel runways:** ATL, DEN, DFW, DTW, LAX, MCO and ORD (4-6 parallels) all map to config 8, so their capacity is understated. LAS (utilization 1.92) maps to config 13, which ignores its second parallel pair. Both flagged low confidence; step 7 cross-checks against FAA Capacity Profiles.
 - **As-of dates differ by source:** enplanements CY2025, TAF actuals FY2024, T-100 to Jul 2026, On-Time to Aug 2026. Each metric carries its own as-of date.
 - **On-Time downloads are full files** (~30 MB per month, all columns): TranStats ignores the field selection. The first build takes about an hour; a monthly refresh needs one new month.
 

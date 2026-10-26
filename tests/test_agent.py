@@ -73,3 +73,10 @@ def test_all_down_says_so(monkeypatch):
         {"gemini": [Resp(429)], "groq": [Resp(401)], "openrouter": [Resp(402)]}, calls))
     out = ask()
     assert out["model"] is None and "unavailable" in out["reply"] and len(out["fallbacks"]) == 3
+
+
+def test_empty_answer_falls_back(monkeypatch):
+    calls = []
+    empty = {"choices": [{"message": {"role": "assistant", "content": ""}}]}
+    monkeypatch.setattr(agent.requests, "post", fake_post({"gemini": [Resp(200, empty)], "groq": [Resp(200, ANSWER)]}, calls))
+    assert ask()["model"].startswith("groq/")

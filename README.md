@@ -10,7 +10,7 @@ Needs Python 3.12+ and Node 20+.
 ./run.sh
 ```
 
-Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add at least one LLM key there (`GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY`, all have free tiers). Providers are tried in the order of `LLM_PROVIDERS`. The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build` (the first download takes about an hour).
+Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add at least one LLM key there (`GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY`, all have free tiers). Providers are tried in the order of `LLM_PROVIDERS`. The data snapshot `data/airports.json` is in the repo; to rebuild it, run `python -m backend.pipeline.build --all-hubs` (the first download takes about an hour).
 
 Tests: `.venv/bin/python -m pytest`
 
