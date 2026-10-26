@@ -42,15 +42,30 @@ flowchart LR
         S6["BTS On-Time"]
         S7["FAA NPIAS (check only)"]
     end
-    SRC --> PIPE["Offline pipeline<br/>Extract → Harmonize →<br/>Aggregate → Compute<br/>+ validation"]
-    PIPE -- "monthly PR,<br/>human review" --> SNAP[("data/airports.json<br/>1 row per hub<br/>source + as-of")]
+    SRC --> PIPE["Offline pipeline<br/>Extract → Harmonize →<br/>Aggregate → Compute"]
+    PIPE --> GATE{"Data checks<br/>(deterministic)"}
+    GATE -- pass --> PR["Monthly PR +<br/>human review"]
+    PR -- merged --> SNAP[("data/airports.json<br/>new version<br/>1 row per hub, source + as-of")]
+    GATE -- fail --> KEEP["Keep last month's<br/>airports.json"]
+    KEEP --> ALERT["Alert<br/>(GitHub email)"]
+    ALERT -. "retry next run" .-> PIPE
     SNAP --> AGENT["Agent + Map"]
-    NAS["FAA NAS Status"] -. "live, context only,<br/>not in score" .-> AGENT
+    NAS["FAA NAS Status<br/>(live delays and ground stops)"] -. "fetched per question;<br/>shown as context;<br/>never in the score" .-> AGENT
 ```
 
 - **Harmonize:** one airport code, aligned years and months, clear units. **Aggregate:** e.g. a month of flights → one row per airport.
-- **Refresh:** one local command for the MVP. In production, a monthly GitHub Actions job (plus a manual button) runs the pipeline and checks (all hubs present, sane ranges, newer as-of dates) and opens a PR with a what-changed summary; after merge, Vercel redeploys. If a check fails, the old file stays live.
+- **Refresh:** one local command for the MVP; in production a monthly GitHub Actions job (plus a manual button). After merge, Vercel redeploys.
 - **Live layer:** ~2-minute cache. If it's down, the app says "live status unavailable".
+
+**Data input checks**
+
+| Check | Rule | On fail |
+|-------|------|---------|
+| Completeness | All hubs in scope present; required fields non-null | Fail |
+| Schema | Expected columns and types | Fail |
+| Ranges | Load factor 0–1.05; delay % 0–100; taxi-out 0–60 min; utilization 0–2 | Fail |
+| Freshness | As-of dates ≥ previous snapshot's | Fail |
+| Drift | A metric moves > 30% month over month, or a rank moves 10+ places | Flagged in the PR summary for the reviewer (not a fail) |
 
 ## Open issues
 
