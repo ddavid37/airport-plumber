@@ -2,7 +2,7 @@
   "name": "airport-plumber-frontend",
   "private": true,
   "scripts": {
-    "postinstall": "cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/",
+    "postinstall": "mkdir -p public && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/",
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
