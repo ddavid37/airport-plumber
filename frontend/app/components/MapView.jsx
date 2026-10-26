@@ -46,8 +46,6 @@ function popupContent(a, onAsk) {
     ["Boardings", `${fmt(a.enplanements / 1e6, 1)}M (CY2025)`],
     ["Delays", a.delay_pct_12m == null ? "n/a" : `${fmt(a.delay_pct_12m, 1)}% (12 mo)`],
     ["Load factor", a.load_factor_12m == null ? "n/a" : `${fmt(a.load_factor_12m * 100, 0)}% (12 mo)`],
-    ["Top airline", a.top_airline_share_12m == null ? "n/a"
-      : `${esc((a.top_airline_note || "").match(/Top airline: (\w+)/)?.[1] || "")} ${fmt(a.top_airline_share_12m * 100, 0)}% of flights`],
   ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
   const el = document.createElement("div");
   el.className = "pop";
