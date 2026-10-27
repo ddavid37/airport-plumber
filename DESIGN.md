@@ -49,6 +49,14 @@ flowchart TB
 | API | `backend/api.py` (FastAPI) |
 | Chat and map | `frontend/` (Next.js, MapLibre) |
 
+**Data pipeline** (`python -m backend.pipeline.build`, details in [DATA.md](DATA.md)):
+
+1. **Download** each source once into `data/raw/` (cached): FAA boardings CY2025 and CY2019, FAA TAF, OurAirports airports and runways, BTS T-100 and On-Time (last 12 months, plus 2019 for On-Time). `sources.py`
+2. **Harmonize codes:** the 144 hubs come from the FAA boardings file; old codes are mapped to current ones (PBI → DJT) and FAA codes to the ones BTS uses. `build.py`
+3. **Aggregate** per airport: TAF commercial operations and their CAGR, runway capacity from the runway layout (`capacity.py`), load factor from T-100, delays and taxi-out from On-Time.
+4. **Tag** every metric as `{value, unit, source, as_of, confidence}`. Missing data stays null with a reason; nothing is imputed.
+5. **Check, then write:** `checks.py` runs the data checks; if any fail, `data/airports.json` is not written.
+
 ## 3. Scoring methodology
 
 Data sources, as-of dates and limits: [DATA.md](DATA.md).
@@ -57,24 +65,47 @@ Data sources, as-of dates and limits: [DATA.md](DATA.md).
 
 **Runway capacity (estimate).** The runway layout from OurAirports is mapped to one of the configurations in FAA AC 150/5060-5 (Figure 2-1), and its Annual Service Volume is the yearly capacity. Capacity = min(airfield, terminal) is the rule (SCAG constrained-airports study), but terminals have no public capacity data, so capacity is airfield only and marked low confidence.
 
-**Need: IATA demand trigger** ([IATA, Demand Triggers for Airport Investments](https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf)):
+**Definition by IATA (International Air Transport Association)demand trigger** 
 
-$$\text{Trigger} = \frac{\text{Capacity}}{(1 + \text{CAGR})^{\text{LeadTime}}}$$
+([IATA, Demand Triggers for Airport Investments](https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf))
+
+$$
+\text{Trigger} = \frac{\text{Capacity}}{(1 + \text{CAGR})^{\text{LeadTime}}}
+$$
+
+**CAGR** is the compound annual growth rate of commercial operations, from the FAA TAF forecast (FY2024 → FY2034):
+
+$$
+\text{CAGR} = \left(\frac{\text{operations}_{\text{FY2034}}}{\text{operations}_{\text{FY2024}}}\right)^{1/10} - 1
+$$
 
 Rearranged per airport:
 
-| Measure | Formula |
-|---------|---------|
-| Runway utilization | $\dfrac{\text{operations}}{\text{capacity}}$ |
-| Years to capacity | $\dfrac{\ln(\text{capacity} / \text{operations})}{\ln(1 + \text{CAGR})}$; 0 if already over |
-| Verdict | **Need now** if years to capacity ≤ lead time (5 years); **Need later** if within 10 more years; else **Not needed** |
-| Unmet demand | $\max\left(0,\ \text{operations} \times (1 + \text{CAGR})^{\text{lead time}} - \text{capacity}\right)$ |
+**Runway utilization**
+
+$$
+\text{utilization} = \frac{\text{operations}}{\text{capacity}}
+$$
+
+**Years to capacity** (0 if already over)
+
+$$
+\text{years to capacity} = \frac{\ln(\text{capacity} / \text{operations})}{\ln(1 + \text{CAGR})}
+$$
+
+**Verdict:** **Need now** if years to capacity ≤ lead time (5 years); **Need later** if within 10 more years; else **Not needed**.
+
+**Unmet demand**
+
+$$
+\text{unmet demand} = \max\left(0,\ \text{operations} \times (1 + \text{CAGR})^{\text{lead time}} - \text{capacity}\right)
+$$
 
 **Opportunity Score (0–100)** ranks airports within each verdict:
 
 | Component | Default weight | Formula (each 0–1) |
 |-----------|---------------|--------------------|
-| Urgency | 50 | $1 - \dfrac{\text{years to capacity}}{15}$, clipped to 0–1 |
+| Urgency | 50 | 1 − years to capacity / 15, clipped to 0–1 |
 | Terminal pressure | 30 | Mean of load factor (70%→0, 90%→1), delays (10%→0, 30%→1), taxi-out (10→0, 25 min→1), growth since 2019 (−20%→0, +20%→1) |
 | Scale | 20 | log10(boardings): 100k→0, 50M→1 |
 
@@ -114,13 +145,13 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 **Guardrails**
 
-| Stage | Check | Kind |
-|-------|-------|------|
-| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code |
-| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt |
-| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design |
-| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt |
-| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code |
+| Stage | Check | Kind | Where |
+|-------|-------|------|-------|
+| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:198` `chat`; `backend/tools.py:160` `check_code` |
+| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/agent.py:89` `system_prompt` |
+| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/agent.py:85`, `:93` `system_prompt`; `backend/tools.py:228` `rank_airports`; `backend/tools.py:128` `weighted_points` |
+| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/agent.py:94` `system_prompt` |
+| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:170` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
 
 **Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
 
@@ -129,8 +160,6 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Choice | Gain | Cost / risk |
 |--------|------|-------------|
 | Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
-| Runway capacity from the 1995 FAA ASV table | One explainable method for all 144 hubs | Low confidence; understated at the largest layouts (ATL, BOS, DFW, ORD); no terminal capacity data |
-| Commercial operations for utilization | Matches the runways the estimate covers | Ignores general aviation and military load |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
 | Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
