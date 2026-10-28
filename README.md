@@ -48,7 +48,7 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 | `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
 | `backend/`          | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot; 70 tests                                          |
+| `data/`, `tests/`   | The data snapshot; 70 testsvercel                                    |
 
 ## Tests
 

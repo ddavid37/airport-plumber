@@ -103,11 +103,11 @@ $$
 
 **Opportunity Score (0–100)** ranks airports within each verdict:
 
-| Component | Default weight | Formula (each 0–1) |
-|-----------|---------------|--------------------|
-| Urgency | 50 | 1 − years to capacity / 15, clipped to 0–1 |
-| Terminal pressure | 30 | Mean of load factor (70%→0, 90%→1), delays (10%→0, 30%→1), taxi-out (10→0, 25 min→1), growth since 2019 (−20%→0, +20%→1) |
-| Scale | 20 | log10(boardings): 100k→0, 50M→1 |
+| Component         | Default weight | Formula (each 0–1)                                                                                                                      |
+| ----------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Urgency           | 50             | 1 − years to capacity / 15, clipped to 0–1                                                                                              |
+| Terminal pressure | 30             | **load factor** **Mean** (70%→0, 90%→1), **delays** (10%→0, 30%→1), taxi-out (10→0, 25 min→1), **growth** since 2019 (−20%→0, +20%→1) |
+| Scale             | 20             | log10(boardings): 100k→0, 50M→1                                                                                                         |
 
 Terminal pressure uses fixed scales, not min-max across airports, so a score does not move when airports are added. Weights and lead time are parameters: the agent re-runs the ranking when the analyst asks a what-if ("drop congestion").
 
@@ -126,7 +126,7 @@ The score finds where demand already presses on capacity. Turning that into an i
 - **Why need means revenue.** Airport revenue scales with traffic: aeronautical (landing fees, terminal rents, passenger facility charges) and non-aeronautical (parking, concessions). Unmet demand is traffic an expansion would unlock; terminal pressure (full flights, delays, long taxi-outs) is where a renovation improves revenue per passenger.
 - **Shown, not scored:** airline concentration (the top airline's share of departures). A dominant hub carrier is both a demand anchor and a risk if it shrinks the hub.
 - **Not in the data, needed before investing** (the examples are general knowledge, not from our data, so they stay out of the score):
-  - **Airport financials:** revenue and cost per passenger, debt, and the airline use agreement (residual or compensatory).
+  - **Airport financials:** revenue and cost per passeng`er, debt, and the airline use agreement (residual or compensatory).
   - **Existing capital programs:** the need may already be funded (e.g. LGA's recent rebuild, JFK's terminal program).
   - **Deal structure:** US airports are publicly owned; private capital usually enters through terminal public-private partnerships or concessions.
   - **Physical and regulatory limits:** land, environmental review, slot controls (JFK, LGA, DCA).
