@@ -60,9 +60,9 @@ After that, `python -m backend.pipeline.build` writes each new snapshot to the d
 | ------------------- | -------------------------------------------------------------------- |
 | `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
-| `backend/`          | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
+| `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot (JSON export); 74 tests                            |
+| `data/`, `tests/`   | The data snapshot (JSON export); 76 tests                            |
 
 ## Tests
 
@@ -70,7 +70,7 @@ After that, `python -m backend.pipeline.build` writes each new snapshot to the d
 .venv/bin/python -m pytest
 ```
 
-74 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+76 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
 ## Interview feedback and v2
 
@@ -79,8 +79,8 @@ Feedback from HR after the interview (Oct 2026): the presentation was strong, at
 | Point | Source | v2 change | Status |
 |-------|--------|-----------|--------|
 | Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
-| Unclear answer about the agent's system prompt | My answer in the interview | Document the system prompt and its rules clearly | ⬜ Planned |
-| No agent framework | My own review after the interview | Rebuild the agent loop on LangGraph | ⬜ Planned |
+| Unclear answer about the agent's system prompt | My answer in the interview | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
+| No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
 | No vector database | My own goal, not from the interview | pgvector in the same Postgres, used for RAG | ⬜ Planned (Step 4) |
 
 The product stays the same: same scoring, same 5 tools, same guardrails.

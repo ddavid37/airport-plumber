@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Step 1 done locally: PostgreSQL snapshots. Next: hosted DB, LangGraph, local model, RAG, evals |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–2 done: PostgreSQL snapshots, LangGraph agent. Next: local model, RAG, evals, hosted DB |
 
 ---
 
@@ -316,3 +316,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 40 | v2 on branch `v2-langgraph`; `main` stays as submitted | Interview feedback: stack not sufficient (see README) |
 | 41 | PostgreSQL with versioned snapshots; one transaction, then marked current; JSON kept as export and fallback | Integrity and history; the tools don't change |
 | 42 | Extra `value_type` column in `metrics` | Booleans and ints come back as written (`true`, not `1.0`) |
+| 43 | Agent loop on LangGraph (model and tools nodes); reverses #38 | Interview feedback; same tools, fallback and output check |
+| 44 | System prompt moved to `backend/prompts/system.md` | Easy to find, review and explain |

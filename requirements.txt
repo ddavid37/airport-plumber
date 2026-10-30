@@ -3,3 +3,5 @@ fastapi==0.162.0
 requests==2.34.2
 python-multipart==0.0.32
 psycopg[binary]==3.2.13
+langgraph==1.2.15
+langchain-openai==1.6.7

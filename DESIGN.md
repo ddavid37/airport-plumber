@@ -45,7 +45,7 @@ flowchart TB
 | Snapshot | PostgreSQL via `backend/db/` (`schema.sql`); exported to `data/airports.json` |
 | Scoring | `backend/scoring.py` |
 | Tools | `backend/tools.py` |
-| Agent, output check | `backend/agent.py`, `backend/guardrails.py` |
+| Agent (LangGraph), system prompt, output check | `backend/agent.py`, `backend/prompts/system.md`, `backend/guardrails.py` |
 | API | `backend/api.py` (FastAPI) |
 | Chat and map | `frontend/` (Next.js, MapLibre) |
 
@@ -155,15 +155,27 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 **Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. Not RAG: the data is numbers, so the agent queries it through code instead of retrieving text.
 
+**Agent (LangGraph)** in `backend/agent.py`: a graph with two nodes. The model node sends the conversation and the tool definitions to the model; if it asks for tools, the tools node runs them (plain code) and hands the results back; the loop ends when the model answers, or after 6 tool rounds. The provider fallback wraps the whole graph: a quota or server error restarts the turn on the next provider.
+
+```mermaid
+flowchart LR
+    S((start)) --> M["model<br/>pick tools or answer"]
+    M -- tool calls --> T["tools<br/>plain code"]
+    T --> M
+    M -- answer --> C["output check"] --> E((end))
+```
+
+**System prompt** (`backend/prompts/system.md`), sent first on every turn, with the coverage and region list filled in. It sets the role (screening copilot for airport investment analysts) and the rules: every number from a tool result, no arithmetic (what-ifs re-run the tools), cite source, as-of date and confidence, quote verdict checks and capacity caveats, stay in scope, say "I don't know" when data is missing, general knowledge only in a labelled section without numbers. The model also sees each tool's description and parameters (`TOOL_SCHEMAS` in `backend/tools.py`).
+
 **Guardrails**
 
 | Stage | Check | Kind | Where |
 |-------|-------|------|-------|
-| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:198` `chat`; `backend/tools.py:160` `check_code` |
-| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/agent.py:89` `system_prompt` |
-| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/agent.py:85`, `:93` `system_prompt`; `backend/tools.py:228` `rank_airports`; `backend/tools.py:128` `weighted_points` |
-| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/agent.py:94` `system_prompt` |
-| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:170` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
+| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:217` `chat`; `backend/tools.py:165` `check_code` |
+| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/prompts/system.md:15` |
+| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/prompts/system.md:11`, `:19`; `backend/tools.py:233` `rank_airports`; `backend/tools.py:133` `weighted_points` |
+| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md:20` |
+| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:202` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
 
 **Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
 
@@ -174,7 +186,7 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
-| Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
+| LangGraph for the agent loop (v2; v1 was a plain-Python loop) | A standard, explicit graph that grows with retrieval, more tools and tracing; retries come from the OpenAI client | More packages to install and deploy; the graph is still small, so the gain is structure, not features |
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
