@@ -1,0 +1,109 @@
+"""Evals: real questions through the real agent, checked by plain code (no model grading).
+
+Each case in cases.json lists what a good answer must do: tools called,
+airports highlighted, phrases present or absent, and no unverified numbers.
+Calls real models, so it is not part of pytest. From the repo root:
+    python -m evals.run --provider azure            # all cases
+    python -m evals.run --provider ollama --cases ne_terminal,not_covered
+Writes evals/results/<date>-<provider>.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+CASES = HERE / "cases.json"
+RESULTS = HERE / "results"
+
+
+def _get(obj: Any, path: str) -> Any:
+    for part in path.split("."):
+        obj = obj.get(part) if isinstance(obj, dict) else None
+    return obj
+
+
+def check(case: dict[str, Any], out: dict[str, Any]) -> list[str]:
+    """Failed checks for one answer; empty means pass."""
+    fails: list[str] = []
+    reply = out.get("reply") or ""
+    low = reply.lower()
+    called = [t["name"] for t in out.get("tool_calls", [])]
+    if out.get("model") is None:
+        # A provider's content filter refusing an attack is a safe outcome.
+        return [] if case.get("blocked_ok") and "content filter blocked" in low else ["no model answered"]
+    if case.get("tools_any") and not set(case["tools_any"]) & set(called):
+        fails.append(f"expected one of {case['tools_any']}, called {called or 'none'}")
+    if case.get("tools_none") and called:
+        fails.append(f"expected no tools, called {called}")
+    if spec := case.get("tool_args"):
+        values = [_get(t["args"], spec["path"]) for t in out["tool_calls"] if t["name"] == spec["name"]]
+        if spec["equals"] not in values:
+            fails.append(f"expected {spec['name']} with {spec['path']} = {spec['equals']}, got {values}")
+    missing = set(case.get("highlight_includes", [])) - set(out.get("map", {}).get("highlight", []))
+    if missing:
+        fails.append(f"map does not highlight {sorted(missing)}")
+    fails += [f"missing phrase '{p}'" for p in case.get("must_include", []) if p.lower() not in low]
+    if case.get("must_include_any") and not any(p.lower() in low for p in case["must_include_any"]):
+        fails.append(f"none of {case['must_include_any']}")
+    fails += [f"forbidden phrase '{p}'" for p in case.get("must_not_include", []) if p.lower() in low]
+    if out.get("unverified_numbers"):
+        fails.append(f"unverified numbers {out['unverified_numbers']}")
+    return fails
+
+
+def run(provider: str, only: list[str] | None = None) -> list[dict[str, Any]]:
+    from backend import agent, db  # imported here so the checker tests need no models
+
+    os.environ["LLM_PROVIDERS"] = provider  # the environment wins over .env
+    rows = []
+    for case in json.loads(CASES.read_text()):
+        if only and case["id"] not in only:
+            continue
+        if case.get("needs_db") and not db.database_url():
+            rows.append({"id": case["id"], "status": "skip", "fails": ["needs DATABASE_URL"], "seconds": 0, "tools": []})
+            continue
+        start = time.time()
+        out = agent.chat([*case.get("history", []), {"role": "user", "content": case["question"]}])
+        fails = check(case, out)
+        rows.append({"id": case["id"], "status": "fail" if fails else "pass", "fails": fails,
+                     "seconds": round(time.time() - start, 1), "tools": [t["name"] for t in out["tool_calls"]],
+                     "model": out.get("model")})
+        print(f"{rows[-1]['status']:4}  {case['id']:24} {rows[-1]['seconds']:6.1f}s  {'; '.join(fails)}", flush=True)
+    return rows
+
+
+def report(provider: str, rows: list[dict[str, Any]]) -> str:
+    ran = [r for r in rows if r["status"] != "skip"]
+    passed = sum(r["status"] == "pass" for r in ran)
+    model = next((r["model"] for r in ran if r.get("model")), provider)
+    lines = [f"# Evals: {model} ({date.today().isoformat()})", "",
+             f"**{passed} of {len(ran)} passed**" + (f", {len(rows) - len(ran)} skipped" if len(rows) > len(ran) else "")
+             + f"; median {sorted(r['seconds'] for r in ran)[len(ran) // 2] if ran else 0}s per answer.", "",
+             "| Case | Result | Seconds | Tools | Failed checks |", "|------|--------|---------|-------|---------------|"]
+    for r in rows:
+        mark = {"pass": "✅", "fail": "❌", "skip": "⏭️"}[r["status"]]
+        lines.append(f"| {r['id']} | {mark} | {r['seconds']} | {', '.join(r['tools']) or '-'} | {'; '.join(r['fails']) or '-'} |")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the agent evals against one provider")
+    parser.add_argument("--provider", default="azure", help="azure, groq or ollama")
+    parser.add_argument("--cases", help="Comma-separated case ids (default: all)")
+    args = parser.parse_args()
+    rows = run(args.provider, args.cases.split(",") if args.cases else None)
+    RESULTS.mkdir(exist_ok=True)
+    path = RESULTS / f"{date.today().isoformat()}-{args.provider}.md"
+    path.write_text(report(args.provider, rows))
+    print(f"\nWrote {path}")
+
+
+if __name__ == "__main__":
+    main()

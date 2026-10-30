@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
@@ -39,6 +40,9 @@ MAX_HISTORY = 8
 RETRIES = 1  # one quick retry on 5xx (done by the OpenAI client), then fall back to the next provider
 COOLDOWN_SECONDS = 300  # skip a provider this long after a quota or auth error
 SYSTEM_PROMPT = Path(__file__).with_name("prompts") / "system.md"
+NOT_ADVICE = "This is screening, not investment advice."
+# "Should we invest in LAX?", "Is BOS worth funding?": the model forgets the disclaimer, so code adds it.
+INVEST_QUESTION = re.compile(r"\b(should|worth|recommend|good idea|advise)\b.*\b(invest|buy|fund|financ)", re.I | re.S)
 OLLAMA_CONTEXT = 16_384  # tokens; Ollama's default window is smaller than prompt + tools + results
 OLLAMA_TIMEOUT = 300  # seconds; a small local model is slower than a hosted one
 
@@ -71,10 +75,11 @@ _cooldown_until: dict[str, float] = {}
 class ProviderUnavailable(RuntimeError):
     """The provider could not answer (quota, auth, server error); try the next one."""
 
-    def __init__(self, message: str, cooldown: bool = False, too_large: bool = False):
+    def __init__(self, message: str, cooldown: bool = False, too_large: bool = False, blocked: bool = False):
         super().__init__(message)
         self.cooldown = cooldown
         self.too_large = too_large
+        self.blocked = blocked  # the provider's content filter refused the message
 
 
 def _env() -> dict[str, str]:
@@ -142,6 +147,8 @@ def make_model(c: Configured) -> BaseChatModel:
 def unavailable(e: Exception) -> ProviderUnavailable:
     """Map a client error (OpenAI, Ollama, network) to ProviderUnavailable (with cooldown or shorter-history hints)."""
     status = getattr(e, "status_code", None)
+    if status == 400 and (getattr(e, "code", None) == "content_filter" or "content management policy" in str(e)):
+        return ProviderUnavailable("blocked by the provider's content filter", blocked=True)
     if status == 413:
         return ProviderUnavailable("request too large for this provider's token limit", too_large=True)
     if status in (401, 402, 403, 429):
@@ -236,7 +243,7 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
     if not providers:
         return {"reply": "The agent is not configured: add the AZURE_OPENAI_* settings, a GROQ_API_KEY or ollama to LLM_PROVIDERS in .env.",
                 "map": {}, "tool_calls": [], "model": None, "fallbacks": []}
-    fallbacks = []
+    fallbacks, blocked = [], False
     for c in providers:
         if _cooldown_until.get(c.name, 0) > time.time():
             fallbacks.append({"provider": c.name, "error": "skipped (cooling down after a quota or key error)"})
@@ -244,14 +251,20 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
         for attempt_history in (history, short_history(history)):
             try:
                 out = _run_turn(c, attempt_history)
+                if INVEST_QUESTION.search(history[-1]["content"]) and NOT_ADVICE.lower() not in out["reply"].lower():
+                    out["reply"] = f"{NOT_ADVICE}\n\n{out['reply']}"
                 return {**out, "model": f"{c.name}/{c.model}", "fallbacks": fallbacks}
             except ProviderUnavailable as e:
                 if e.too_large and attempt_history is history and len(history) > 1:
                     continue  # once more on this provider with a shorter history
                 if e.cooldown:
                     _cooldown_until[c.name] = time.time() + COOLDOWN_SECONDS
+                blocked = blocked or e.blocked
                 fallbacks.append({"provider": c.name, "error": str(e)})
                 break
+    if blocked:
+        return {"reply": "The model provider's content filter blocked this message. Please rephrase it.",
+                "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks}
     detail = "; ".join(f"{f['provider']}: {f['error']}" for f in fallbacks)
     return {"reply": f"All model providers are unavailable right now ({detail}). Please try again in a few minutes.",
             "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks}

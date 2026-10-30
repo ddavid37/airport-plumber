@@ -174,11 +174,15 @@ flowchart LR
 
 | Stage | Check | Kind | Where |
 |-------|-------|------|-------|
-| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:217` `chat`; `backend/tools.py:165` `check_code` |
+| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:239` `chat`; `backend/tools.py:165` `check_code` |
 | Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/prompts/system.md:15` |
 | Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/prompts/system.md:11`, `:19`; `backend/tools.py:233` `rank_airports`; `backend/tools.py:133` `weighted_points` |
 | Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md:20` |
-| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:202` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
+| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:224` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
+| Output | Questions about whether to invest, buy or fund start with "This is screening, not investment advice." (the model kept dropping it; found by the evals) | Code | `backend/agent.py:254` `chat` |
+| Input | A provider's content filter blocking a message (e.g. a prompt injection on Azure) falls back to the next provider, then says it was blocked, not "unavailable" | Code | `backend/agent.py:151` `unavailable` |
+
+**Evals (v2):** `python -m evals.run --provider azure` sends 15 real questions (`evals/cases.json`: the 4 from the assignment, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, prompt injection, general context, a method question) through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 14 of 15, about 5 s per answer. Runs vary: one case at a time fails now and then (an unverified number or a missed highlight), and the output check catches the number. The evals found two gaps that prompt wording did not fix, now guarded in code (table above).
 
 **Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line. **Local model (v2):** `ollama` in `LLM_PROVIDERS` runs `qwen2.5:3b` on the laptop through Ollama (free, private, offline; local only, not on Vercel). On an 8 GB M3 it answers in about 4 minutes, and a 3B model is less careful with labels than `gpt-4.1-mini`; the evals measure the gap.
 

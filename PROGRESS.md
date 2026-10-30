@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–4 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector). Next: evals, hosted DB |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–5 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector), evals (14/15 on gpt-4.1-mini). Next: hosted DB (Supabase), full local-model eval |
 
 ---
 
@@ -321,3 +321,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 45 | Local model: Ollama `qwen2.5:3b`, opt-in provider, 16k context | Fits 8 GB RAM with tool calling; Ollama's default window is too small for prompt + tools |
 | 46 | RAG only for method text (`search_methodology`), not for airport numbers | Numbers stay traceable to tools; text answers get citations |
 | 47 | Local embeddings (`nomic-embed-text`), corpus: DESIGN, DATA, IATA guidance; FAA circular left out | Free and private; the circular's scanned text is garbled |
+| 48 | Evals: 15 real questions, checked in plain code, not by a model | Repeatable and explainable; no grader to trust |
+| 49 | Investment disclaimer and content-filter message in code, not prompt | Four prompt versions did not make the model add the disclaimer; Azure's filter acts before the prompt |

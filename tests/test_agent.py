@@ -147,3 +147,27 @@ def test_ollama_not_running_falls_back(monkeypatch):
     out = ask()
     assert out["model"].startswith("groq/") and "network error" in out["fallbacks"][0]["error"]
     assert calls == ["ollama", "groq"] and not agent._cooldown_until
+
+
+def content_filter_error() -> openai.BadRequestError:
+    response = httpx.Response(400, request=httpx.Request("POST", "https://x/chat/completions"))
+    return openai.BadRequestError("The response was filtered due to the prompt triggering Azure OpenAI's content "
+                                  "management policy.", response=response, body={"code": "content_filter"})
+
+
+def test_content_filter_falls_back_then_says_blocked(monkeypatch):
+    calls = fake_models(monkeypatch, {"azure": [content_filter_error()], "groq": [ANSWER]})
+    assert ask()["model"].startswith("groq/") and calls == ["azure", "groq"] and not agent._cooldown_until
+    monkeypatch.setattr(agent, "_env", lambda: {**ENV, "LLM_PROVIDERS": "azure"})
+    fake_models(monkeypatch, {"azure": [content_filter_error()]})
+    out = ask()
+    assert out["model"] is None and "content filter blocked" in out["reply"] and "unavailable" not in out["reply"]
+
+
+def test_investment_question_gets_the_disclaimer_once(monkeypatch):
+    fake_models(monkeypatch, {"azure": [ANSWER, AIMessage("This is screening, not investment advice. LAX: Need now.")]})
+    out = agent.chat([{"role": "user", "content": "Should my firm invest $500 million in LAX?"}])
+    assert out["reply"].startswith(agent.NOT_ADVICE) and out["reply"].endswith("BOS needs it now.")
+    out = agent.chat([{"role": "user", "content": "Is LAX worth funding?"}])
+    assert out["reply"].count("not investment advice") == 1
+    assert not agent.INVEST_QUESTION.search("Which New England airports need terminal expansion?")
