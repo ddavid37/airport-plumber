@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–2 done: PostgreSQL snapshots, LangGraph agent. Next: local model, RAG, evals, hosted DB |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–3 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama). Next: RAG, evals, hosted DB |
 
 ---
 
@@ -318,3 +318,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 42 | Extra `value_type` column in `metrics` | Booleans and ints come back as written (`true`, not `1.0`) |
 | 43 | Agent loop on LangGraph (model and tools nodes); reverses #38 | Interview feedback; same tools, fallback and output check |
 | 44 | System prompt moved to `backend/prompts/system.md` | Easy to find, review and explain |
+| 45 | Local model: Ollama `qwen2.5:3b`, opt-in provider, 16k context | Fits 8 GB RAM with tool calling; Ollama's default window is too small for prompt + tools |

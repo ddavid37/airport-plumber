@@ -131,3 +131,19 @@ def test_tool_call_limit_stops_the_turn(monkeypatch):
 def test_numbers_not_in_tool_results_are_flagged(monkeypatch):
     fake_models(monkeypatch, {"azure": [AIMessage("BOS handles 123,456,789 operations.")]})
     assert ask()["unverified_numbers"]
+
+
+def test_ollama_needs_no_key_and_is_opt_in():
+    assert "ollama" not in [c.name for c in agent.configured_providers(ENV)]
+    (c,) = agent.configured_providers({"LLM_PROVIDERS": "ollama"})
+    assert c.url == "http://localhost:11434" and c.model == "qwen2.5:3b"
+    llm = agent.make_model(c).bound
+    assert llm.num_ctx == agent.OLLAMA_CONTEXT and llm.temperature == 0
+
+
+def test_ollama_not_running_falls_back(monkeypatch):
+    monkeypatch.setattr(agent, "_env", lambda: {**ENV, "LLM_PROVIDERS": "ollama,groq"})
+    calls = fake_models(monkeypatch, {"ollama": [httpx.ConnectError("connection refused")], "groq": [ANSWER]})
+    out = ask()
+    assert out["model"].startswith("groq/") and "network error" in out["fallbacks"][0]["error"]
+    assert calls == ["ollama", "groq"] and not agent._cooldown_until

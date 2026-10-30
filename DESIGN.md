@@ -177,7 +177,7 @@ flowchart LR
 | Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md:20` |
 | Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:202` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
 
-**Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
+**Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line. **Local model (v2):** `ollama` in `LLM_PROVIDERS` runs `qwen2.5:3b` on the laptop through Ollama (free, private, offline; local only, not on Vercel). On an 8 GB M3 it answers in about 4 minutes, and a 3B model is less careful with labels than `gpt-4.1-mini`; the evals measure the gap.
 
 ## 6. Key tradeoffs
 
@@ -188,6 +188,7 @@ flowchart LR
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
 | LangGraph for the agent loop (v2; v1 was a plain-Python loop) | A standard, explicit graph that grows with retrieval, more tools and tracing; retries come from the OpenAI client | More packages to install and deploy; the graph is still small, so the gain is structure, not features |
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
+| Local model through Ollama, opt-in | Free and private, works offline; same tools and checks | Slow (~4 min per answer on 8 GB) and weaker; not available on the deploy |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty

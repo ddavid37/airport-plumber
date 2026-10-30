@@ -1,9 +1,10 @@
 """Chat agent: the LLM picks tools and explains; it never calculates.
 
 A LangGraph graph with two nodes: the model, then the tools it asked for, and
-back to the model until it answers. Providers are OpenAI-compatible chat models
-(langchain-openai), tried in order (LLM_PROVIDERS in .env, default azure, groq);
-on a quota or server error the whole turn restarts on the next one.
+back to the model until it answers. Providers are LangChain chat models (Azure
+OpenAI and Groq via langchain-openai, a local Ollama model via langchain-ollama),
+tried in order (LLM_PROVIDERS in .env, default azure, groq); on a quota or
+server error the whole turn restarts on the next one.
 Run a quick check from the repo root:
     python -m backend.agent "Compare LAX and SNA congestion"
 """
@@ -18,9 +19,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, TypedDict
 
+import httpx
+import ollama
 import openai
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, SystemMessage, ToolMessage
+from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
@@ -35,6 +39,8 @@ MAX_HISTORY = 8
 RETRIES = 1  # one quick retry on 5xx (done by the OpenAI client), then fall back to the next provider
 COOLDOWN_SECONDS = 300  # skip a provider this long after a quota or auth error
 SYSTEM_PROMPT = Path(__file__).with_name("prompts") / "system.md"
+OLLAMA_CONTEXT = 16_384  # tokens; Ollama's default window is smaller than prompt + tools + results
+OLLAMA_TIMEOUT = 300  # seconds; a small local model is slower than a hosted one
 
 
 @dataclass(frozen=True)
@@ -43,16 +49,20 @@ class Provider:
     key_vars: tuple[str, ...]
     model_var: str
     default_model: str
-    url_var: str | None = None
-    auth: str = "bearer"  # "bearer" or "api-key" (Azure)
+    url_var: str | None = None  # overrides base_url when set in .env
+    auth: str = "bearer"  # "bearer", "api-key" (Azure) or "none" (local)
+    kind: str = "openai"  # "openai" (chat-completions format) or "ollama"
 
 
-# Both speak the OpenAI chat-completions format, so one code path serves them.
-# Azure OpenAI is the main model; Groq (free tier) is the fallback.
+# Azure OpenAI is the main model; Groq (free tier) is the fallback. Both speak
+# the OpenAI chat-completions format. Ollama runs a small model on this machine
+# (local only, not on Vercel): add it to LLM_PROVIDERS to use it.
 PROVIDERS = {
     "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
                       url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
     "groq": Provider("https://api.groq.com/openai/v1", ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
+    "ollama": Provider("http://localhost:11434", (), "OLLAMA_MODEL", "qwen2.5:3b",
+                       url_var="OLLAMA_BASE_URL", auth="none", kind="ollama"),
 }
 DEFAULT_ORDER = "azure,groq"
 _cooldown_until: dict[str, float] = {}
@@ -109,15 +119,20 @@ def configured_providers(env: dict[str, str]) -> list[Configured]:
         p = PROVIDERS.get(name)
         if not p:
             continue
-        key = next((env[v] for v in p.key_vars if env.get(v)), None)
-        url = p.base_url or (azure_url(env[p.url_var]) if env.get(p.url_var or "") else None)
-        if key and url:
+        key = next((env[v] for v in p.key_vars if env.get(v)), "" if p.auth == "none" else None)
+        url = env.get(p.url_var or "") or p.base_url
+        if url and name == "azure":
+            url = azure_url(url)
+        if key is not None and url:
             out.append(Configured(name, key, env.get(p.model_var) or p.default_model, url, p))
     return out
 
 
 def make_model(c: Configured) -> BaseChatModel:
     """The chat model for one provider, with the tools bound."""
+    if c.provider.kind == "ollama":
+        return ChatOllama(model=c.model, base_url=c.url, temperature=0, num_ctx=OLLAMA_CONTEXT,
+                          client_kwargs={"timeout": OLLAMA_TIMEOUT}).bind_tools(tools.TOOL_SCHEMAS)
     headers = {"api-key": c.key} if c.provider.auth == "api-key" else None
     llm = ChatOpenAI(model=c.model, base_url=c.url, api_key=c.key, default_headers=headers,
                      temperature=0, timeout=90, max_retries=RETRIES)
@@ -125,7 +140,7 @@ def make_model(c: Configured) -> BaseChatModel:
 
 
 def unavailable(e: Exception) -> ProviderUnavailable:
-    """Map an OpenAI client error to ProviderUnavailable (with cooldown or shorter-history hints)."""
+    """Map a client error (OpenAI, Ollama, network) to ProviderUnavailable (with cooldown or shorter-history hints)."""
     status = getattr(e, "status_code", None)
     if status == 413:
         return ProviderUnavailable("request too large for this provider's token limit", too_large=True)
@@ -146,7 +161,7 @@ def build_graph(model: BaseChatModel):
     def call_model(state: State) -> dict[str, Any]:
         try:
             return {"messages": [model.invoke(state["messages"])]}
-        except openai.APIError as e:
+        except (openai.APIError, ollama.ResponseError, httpx.HTTPError) as e:
             raise unavailable(e) from e
 
     def call_tools(state: State) -> dict[str, Any]:
@@ -219,7 +234,7 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
                for m in history[-MAX_HISTORY:] if m.get("role") in limits]
     providers = configured_providers(_env())
     if not providers:
-        return {"reply": "The agent is not configured: add the AZURE_OPENAI_* settings or a GROQ_API_KEY to .env.",
+        return {"reply": "The agent is not configured: add the AZURE_OPENAI_* settings, a GROQ_API_KEY or ollama to LLM_PROVIDERS in .env.",
                 "map": {}, "tool_calls": [], "model": None, "fallbacks": []}
     fallbacks = []
     for c in providers:

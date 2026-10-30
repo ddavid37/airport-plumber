@@ -5,3 +5,4 @@ python-multipart==0.0.32
 psycopg[binary]==3.2.13
 langgraph==1.2.15
 langchain-openai==1.6.7
+langchain-ollama==1.0.1

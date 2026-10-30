@@ -54,6 +54,15 @@ docker compose up -d                      # PostgreSQL 16 + pgvector on port 543
 
 After that, `python -m backend.pipeline.build` writes each new snapshot to the database too.
 
+### With a local model (optional)
+
+```bash
+brew install ollama && ollama pull qwen2.5:3b
+# in .env: LLM_PROVIDERS=ollama (local only) or azure,groq,ollama (local as last fallback)
+```
+
+Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3) and less precise than the hosted models.
+
 ## Repository
 
 | Folder              | What                                                                 |
@@ -62,7 +71,7 @@ After that, `python -m backend.pipeline.build` writes each new snapshot to the d
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
 | `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot (JSON export); 76 tests                            |
+| `data/`, `tests/`   | The data snapshot (JSON export); 78 tests                            |
 
 ## Tests
 
@@ -70,7 +79,7 @@ After that, `python -m backend.pipeline.build` writes each new snapshot to the d
 .venv/bin/python -m pytest
 ```
 
-76 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+78 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
 ## Interview feedback and v2
 
