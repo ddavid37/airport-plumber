@@ -18,6 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Step 1 done locally: PostgreSQL snapshots. Next: hosted DB, LangGraph, local model, RAG, evals |
 
 ---
 
@@ -312,3 +313,6 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 37 | Investor lens: "From need to profit"; airline concentration shown, not scored | The score measures need, not profit; no new data |
 | 38 | Plain-Python agent loop, no LangChain | One loop, 5 tools: a framework adds more than it removes |
 | 39 | Unsourced investment context (programs, land, slots, politics) stays out of the score | Not grounded in our data; scored numbers stay traceable |
+| 40 | v2 on branch `v2-langgraph`; `main` stays as submitted | Interview feedback: stack not sufficient (see README) |
+| 41 | PostgreSQL with versioned snapshots; one transaction, then marked current; JSON kept as export and fallback | Integrity and history; the tools don't change |
+| 42 | Extra `value_type` column in `metrics` | Booleans and ints come back as written (`true`, not `1.0`) |

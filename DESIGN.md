@@ -18,7 +18,7 @@ flowchart TB
     subgraph OFF["Offline, deterministic (refreshed manually; monthly job designed)"]
         SRC["Public sources<br/>FAA, TAF, OurAirports, BTS"] --> PIPE["Pipeline<br/>harmonize codes, aggregate"]
         PIPE --> CHK{"Data checks"}
-        CHK -- pass --> SNAP[("airports.json<br/>144 hubs, source + as-of")]
+        CHK -- pass --> SNAP[("Snapshot: PostgreSQL<br/>144 hubs, source + as-of")]
     end
 
     Q["Analyst question"] --> IN["Input guardrails<br/>length, roles, code format"]
@@ -42,7 +42,7 @@ flowchart TB
 | Component | Where |
 |-----------|-------|
 | Pipeline and data checks | `backend/pipeline/` (`build.py`, `checks.py`, `capacity.py`) |
-| Snapshot | `data/airports.json` |
+| Snapshot | PostgreSQL via `backend/db/` (`schema.sql`); exported to `data/airports.json` |
 | Scoring | `backend/scoring.py` |
 | Tools | `backend/tools.py` |
 | Agent, output check | `backend/agent.py`, `backend/guardrails.py` |
@@ -55,7 +55,19 @@ flowchart TB
 2. **Harmonize codes:** the 144 hubs come from the FAA boardings file; old codes are mapped to current ones (PBI → DJT) and FAA codes to the ones BTS uses. `build.py`
 3. **Aggregate** per airport: TAF commercial operations and their CAGR, runway capacity from the runway layout (`capacity.py`), load factor from T-100, delays and taxi-out from On-Time.
 4. **Tag** every metric as `{value, unit, source, as_of, confidence}`. Missing data stays null with a reason; nothing is imputed.
-5. **Check, then write:** `checks.py` runs the data checks; if any fail, `data/airports.json` is not written.
+5. **Check, then write:** `checks.py` runs the data checks; if any fail, nothing is written. If they pass, the snapshot goes to PostgreSQL (when `DATABASE_URL` is set) and is exported to `data/airports.json`.
+
+**Database** (`backend/db/`, PostgreSQL 16 with pgvector in Docker):
+
+| Table | Key | Holds |
+|-------|-----|-------|
+| `snapshots` | `id` | One row per pipeline run: `generated_at`, `scope`, `sources`, `is_current` (only one can be current) |
+| `airports` | `snapshot_id, code` | Name, city, state, hub size, coordinates, country, IATA code |
+| `metrics` | `snapshot_id, code, key` | Value (`value_num` or `value_text`, plus `value_type` so 9, 9.0 and `true` come back as written), unit, source, as-of, confidence, reason, note |
+
+- **Why versioned:** each run adds a snapshot in one transaction and only then marks it current. A failed run rolls back, so the app never sees a half-written snapshot, and older snapshots stay for history and the planned freshness and drift checks.
+- **Same shape as before:** `load_current()` returns the exact `airports.json` dict, so scoring and the tools did not change. Without `DATABASE_URL` the app reads the JSON file, so tests and offline use still work.
+- **Tradeoff vs JSON:** transactions, history and a place for vectors (RAG), at the cost of a running database and a hosted one for the deploy. The data is small (144 airports, ~4,500 metrics), so the gain is integrity and history, not speed.
 
 ## 3. Scoring methodology
 

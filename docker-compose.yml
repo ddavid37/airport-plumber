@@ -1,0 +1,16 @@
+# Local PostgreSQL for the snapshot (Step 1). pgvector is included for RAG (Step 4).
+# Start: docker compose up -d    Stop: docker compose down (data stays in the volume)
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: airport
+      POSTGRES_PASSWORD: airport
+      POSTGRES_DB: airport
+    ports:
+      - "5433:5432"  # 5433 on the host, so it doesn't clash with a local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

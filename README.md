@@ -41,14 +41,28 @@ Try: "Which airports in New England are strong candidates for terminal expansion
 
 The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin/python -m backend.pipeline.build` (the first download takes about an hour).
 
+### With the database (optional)
+
+Without `DATABASE_URL` the app reads `data/airports.json`. To read from PostgreSQL instead (needs Docker):
+
+```bash
+docker compose up -d                      # PostgreSQL 16 + pgvector on port 5433
+# add to .env: DATABASE_URL=postgresql://airport:airport@localhost:5433/airport
+.venv/bin/python -m backend.db.load_json  # load the JSON snapshot as the current snapshot
+./run.sh
+```
+
+After that, `python -m backend.pipeline.build` writes each new snapshot to the database too.
+
 ## Repository
 
 | Folder              | What                                                                 |
 | ------------------- | -------------------------------------------------------------------- |
 | `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
+| `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
 | `backend/`          | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot; 70 testsvercel                                    |
+| `data/`, `tests/`   | The data snapshot (JSON export); 74 tests                            |
 
 ## Tests
 
@@ -56,4 +70,17 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 .venv/bin/python -m pytest
 ```
 
-70 tests, about 1 second (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, and the API. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable. 
+74 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+
+## Interview feedback and v2
+
+Feedback from HR after the interview (Oct 2026): the presentation was strong, at a level suited to real stakeholders and customers; the technical stack was not sufficient. The points below are my own reading of the interview, not a list I was given.
+
+| Point | Source | v2 change | Status |
+|-------|--------|-----------|--------|
+| Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
+| Unclear answer about the agent's system prompt | My answer in the interview | Document the system prompt and its rules clearly | ⬜ Planned |
+| No agent framework | My own review after the interview | Rebuild the agent loop on LangGraph | ⬜ Planned |
+| No vector database | My own goal, not from the interview | pgvector in the same Postgres, used for RAG | ⬜ Planned (Step 4) |
+
+The product stays the same: same scoring, same 5 tools, same guardrails.

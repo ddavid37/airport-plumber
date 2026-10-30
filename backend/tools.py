@@ -1,5 +1,6 @@
-"""Agent tools over the snapshot. Every number they return comes from
-data/airports.json or backend/scoring.py, with source and as-of date.
+"""Agent tools over the snapshot. Every number they return comes from the
+snapshot (PostgreSQL, or data/airports.json without DATABASE_URL) or
+backend/scoring.py, with source and as-of date.
 
 Each tool returns a JSON-able dict. `map` tells the frontend which airports
 to highlight.
@@ -14,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from backend import scoring
+from backend import db, scoring
 
 SNAPSHOT = Path(__file__).resolve().parents[1] / "data" / "airports.json"
 
@@ -53,6 +54,10 @@ TOPICS = {
 
 @lru_cache(maxsize=1)
 def load_snapshot() -> dict[str, Any]:
+    """The current snapshot from PostgreSQL when DATABASE_URL is set, else from data/airports.json."""
+    if db.database_url():
+        with db.connect() as conn:
+            return db.load_current(conn)
     return json.loads(SNAPSHOT.read_text())
 
 
