@@ -132,11 +132,11 @@ def make_model(c: Configured) -> BaseChatModel:
     """The chat model for one provider, with the tools bound."""
     if c.provider.kind == "ollama":
         return ChatOllama(model=c.model, base_url=c.url, temperature=0, num_ctx=OLLAMA_CONTEXT,
-                          client_kwargs={"timeout": OLLAMA_TIMEOUT}).bind_tools(tools.TOOL_SCHEMAS)
+                          client_kwargs={"timeout": OLLAMA_TIMEOUT}).bind_tools(tools.tool_schemas())
     headers = {"api-key": c.key} if c.provider.auth == "api-key" else None
     llm = ChatOpenAI(model=c.model, base_url=c.url, api_key=c.key, default_headers=headers,
                      temperature=0, timeout=90, max_retries=RETRIES)
-    return llm.bind_tools(tools.TOOL_SCHEMAS)
+    return llm.bind_tools(tools.tool_schemas())
 
 
 def unavailable(e: Exception) -> ProviderUnavailable:

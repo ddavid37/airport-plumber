@@ -29,7 +29,7 @@ def conn():
         pytest.skip("Database not reachable")
     schema = f"test_{uuid.uuid4().hex[:8]}"
     c.execute(f"CREATE SCHEMA {schema}")
-    c.execute(f"SET search_path TO {schema}")
+    c.execute(f"SET search_path TO {schema}, public")  # public holds the vector type
     db.init_schema(c)
     yield c
     c.execute(f"DROP SCHEMA {schema} CASCADE")

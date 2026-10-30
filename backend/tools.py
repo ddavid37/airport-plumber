@@ -15,7 +15,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from backend import db, scoring
+import psycopg
+import requests
+
+from backend import db, rag, scoring
 
 SNAPSHOT = Path(__file__).resolve().parents[1] / "data" / "airports.json"
 
@@ -355,12 +358,28 @@ def find_airport(query: str) -> dict[str, Any]:
     return {"query": query, "matches": hits, "map": {"highlight": [h["code"] for h in hits]}}
 
 
+def search_methodology(query: str) -> dict[str, Any]:
+    """Passages from the method documents (RAG): how scores, capacity and forecasts work, and their sources."""
+    if not db.database_url():
+        raise ToolError("Method search needs the database (DATABASE_URL), which is not configured here.")
+    try:
+        with db.connect() as conn:
+            found = rag.search(conn, str(query))
+    except (psycopg.Error, requests.RequestException) as e:
+        raise ToolError(f"Method search is unavailable right now ({type(e).__name__}).") from e
+    if not found:
+        raise ToolError("No method passages are loaded: run python -m backend.rag")
+    return {"query": query, "passages": found, "map": {},
+            "note": "Method text with its source. Cite title and url; airport numbers come only from the data tools."}
+
+
 TOOLS = {
     "find_airport": find_airport,
     "rank_airports": rank_airports,
     "get_airport_profile": get_airport_profile,
     "compare_airports": compare_airports,
     "explain_score": explain_score,
+    "search_methodology": search_methodology,
 }
 
 _WEIGHTS_SCHEMA = {
@@ -417,3 +436,14 @@ def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return {"error": str(e)}
     except TypeError as e:
         return {"error": f"Bad arguments for {name}: {e}"}
+
+SEARCH_SCHEMA = {"type": "function", "function": {
+    "name": "search_methodology",
+    "description": "Search the method documents (our DESIGN.md and DATA.md, IATA demand-trigger guidance) for how scores, "
+                   "verdicts, runway capacity and forecasts work, and the limits of the data. Returns passages with title and url.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}}
+
+
+def tool_schemas() -> list[dict[str, Any]]:
+    """The tools offered to the model: method search only when the database is configured."""
+    return TOOL_SCHEMAS + ([SEARCH_SCHEMA] if db.database_url() else [])

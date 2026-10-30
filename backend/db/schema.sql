@@ -41,3 +41,17 @@ CREATE TABLE IF NOT EXISTS metrics (
     PRIMARY KEY (snapshot_id, code, key),
     FOREIGN KEY (snapshot_id, code) REFERENCES airports (snapshot_id, code) ON DELETE CASCADE
 );
+
+-- RAG (v2 Step 4): method documents split into passages, with embeddings
+-- (nomic-embed-text, 768 dimensions). Reloaded as a whole by python -m backend.rag.
+CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
+
+CREATE TABLE IF NOT EXISTS doc_chunks (
+    id        serial PRIMARY KEY,
+    source    text NOT NULL,
+    title     text NOT NULL,
+    url       text NOT NULL,
+    section   text NOT NULL,
+    text      text NOT NULL,
+    embedding public.vector(768) NOT NULL
+);

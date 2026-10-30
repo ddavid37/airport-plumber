@@ -63,6 +63,7 @@ flowchart TB
 |-------|-----|-------|
 | `snapshots` | `id` | One row per pipeline run: `generated_at`, `scope`, `sources`, `is_current` (only one can be current) |
 | `airports` | `snapshot_id, code` | Name, city, state, hub size, coordinates, country, IATA code |
+| `doc_chunks` | `id` | RAG passages: source, title, URL, section, text, 768-d embedding (pgvector) |
 | `metrics` | `snapshot_id, code, key` | Value (`value_num` or `value_text`, plus `value_type` so 9, 9.0 and `true` come back as written), unit, source, as-of, confidence, reason, note |
 
 - **Why versioned:** each run adds a snapshot in one transaction and only then marks it current. A failed run rolls back, so the app never sees a half-written snapshot, and older snapshots stay for history and the planned freshness and drift checks.
@@ -153,7 +154,9 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 **Voice input (bonus):** a mic button records the question in the browser; `backend/voice.py` sends it to Whisper (`whisper-large-v3-turbo` on Groq), primed with airport codes so "LGA" isn't misheard. The transcript lands in the input box for the analyst to check, then goes through the same chat, tools and guardrails. Speech-to-text only; answers are not read aloud.
 
-**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. Not RAG: the data is numbers, so the agent queries it through code instead of retrieving text.
+**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. The data is numbers, so the agent queries it through code, not retrieval.
+
+**RAG for method questions (v2):** a sixth tool, `search_methodology`, answers "how is capacity estimated?" or "what is the IATA trigger?" from text: DESIGN.md, DATA.md and the IATA demand-trigger guidance, split into 39 passages, embedded locally (Ollama `nomic-embed-text`) and stored in PostgreSQL with pgvector (`backend/rag.py`). It returns the closest passages with title and URL for the model to cite. Passages explain the method only: airport numbers still come only from the data tools, and the tool is offered only when the database is configured. The FAA capacity circular is left out: it is a scanned PDF and its text is garbled.
 
 **Agent (LangGraph)** in `backend/agent.py`: a graph with two nodes. The model node sends the conversation and the tool definitions to the model; if it asks for tools, the tools node runs them (plain code) and hands the results back; the loop ends when the model answers, or after 6 tool rounds. The provider fallback wraps the whole graph: a quota or server error restarts the turn on the next provider.
 
@@ -189,6 +192,7 @@ flowchart LR
 | LangGraph for the agent loop (v2; v1 was a plain-Python loop) | A standard, explicit graph that grows with retrieval, more tools and tracing; retries come from the OpenAI client | More packages to install and deploy; the graph is still small, so the gain is structure, not features |
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
 | Local model through Ollama, opt-in | Free and private, works offline; same tools and checks | Slow (~4 min per answer on 8 GB) and weaker; not available on the deploy |
+| RAG only for method text, numbers stay in tools | Cited answers to "how" and "why" questions; no risk of numbers from retrieved text | Needs the database and Ollama; not on the deploy yet; small corpus (3 documents) |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty

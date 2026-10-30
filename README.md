@@ -63,6 +63,10 @@ brew install ollama && ollama pull qwen2.5:3b
 
 Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3) and less precise than the hosted models.
 
+### Method search (RAG, optional)
+
+Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 39 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages.
+
 ## Repository
 
 | Folder              | What                                                                 |
@@ -71,7 +75,7 @@ Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
 | `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot (JSON export); 78 tests                            |
+| `data/`, `tests/`   | The data snapshot (JSON export); 81 tests                            |
 
 ## Tests
 
@@ -79,7 +83,7 @@ Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3
 .venv/bin/python -m pytest
 ```
 
-78 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, and the database (round trip and rollback; these 4 skip when no database is reachable). No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+81 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
 ## Interview feedback and v2
 
@@ -90,6 +94,6 @@ Feedback from HR after the interview (Oct 2026): the presentation was strong, at
 | Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
 | Unclear answer about the agent's system prompt | My answer in the interview | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
 | No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
-| No vector database | My own goal, not from the interview | pgvector in the same Postgres, used for RAG | ⬜ Planned (Step 4) |
+| No vector database | My own goal, not from the interview | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
 
 The product stays the same: same scoring, same 5 tools, same guardrails.

@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–3 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama). Next: RAG, evals, hosted DB |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–4 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector). Next: evals, hosted DB |
 
 ---
 
@@ -319,3 +319,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 43 | Agent loop on LangGraph (model and tools nodes); reverses #38 | Interview feedback; same tools, fallback and output check |
 | 44 | System prompt moved to `backend/prompts/system.md` | Easy to find, review and explain |
 | 45 | Local model: Ollama `qwen2.5:3b`, opt-in provider, 16k context | Fits 8 GB RAM with tool calling; Ollama's default window is too small for prompt + tools |
+| 46 | RAG only for method text (`search_methodology`), not for airport numbers | Numbers stay traceable to tools; text answers get citations |
+| 47 | Local embeddings (`nomic-embed-text`), corpus: DESIGN, DATA, IATA guidance; FAA circular left out | Free and private; the circular's scanned text is garbled |
