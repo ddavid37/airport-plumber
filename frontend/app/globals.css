@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color:
 .msg.error { background: #fef2f2; color: #991b1b; }
 .trace { font-size: 11px; color: #6b7280; margin-top: 6px; font-family: ui-monospace, monospace; }
 .examples { display: flex; flex-direction: column; gap: 6px; }
+.examples-label { font-size: 12px; font-weight: 600; color: #6b7280; }
 .examples button { text-align: left; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px;
                    font-size: 13px; cursor: pointer; }
 .examples button:hover { background: #f3f4f6; }

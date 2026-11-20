@@ -101,12 +101,17 @@ export default function Chat({ coverage, onMap, ask }) {
   return (
     <section className="chat">
       <header>
-        <h1>Airport investment screening</h1>
-        <p>{coverage || "Loading…"} Screening only, not investment advice.</p>
+        <h1>Airport Plumber</h1>
+        <p>
+          An AI tool for spotting investment opportunities at US hub airports. It pulls official aviation data,
+          scores airports with deterministic tools, and uses a frontier model to explain the results on the map.
+          Ask by chat or voice. Every answer shows its data, assumptions and limits.
+        </p>
       </header>
       <div className="messages">
         {messages.length === 0 && (
           <div className="examples">
+            <div className="examples-label">Example questions</div>
             {EXAMPLES.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}
           </div>
         )}
