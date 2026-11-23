@@ -87,7 +87,7 @@ export default function MapView({ airports, highlight, onAsk }) {
             ["interpolate", ["linear"], ["get", "score"],
               0, "#c7f0e4", 25, "#6cc4b8", 50, "#2b8f9c", 75, "#1d5f7a", 100, "#123a5c"]],
           "circle-opacity": 0.85,
-          "circle-stroke-color": ["case", ["get", "highlighted"], "#1d4ed8", "#ffffff"],
+          "circle-stroke-color": ["case", ["get", "highlighted"], "#f97316", "#ffffff"],
           "circle-stroke-width": ["case", ["get", "highlighted"], 3, 1],
         },
       });
@@ -140,7 +140,7 @@ export default function MapView({ airports, highlight, onAsk }) {
         <b>Opportunity Score</b>
         <div className="bar" />
         <div className="row"><span>0</span><span>50</span><span>100</span></div>
-        <div>Size: passenger boardings (CY2025). Grey: insufficient data. Blue ring: in the last answer. Pulsing: score above {PULSE_SCORE}.</div>
+        <div>Size: passenger boardings (CY2025). Grey: insufficient data. Orange ring: in the last answer. Pulsing: score above {PULSE_SCORE}.</div>
       </div>
     </div>
   );
