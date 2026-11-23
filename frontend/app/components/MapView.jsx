@@ -71,7 +71,7 @@ function popupContent(a, onAsk) {
     ["boardings", "Boardings", `${fmt(a.enplanements / 1e6, 1)}M (CY2025)`],
     ["delays", "Delays", a.delay_pct_12m == null ? "n/a" : `${fmt(a.delay_pct_12m, 1)}% (12 mo)`],
     ["load", "Load factor", a.load_factor_12m == null ? "n/a" : `${fmt(a.load_factor_12m * 100, 0)}% (12 mo)`],
-  ].map(([key, k, v]) => `<tr class="pop-row"><td>${k} <span class="pop-i">ⓘ</span></td><td>${v}</td></tr>
+  ].map(([key, k, v]) => `<tr class="pop-row"><td>${k} <span class="pop-i">i</span></td><td>${v}</td></tr>
     <tr><td colspan="2">${formulaBox(key)}</td></tr>`).join("");
   const el = document.createElement("div");
   el.className = "pop";
@@ -79,7 +79,7 @@ function popupContent(a, onAsk) {
     <div class="pop-title"><b>${esc(a.code)}</b> · ${esc(a.name)}</div>
     <div class="pop-sub">${esc(a.city)}, ${esc(a.state)} · ${esc(a.hub)}</div>
     <div class="pop-score"><span class="badge ${VERDICT_CLASS[a.verdict] || "na"}">${esc(a.verdict)}</span>
-      <span class="pop-row">Opportunity Score <b>${a.opportunity_score == null ? "n/a" : fmt(a.opportunity_score, 1)}</b> <span class="pop-i">ⓘ</span></span></div>
+      <span class="pop-row">Opportunity Score <b>${a.opportunity_score == null ? "n/a" : fmt(a.opportunity_score, 1)}</b> <span class="pop-i">i</span></span></div>
     ${formulaBox("score")}
     ${bar}
     <table class="pop-table">${rows}</table>
