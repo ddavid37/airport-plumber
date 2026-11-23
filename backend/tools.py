@@ -8,6 +8,7 @@ to highlight.
 
 from __future__ import annotations
 
+import os
 import json
 import math
 import re
@@ -445,5 +446,7 @@ SEARCH_SCHEMA = {"type": "function", "function": {
 
 
 def tool_schemas() -> list[dict[str, Any]]:
-    """The tools offered to the model: method search only when the database is configured."""
-    return TOOL_SCHEMAS + ([SEARCH_SCHEMA] if db.database_url() else [])
+    """The tools offered to the model: method search only when the database is configured and an
+    embedding model is reachable (Ollama runs locally; on Vercel only if OLLAMA_BASE_URL points to one)."""
+    embeddings = not os.environ.get("VERCEL") or os.environ.get("OLLAMA_BASE_URL")
+    return TOOL_SCHEMAS + ([SEARCH_SCHEMA] if db.database_url() and embeddings else [])
