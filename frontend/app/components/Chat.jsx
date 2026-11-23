@@ -9,6 +9,8 @@ const EXAMPLES = [
   "Compare LA and Santa Ana airport congestion levels.",
   "What is the percentage of long haul flights out of Anchorage airport?",
   "What is the unmet flight demand in SFO airport and why?",
+  "Review and compare the airports near Washington DC.",
+  "What are the top 5 busiest airports in the US?",
 ];
 
 // FastAPI errors: detail is a string, or a list of validation errors.
