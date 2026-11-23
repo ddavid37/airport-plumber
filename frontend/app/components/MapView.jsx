@@ -2,6 +2,7 @@
 
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
+import AgentTools from "./AgentTools";
 
 const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 // The bundler can't resolve MapLibre's worker, so it is served from public/ (copied on npm install).
@@ -173,6 +174,7 @@ export default function MapView({ airports, highlight, onAsk }) {
         <div className="bar" />
         <div className="row"><span>0</span><span>50</span><span>100</span></div>
         <div>Size: passenger boardings (CY2025). Grey: insufficient data. Orange ring: in the last answer. Pulsing: score above {PULSE_SCORE}.</div>
+        <AgentTools />
       </div>
     </div>
   );
