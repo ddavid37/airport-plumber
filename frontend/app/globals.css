@@ -59,6 +59,11 @@ form button:disabled { opacity: .5; cursor: default; }
 .pop-table { border-collapse: collapse; margin: 8px 0 4px; width: 100%; }
 .pop-table td { padding: 2px 0; }
 .pop-table td:first-child { color: #6b7280; padding-right: 10px; }
+.pop-row { cursor: pointer; }
+.pop-i { color: #2b8f9c; font-size: 11px; }
+.pop-f { font-size: 11px; color: #374151; background: #f3f4f6; border-radius: 6px; padding: 6px 8px; margin: 2px 0 6px; }
+.pop-f-eq { font-family: ui-monospace, monospace; margin-bottom: 3px; }
+.pop-f a { color: #1f6fa8; }
 .pop-note { font-size: 11px; color: #9ca3af; }
 .pop-ask { margin-top: 8px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; cursor: pointer; font-size: 12px; }
 .pop-robust { font-size: 11px; color: #15803d; margin-top: 2px; }
