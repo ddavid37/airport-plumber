@@ -71,3 +71,11 @@ form button:disabled { opacity: .5; cursor: default; }
 .pop-ask { margin-top: 8px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; cursor: pointer; font-size: 12px; }
 .pop-robust { font-size: 11px; color: #15803d; margin-top: 2px; }
 .pop-robust.warn { color: #b45309; }
+.tools { margin-top: 6px; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+.tools button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: #1f6fa8; font-weight: 600; }
+.tools-body { max-height: 45vh; overflow-y: auto; margin-top: 4px; }
+.tools-body p { margin: 4px 0; }
+.tool { margin: 6px 0; }
+.tool-desc { color: #4b5563; }
+.tool-params { margin: 3px 0 0; padding-left: 16px; color: #374151; }
+.tools code { font-size: 11px; background: #f3f4f6; padding: 0 3px; border-radius: 3px; }
