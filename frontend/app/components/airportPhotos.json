@@ -1,7 +1,67 @@
 {
-  "DEN": {
-    "author": "Murphpics",
+  "ABQ": {
+    "author": "Joe Mabel",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Albuquerque_International_Sunport_terminal_from_tarmac_02.jpg"
+  },
+  "ALB": {
+    "author": "Flyer84",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Albany_International_Airport.jpg"
+  },
+  "ANC": {
+    "author": "Frank K. from Anchorage, Alaska, USA",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Anchorage_International_Airport_and_Cook_Inlet.jpg"
+  },
+  "ATL": {
+    "author": "formulanone from Huntsville, United States",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Atlanta_Airport_Aerial_Angle_(31435634003)_(2).jpg"
+  },
+  "ATW": {
+    "author": "Jasperthedog28",
     "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:DenverAirport2023.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Downtown_Appleton_Skyline.jpg"
+  },
+  "BUR": {
+    "author": "Spartan7W",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:KBUR.jpg"
+  },
+  "BZN": {
+    "author": "Tim Evanson from Washington, D.C., USA, United States of America",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bozeman_airport_-_2013-07-01-2_(9185219765).jpg"
+  },
+  "CAE": {
+    "author": "United States Geological Survey (USGS)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Columbia_Metropolitan_Airport_-_South_Carolina.jpg"
+  },
+  "CHA": {
+    "author": "GRALISTAIR",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chattanooga_Airport_entrance.jpg"
+  },
+  "PIE": {
+    "author": "Eric Salard",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:PIE_ST.PETERSBURG_CLEARWATER_AIRPORT_FROM_N693DL_(7176582637).jpg"
+  },
+  "PIT": {
+    "author": "MeRyan",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pittsburgh_International_Airport_aerial_view.jpg"
+  },
+  "PSC": {
+    "author": "Royalbroil",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TriCitiesAirportPascoWATerminalFromAirport.jpg"
+  },
+  "PSP": {
+    "author": "Don Ramey Logan",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Palm_Springs_International_Airport_photo_Don_Ramey_Logan.jpg"
   }
 }
