@@ -27,6 +27,7 @@ def conn():
         c = psycopg.connect(URL, connect_timeout=2, autocommit=True)
     except psycopg.OperationalError:
         pytest.skip("Database not reachable")
+    c.execute("SET extra_float_digits = 3")  # as db.connect does (Supabase's pooler defaults to 0)
     schema = f"test_{uuid.uuid4().hex[:8]}"
     c.execute(f"CREATE SCHEMA {schema}")
     c.execute(f"SET search_path TO {schema}, public")  # public holds the vector type

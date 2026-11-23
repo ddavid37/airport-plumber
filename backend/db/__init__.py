@@ -36,7 +36,11 @@ def connect(url: str | None = None) -> psycopg.Connection:
     url = url or database_url()
     if not url:
         raise RuntimeError("DATABASE_URL is not set")
-    return psycopg.connect(url)
+    conn = psycopg.connect(url)
+    # Supabase's pooler sets extra_float_digits=0, which rounds floats on read; ask for exact values.
+    conn.execute("SET extra_float_digits = 3")
+    conn.commit()
+    return conn
 
 
 def init_schema(conn: psycopg.Connection) -> None:
