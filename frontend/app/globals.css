@@ -44,6 +44,9 @@ form button:disabled { opacity: .5; cursor: default; }
 @keyframes pulse { 50% { opacity: .55; } }
 .mic-error { font-size: 12px; color: #b45309; padding: 0 16px 6px; }
 .pop { font-size: 13px; line-height: 1.4; min-width: 240px; }
+.pop-photo { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 6px; }
+.pop-credit { font-size: 10px; color: #9ca3af; margin: 2px 0 6px; }
+.pop-credit a { color: inherit; }
 .pop-title { font-size: 14px; padding-right: 14px; }
 .pop-sub { color: #6b7280; font-size: 12px; margin-bottom: 8px; }
 .pop-score { display: flex; align-items: center; gap: 6px; }
