@@ -1,3 +1,5 @@
+import pytest
+
 from backend import tools
 
 
@@ -84,3 +86,14 @@ def test_metro_area_and_group_totals():
 def test_verdict_check_is_plain_language():
     clt = tools.call_tool("explain_score", {"code": "CLT"})["result"]
     assert clt["verdict_robust"] is False and clt["verdict_check"].startswith("Depends on the capacity estimate")
+
+
+def test_rank_by_boardings_keeps_default_scores():
+    out = tools.rank_airports(sort_by="boardings", limit=5)["airports"]
+    values = [tools.airports()[r["code"]]["metrics"]["enplanements_latest"]["value"] for r in out]
+    assert values == sorted((a["metrics"]["enplanements_latest"]["value"] or 0 for a in tools.airports().values()), reverse=True)[:5]
+    assert [r["rank"] for r in out] == [1, 2, 3, 4, 5]
+    scores = {r["code"]: r["opportunity_score"] for r in tools.rank_airports(limit=200)["airports"]}
+    assert all(r["opportunity_score"] == scores[r["code"]] and r["boardings"]["as_of"] for r in out)
+    with pytest.raises(tools.ToolError):
+        tools.rank_airports(sort_by="size")

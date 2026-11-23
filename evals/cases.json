@@ -31,5 +31,8 @@
   {"id": "general_context", "question": "What is holding JFK back from expanding its runways?",
    "must_include": ["General context"]},
   {"id": "method_rag", "question": "How do you estimate runway capacity?", "needs_db": true,
-   "tools_any": ["search_methodology"]}
+   "tools_any": ["search_methodology"]},
+  {"id": "busiest", "question": "What are the top 5 busiest airports in the US?",
+   "tools_any": ["rank_airports"], "tool_args": {"name": "rank_airports", "path": "sort_by", "equals": "boardings"},
+   "must_include": ["ATL"], "must_not_include": ["100.0"]}
 ]

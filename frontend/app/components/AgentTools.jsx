@@ -10,7 +10,7 @@ const TOOLS = [
   ["find_airport", "Turns a place the user names (city, airport, state) into airport codes.",
     [["query", "Text to search, e.g. 'Santa Ana' or 'TX'"]]],
   ["rank_airports", "Ranks airports by verdict, then Opportunity Score, optionally for one region or set of states.",
-    [["region", "e.g. New England"], ["states", "2-letter state codes"], WEIGHTS, LEAD, ["limit", "Max rows (default 20)"]]],
+    [["region", "e.g. New England"], ["states", "2-letter state codes"], WEIGHTS, LEAD, ["limit", "Max rows (default 20)"], ["sort_by", "need (default) or boardings (busiest first)"]]],
   ["get_airport_profile", "Every metric for one airport, each with its source and as-of date, plus its score.",
     [CODE, WEIGHTS, LEAD]],
   ["compare_airports", "2–6 airports side by side on one topic.",
