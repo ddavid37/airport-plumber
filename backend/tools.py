@@ -355,7 +355,9 @@ def find_airport(query: str) -> dict[str, Any]:
     best = [r for r in ranked if r[0] == ranked[0][0]] if ranked else []
     hits = [h for _, _, h in best][:10]
     if not hits:
-        return {"query": query, "matches": [], "note": f"No hub airport matches. {coverage()}"}
+        return {"query": query, "matches": [], "note": "No name match (names are matched literally), which does not mean not covered. "
+                "If you know the airport's code, call compare_airports or get_airport_profile with it now; "
+                f"say not covered only if that fails. {coverage()}"}
     return {"query": query, "matches": hits, "map": {"highlight": [h["code"] for h in hits]}}
 
 

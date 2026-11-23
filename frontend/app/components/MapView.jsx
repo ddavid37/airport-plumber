@@ -3,6 +3,7 @@
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import AgentTools from "./AgentTools";
+import PHOTOS from "./airportPhotos.json";
 
 const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 // The bundler can't resolve MapLibre's worker, so it is served from public/ (copied on npm install).
@@ -76,7 +77,10 @@ function popupContent(a, onAsk) {
     <tr><td colspan="2">${formulaBox(key)}</td></tr>`).join("");
   const el = document.createElement("div");
   el.className = "pop";
+  const ph = PHOTOS[a.code];
   el.innerHTML = `
+    ${ph ? `<img class="pop-photo" src="/airports/${esc(a.code)}.jpg" alt="${esc(a.name)}">
+      <div class="pop-credit">Photo: <a href="${esc(ph.source)}" target="_blank" rel="noopener noreferrer">${esc(ph.author)}</a>, ${esc(ph.license)}, via Wikimedia Commons</div>` : ""}
     <div class="pop-title"><b>${esc(a.code)}</b> · ${esc(a.name)}</div>
     <div class="pop-sub">${esc(a.city)}, ${esc(a.state)} · ${esc(a.hub)}</div>
     <div class="pop-score"><span class="badge ${VERDICT_CLASS[a.verdict] || "na"}">${esc(a.verdict)}</span>
