@@ -41,14 +41,41 @@ Try: "Which airports in New England are strong candidates for terminal expansion
 
 The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin/python -m backend.pipeline.build` (the first download takes about an hour).
 
+### With the database (optional)
+
+Without `DATABASE_URL` the app reads `data/airports.json`. To read from PostgreSQL instead (needs Docker):
+
+```bash
+docker compose up -d                      # PostgreSQL 16 + pgvector on port 5433
+# add to .env: DATABASE_URL=postgresql://airport:airport@localhost:5433/airport
+.venv/bin/python -m backend.db.load_json  # load the JSON snapshot as the current snapshot
+./run.sh
+```
+
+After that, `python -m backend.pipeline.build` writes each new snapshot to the database too.
+
+### With a local model (optional)
+
+```bash
+brew install ollama && ollama pull qwen2.5:3b
+# in .env: LLM_PROVIDERS=ollama (local only) or azure,groq,ollama (local as last fallback)
+```
+
+Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3) and less precise than the hosted models.
+
+### Method search (RAG, optional)
+
+Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 39 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages.
+
 ## Repository
 
 | Folder              | What                                                                 |
 | ------------------- | -------------------------------------------------------------------- |
 | `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
-| `backend/`          | Scoring, agent tools, agent loop, output check, voice, API (FastAPI) |
+| `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
+| `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot; 70 testsvercel                                    |
+| `data/`, `tests/`   | The data snapshot (JSON export); 87 tests, evals                            |
 
 ## Tests
 
@@ -56,4 +83,20 @@ The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin
 .venv/bin/python -m pytest
 ```
 
-70 tests, about 1 second (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent loop (provider fallback, retries), the output number check, and the API. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable. 
+87 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+
+**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 15 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 14 of 15 (see `evals/results/`).
+
+## Interview feedback and v2
+
+Feedback from HR after the interview (Oct 2026): the presentation was strong, at a level suited to real stakeholders and customers; the technical stack was not sufficient. The points below are my own reading of the interview, not a list I was given.
+
+| Point | Source | v2 change | Status |
+|-------|--------|-----------|--------|
+| Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
+| Unclear answer about the agent's system prompt | My answer in the interview | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
+| No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
+| No evaluation of the agent | My own goal | 15 eval cases checked in code; they found two gaps, now fixed in code | ✅ Step 5 |
+| No vector database | My own goal, not from the interview | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
+
+The product stays the same: same scoring, same 5 tools, same guardrails.

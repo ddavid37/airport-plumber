@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-// Mirrors the 5 tool definitions in backend/tools.py (TOOL_SCHEMAS). Keep in sync.
+// Mirrors the tool definitions in backend/tools.py (TOOL_SCHEMAS + SEARCH_SCHEMA). Keep in sync.
 const WEIGHTS = ["weights", "Score weights: urgency, terminal, scale (default 50 / 30 / 20)"];
 const LEAD = ["lead_time", "Build lead time in years, 1–15 (default 5)"];
 const CODE = ["code", "3-letter FAA airport code, e.g. BOS"];
@@ -17,6 +17,8 @@ const TOOLS = [
     [["codes", "2–6 airport codes"], ["topic", "all, congestion, demand, capacity or traffic_mix"], WEIGHTS, LEAD]],
   ["explain_score", "Step-by-step breakdown of one airport's verdict, unmet demand and score, with every input and formula.",
     [CODE, WEIGHTS, LEAD]],
+  ["search_methodology", "RAG: finds passages in the method docs (DESIGN, DATA, IATA guidance) with pgvector and cites them. Local only for now.",
+    [["query", "The method question, e.g. 'how is runway capacity estimated?'"]]],
 ];
 
 export default function AgentTools() {

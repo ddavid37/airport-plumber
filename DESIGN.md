@@ -18,7 +18,7 @@ flowchart TB
     subgraph OFF["Offline, deterministic (refreshed manually; monthly job designed)"]
         SRC["Public sources<br/>FAA, TAF, OurAirports, BTS"] --> PIPE["Pipeline<br/>harmonize codes, aggregate"]
         PIPE --> CHK{"Data checks"}
-        CHK -- pass --> SNAP[("airports.json<br/>144 hubs, source + as-of")]
+        CHK -- pass --> SNAP[("Snapshot: PostgreSQL<br/>144 hubs, source + as-of")]
     end
 
     Q["Analyst question"] --> IN["Input guardrails<br/>length, roles, code format"]
@@ -42,10 +42,10 @@ flowchart TB
 | Component | Where |
 |-----------|-------|
 | Pipeline and data checks | `backend/pipeline/` (`build.py`, `checks.py`, `capacity.py`) |
-| Snapshot | `data/airports.json` |
+| Snapshot | PostgreSQL via `backend/db/` (`schema.sql`); exported to `data/airports.json` |
 | Scoring | `backend/scoring.py` |
 | Tools | `backend/tools.py` |
-| Agent, output check | `backend/agent.py`, `backend/guardrails.py` |
+| Agent (LangGraph), system prompt, output check | `backend/agent.py`, `backend/prompts/system.md`, `backend/guardrails.py` |
 | API | `backend/api.py` (FastAPI) |
 | Chat and map | `frontend/` (Next.js, MapLibre) |
 
@@ -55,7 +55,20 @@ flowchart TB
 2. **Harmonize codes:** the 144 hubs come from the FAA boardings file; old codes are mapped to current ones (PBI → DJT) and FAA codes to the ones BTS uses. `build.py`
 3. **Aggregate** per airport: TAF commercial operations and their CAGR, runway capacity from the runway layout (`capacity.py`), load factor from T-100, delays and taxi-out from On-Time.
 4. **Tag** every metric as `{value, unit, source, as_of, confidence}`. Missing data stays null with a reason; nothing is imputed.
-5. **Check, then write:** `checks.py` runs the data checks; if any fail, `data/airports.json` is not written.
+5. **Check, then write:** `checks.py` runs the data checks; if any fail, nothing is written. If they pass, the snapshot goes to PostgreSQL (when `DATABASE_URL` is set) and is exported to `data/airports.json`.
+
+**Database** (`backend/db/`, PostgreSQL 16 with pgvector in Docker):
+
+| Table | Key | Holds |
+|-------|-----|-------|
+| `snapshots` | `id` | One row per pipeline run: `generated_at`, `scope`, `sources`, `is_current` (only one can be current) |
+| `airports` | `snapshot_id, code` | Name, city, state, hub size, coordinates, country, IATA code |
+| `doc_chunks` | `id` | RAG passages: source, title, URL, section, text, 768-d embedding (pgvector) |
+| `metrics` | `snapshot_id, code, key` | Value (`value_num` or `value_text`, plus `value_type` so 9, 9.0 and `true` come back as written), unit, source, as-of, confidence, reason, note |
+
+- **Why versioned:** each run adds a snapshot in one transaction and only then marks it current. A failed run rolls back, so the app never sees a half-written snapshot, and older snapshots stay for history and the planned freshness and drift checks.
+- **Same shape as before:** `load_current()` returns the exact `airports.json` dict, so scoring and the tools did not change. Without `DATABASE_URL` the app reads the JSON file, so tests and offline use still work.
+- **Tradeoff vs JSON:** transactions, history and a place for vectors (RAG), at the cost of a running database and a hosted one for the deploy. The data is small (144 airports, ~4,500 metrics), so the gain is integrity and history, not speed.
 
 ## 3. Scoring methodology
 
@@ -141,19 +154,37 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 **Voice input (bonus):** a mic button records the question in the browser; `backend/voice.py` sends it to Whisper (`whisper-large-v3-turbo` on Groq), primed with airport codes so "LGA" isn't misheard. The transcript lands in the input box for the analyst to check, then goes through the same chat, tools and guardrails. Speech-to-text only; answers are not read aloud.
 
-**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. Not RAG: the data is numbers, so the agent queries it through code instead of retrieving text.
+**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. The data is numbers, so the agent queries it through code, not retrieval.
+
+**RAG for method questions (v2):** a sixth tool, `search_methodology`, answers "how is capacity estimated?" or "what is the IATA trigger?" from text: DESIGN.md, DATA.md and the IATA demand-trigger guidance, split into 39 passages, embedded locally (Ollama `nomic-embed-text`) and stored in PostgreSQL with pgvector (`backend/rag.py`). It returns the closest passages with title and URL for the model to cite. Passages explain the method only: airport numbers still come only from the data tools, and the tool is offered only when the database is configured. The FAA capacity circular is left out: it is a scanned PDF and its text is garbled.
+
+**Agent (LangGraph)** in `backend/agent.py`: a graph with two nodes. The model node sends the conversation and the tool definitions to the model; if it asks for tools, the tools node runs them (plain code) and hands the results back; the loop ends when the model answers, or after 6 tool rounds. The provider fallback wraps the whole graph: a quota or server error restarts the turn on the next provider.
+
+```mermaid
+flowchart LR
+    S((start)) --> M["model<br/>pick tools or answer"]
+    M -- tool calls --> T["tools<br/>plain code"]
+    T --> M
+    M -- answer --> C["output check"] --> E((end))
+```
+
+**System prompt** (`backend/prompts/system.md`), sent first on every turn, with the coverage and region list filled in. It sets the role (screening copilot for airport investment analysts) and the rules: every number from a tool result, no arithmetic (what-ifs re-run the tools), cite source, as-of date and confidence, quote verdict checks and capacity caveats, stay in scope, say "I don't know" when data is missing, general knowledge only in a labelled section without numbers. The model also sees each tool's description and parameters (`TOOL_SCHEMAS` in `backend/tools.py`).
 
 **Guardrails**
 
 | Stage | Check | Kind | Where |
 |-------|-------|------|-------|
-| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:198` `chat`; `backend/tools.py:160` `check_code` |
-| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/agent.py:89` `system_prompt` |
-| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/agent.py:85`, `:93` `system_prompt`; `backend/tools.py:228` `rank_airports`; `backend/tools.py:128` `weighted_points` |
-| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/agent.py:94` `system_prompt` |
-| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:170` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
+| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:239` `chat`; `backend/tools.py:165` `check_code` |
+| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/prompts/system.md:15` |
+| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/prompts/system.md:11`, `:19`; `backend/tools.py:233` `rank_airports`; `backend/tools.py:133` `weighted_points` |
+| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md:20` |
+| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:224` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
+| Output | Questions about whether to invest, buy or fund start with "This is screening, not investment advice." (the model kept dropping it; found by the evals) | Code | `backend/agent.py:254` `chat` |
+| Input | A provider's content filter blocking a message (e.g. a prompt injection on Azure) falls back to the next provider, then says it was blocked, not "unavailable" | Code | `backend/agent.py:151` `unavailable` |
 
-**Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line.
+**Evals (v2):** `python -m evals.run --provider azure` sends 15 real questions (`evals/cases.json`: the 4 from the assignment, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, prompt injection, general context, a method question) through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 14 of 15, about 5 s per answer. Runs vary: one case at a time fails now and then (an unverified number or a missed highlight), and the output check catches the number. The evals found two gaps that prompt wording did not fix, now guarded in code (table above).
+
+**Models:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min), with Groq `openai/gpt-oss-120b` (free tier) as fallback. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line. **Local model (v2):** `ollama` in `LLM_PROVIDERS` runs `qwen2.5:3b` on the laptop through Ollama (free, private, offline; local only, not on Vercel). On an 8 GB M3 it answers in about 4 minutes, and a 3B model is less careful with labels than `gpt-4.1-mini`; the evals measure the gap.
 
 ## 6. Key tradeoffs
 
@@ -162,8 +193,10 @@ The score finds where demand already presses on capacity. Turning that into an i
 | Dated snapshot, not live API calls | Fast, reproducible, every number traceable | Data lags up to ~3 months; as-of dates shown per metric |
 | LLM picks tools and explains; code calculates | Deterministic, testable scores | More tool calls (what-ifs re-run the ranking) |
 | Score only from the project's public datasets; leave out critical but unsourced investment context (existing capital programs, land and site limits, slot controls, local politics) | Every number in a ranking traces to a dated source; the analysis stays reproducible and within a one-day scope | The ranking can flag airports whose need is already being addressed (e.g. LGA after its rebuild). Such context appears only in a labelled "General context (not from our data, unverified)" section, never in the score |
-| Plain-Python agent loop (~150 lines, `requests`), no LangChain or other agent framework | One loop and 5 tools are readable end to end; tests mock one HTTP call; the deployed backend needs only 3 packages | We write retries, fallback and history trimming ourselves; a framework would pay off with many agents, memory or retrieval, or tracing at scale |
+| LangGraph for the agent loop (v2; v1 was a plain-Python loop) | A standard, explicit graph that grows with retrieval, more tools and tracing; retries come from the OpenAI client | More packages to install and deploy; the graph is still small, so the gain is structure, not features |
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
+| Local model through Ollama, opt-in | Free and private, works offline; same tools and checks | Slow (~4 min per answer on 8 GB) and weaker; not available on the deploy |
+| RAG only for method text, numbers stay in tools | Cited answers to "how" and "why" questions; no risk of numbers from retrieved text | Needs the database and Ollama; not on the deploy yet; small corpus (3 documents) |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty

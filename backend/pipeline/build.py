@@ -1,4 +1,7 @@
-"""Build data/airports.json: one row per airport, every metric with its source.
+"""Build the snapshot: one row per airport, every metric with its source.
+
+Saved to PostgreSQL when DATABASE_URL is set (one transaction, then marked
+current) and always exported to data/airports.json.
 
 Run from the repo root:
     python -m backend.pipeline.build                      # all FAA hubs (large, medium, small)
@@ -21,6 +24,7 @@ from typing import Any
 
 import pandas as pd
 
+from backend import db
 from backend.pipeline import capacity, checks, sources
 
 HUB_CATEGORIES = ("L", "M", "S")  # FAA large, medium, small hubs
@@ -399,6 +403,10 @@ def main() -> None:
     errors = checks.run_checks(snapshot)
     if errors:
         raise SystemExit("Data checks failed; snapshot not written:\n- " + "\n- ".join(errors))
+    if db.database_url():
+        with db.connect() as conn:
+            db.init_schema(conn)
+            print(f"Saved snapshot {db.save_snapshot(conn, snapshot)} to the database, now current")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(snapshot, indent=2) + "\n")
     print(f"Wrote {OUTPUT} ({len(snapshot['airports'])} airports)")
