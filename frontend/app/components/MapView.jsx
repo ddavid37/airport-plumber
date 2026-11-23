@@ -77,7 +77,7 @@ export default function MapView({ airports, highlight, onAsk }) {
       m.addSource("airports", { type: "geojson", data: toGeoJSON([], []) });
       m.addLayer({
         id: "pulse", type: "circle", source: "airports", filter: [">", ["get", "score"], PULSE_SCORE],
-        paint: { "circle-radius": RADIUS, "circle-color": "#123a5c", "circle-opacity": 0 },
+        paint: { "circle-radius": RADIUS, "circle-color": "#b5ec6e", "circle-opacity": 0 },
       });
       m.addLayer({
         id: "airports", type: "circle", source: "airports",
@@ -85,7 +85,7 @@ export default function MapView({ airports, highlight, onAsk }) {
           "circle-radius": RADIUS,
           "circle-color": ["case", ["<", ["get", "score"], 0], "#9ca3af",
             ["interpolate", ["linear"], ["get", "score"],
-              0, "#c7f0e4", 25, "#6cc4b8", 50, "#2b8f9c", 75, "#1d5f7a", 100, "#123a5c"]],
+              0, "#1e3a8a", 25, "#1f6fa8", 50, "#1f9e89", 75, "#4cc26a", 100, "#b5ec6e"]],
           "circle-opacity": 0.85,
           "circle-stroke-color": ["case", ["get", "highlighted"], "#f97316", "#ffffff"],
           "circle-stroke-width": ["case", ["get", "highlighted"], 3, 1],
