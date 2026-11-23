@@ -5,7 +5,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color:
 .map { position: absolute; inset: 0; }
 .legend { position: absolute; left: 12px; bottom: 24px; background: #fff; padding: 8px 10px; border-radius: 8px;
           box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 12px; max-width: 300px; }
-.legend .bar { height: 8px; border-radius: 4px; margin: 4px 0; background: linear-gradient(90deg, #fde68a, #f97316, #b91c1c); }
+.legend .bar { height: 8px; border-radius: 4px; margin: 4px 0; background: linear-gradient(90deg, #1e3a8a, #1f6fa8, #1f9e89, #4cc26a, #b5ec6e); }
 .legend .row { display: flex; justify-content: space-between; }
 .chat { display: flex; flex-direction: column; border-left: 1px solid #e5e7eb; background: #fff; min-height: 0; }
 .chat header { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; }
@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color:
 .msg.error { background: #fef2f2; color: #991b1b; }
 .trace { font-size: 11px; color: #6b7280; margin-top: 6px; font-family: ui-monospace, monospace; }
 .examples { display: flex; flex-direction: column; gap: 6px; }
+.examples-label { font-size: 12px; font-weight: 600; color: #6b7280; }
 .examples button { text-align: left; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px;
                    font-size: 13px; cursor: pointer; }
 .examples button:hover { background: #f3f4f6; }
@@ -58,7 +59,20 @@ form button:disabled { opacity: .5; cursor: default; }
 .pop-table { border-collapse: collapse; margin: 8px 0 4px; width: 100%; }
 .pop-table td { padding: 2px 0; }
 .pop-table td:first-child { color: #6b7280; padding-right: 10px; }
+.pop-row { cursor: pointer; }
+.pop-i { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 3px; border-radius: 50%; background: #1f6fa8; color: #fff; font: 700 10px/1 Georgia, serif; vertical-align: 1px; }
+.pop-f { font-size: 11px; color: #374151; background: #f3f4f6; border-radius: 6px; padding: 6px 8px; margin: 2px 0 6px; }
+.pop-f-eq { font-family: ui-monospace, monospace; margin-bottom: 3px; }
+.pop-f a { color: #1f6fa8; }
 .pop-note { font-size: 11px; color: #9ca3af; }
 .pop-ask { margin-top: 8px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #1f2937; color: #fff; cursor: pointer; font-size: 12px; }
 .pop-robust { font-size: 11px; color: #15803d; margin-top: 2px; }
 .pop-robust.warn { color: #b45309; }
+.tools { margin-top: 6px; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+.tools button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: #1f6fa8; font-weight: 600; }
+.tools-body { max-height: 45vh; overflow-y: auto; margin-top: 4px; }
+.tools-body p { margin: 4px 0; }
+.tool { margin: 6px 0; }
+.tool-desc { color: #4b5563; }
+.tool-params { margin: 3px 0 0; padding-left: 16px; color: #374151; }
+.tools code { font-size: 11px; background: #f3f4f6; padding: 0 3px; border-radius: 3px; }

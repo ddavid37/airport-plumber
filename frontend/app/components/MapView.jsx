@@ -2,6 +2,7 @@
 
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
+import AgentTools from "./AgentTools";
 
 const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 // The bundler can't resolve MapLibre's worker, so it is served from public/ (copied on npm install).
@@ -23,6 +24,31 @@ function toGeoJSON(airports, highlight) {
 }
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Formula and source behind each popup line, shown when the line is clicked.
+const SRC = {
+  taf: ["FAA Terminal Area Forecast", "https://taf.faa.gov"],
+  asv: ["FAA AC 150/5060-5 (runway capacity)", "https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5060_5.pdf"],
+  iata: ["IATA, Demand Triggers for Airport Investments", "https://www.iata.org/contentassets/d1d4d535bf1c4ba695f43e9beff8294f/demand-triggers-for-airport-investments.pdf"],
+  enpl: ["FAA passenger boardings (enplanements)", "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"],
+  ontime: ["BTS On-Time Performance", "https://transtats.bts.gov/PREZIP/"],
+  t100: ["BTS T-100 Segment", "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FMG"],
+};
+const FORMULAS = {
+  score: ["Score = 50 × urgency + 30 × terminal pressure + 20 × scale (each 0–1). Urgency = 1 − years to capacity / 15. Terminal pressure: load factor, delays, taxi-out, growth since 2019. Scale: log of boardings.",
+    "Our own method; the weights are a stated assumption.", []],
+  runway: ["Runway use = commercial operations ÷ annual runway capacity", "Capacity: runway layout mapped to an FAA configuration.", ["taf", "asv"]],
+  years: ["Years to capacity = ln(capacity ÷ operations) ÷ ln(1 + CAGR), 0 if already over. CAGR = (ops FY2034 ÷ ops FY2024)^(1/10) − 1",
+    "Verdict: Need now if within the 5-year build lead time.", ["iata", "taf"]],
+  boardings: ["Passenger boardings in calendar year 2025 (data, no formula)", "", ["enpl"]],
+  delays: ["Delays = departures delayed 15+ min ÷ all departures, last 12 months", "", ["ontime"]],
+  load: ["Load factor = passengers ÷ seats, last 12 months", "", ["t100"]],
+};
+function formulaBox(key) {
+  const [f, note, srcs] = FORMULAS[key];
+  const links = srcs.map((k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0]}</a>`).join(" · ");
+  return `<div class="pop-f" hidden><div class="pop-f-eq">${f}</div>${note ? `<div>${note}</div>` : ""}${links ? `<div>Source: ${links}</div>` : ""}</div>`;
+}
+
 const VERDICT_CLASS = { "Need now": "now", "Need later": "later", "Not needed": "no" };
 
 function yearsText(y) {
@@ -41,23 +67,30 @@ function popupContent(a, onAsk) {
        <div class="pop-parts">urgency ${fmt(wp.urgency, 1)} · terminal ${fmt(wp.terminal, 1)} · scale ${fmt(wp.scale, 1)}</div>`
     : "";
   const rows = [
-    ["Runway use", a.runway_utilization == null ? "n/a" : `${fmt(a.runway_utilization, 2)}× capacity`],
-    ["Years to capacity", yearsText(a.years_to_capacity)],
-    ["Boardings", `${fmt(a.enplanements / 1e6, 1)}M (CY2025)`],
-    ["Delays", a.delay_pct_12m == null ? "n/a" : `${fmt(a.delay_pct_12m, 1)}% (12 mo)`],
-    ["Load factor", a.load_factor_12m == null ? "n/a" : `${fmt(a.load_factor_12m * 100, 0)}% (12 mo)`],
-  ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+    ["runway", "Runway use", a.runway_utilization == null ? "n/a" : `${fmt(a.runway_utilization, 2)}× capacity`],
+    ["years", "Years to capacity", yearsText(a.years_to_capacity)],
+    ["boardings", "Boardings", `${fmt(a.enplanements / 1e6, 1)}M (CY2025)`],
+    ["delays", "Delays", a.delay_pct_12m == null ? "n/a" : `${fmt(a.delay_pct_12m, 1)}% (12 mo)`],
+    ["load", "Load factor", a.load_factor_12m == null ? "n/a" : `${fmt(a.load_factor_12m * 100, 0)}% (12 mo)`],
+  ].map(([key, k, v]) => `<tr class="pop-row"><td>${k} <span class="pop-i">i</span></td><td>${v}</td></tr>
+    <tr><td colspan="2">${formulaBox(key)}</td></tr>`).join("");
   const el = document.createElement("div");
   el.className = "pop";
   el.innerHTML = `
     <div class="pop-title"><b>${esc(a.code)}</b> · ${esc(a.name)}</div>
     <div class="pop-sub">${esc(a.city)}, ${esc(a.state)} · ${esc(a.hub)}</div>
     <div class="pop-score"><span class="badge ${VERDICT_CLASS[a.verdict] || "na"}">${esc(a.verdict)}</span>
-      Opportunity Score <b>${a.opportunity_score == null ? "n/a" : fmt(a.opportunity_score, 1)}</b></div>
+      <span class="pop-row">Opportunity Score <b>${a.opportunity_score == null ? "n/a" : fmt(a.opportunity_score, 1)}</b> <span class="pop-i">i</span></span></div>
+    ${formulaBox("score")}
     ${bar}
     <table class="pop-table">${rows}</table>
     ${a.capacity_caveat ? `<div class="pop-robust warn">⚠ ${esc(a.capacity_caveat)}</div>` : ""}
     <button class="pop-ask">Ask the agent about ${esc(a.code)} →</button>`;
+  // Clicking a line opens or closes its formula box (the next .pop-f after it).
+  el.querySelectorAll(".pop-row").forEach((row) => row.addEventListener("click", () => {
+    const box = row.closest("tr")?.nextElementSibling?.querySelector(".pop-f") || el.querySelector(".pop-score + .pop-f");
+    box.hidden = !box.hidden;
+  }));
   el.querySelector(".pop-ask").addEventListener("click", () => onAsk(a.code));
   return el;
 }
@@ -77,16 +110,17 @@ export default function MapView({ airports, highlight, onAsk }) {
       m.addSource("airports", { type: "geojson", data: toGeoJSON([], []) });
       m.addLayer({
         id: "pulse", type: "circle", source: "airports", filter: [">", ["get", "score"], PULSE_SCORE],
-        paint: { "circle-radius": RADIUS, "circle-color": "#b91c1c", "circle-opacity": 0 },
+        paint: { "circle-radius": RADIUS, "circle-color": "#b5ec6e", "circle-opacity": 0 },
       });
       m.addLayer({
         id: "airports", type: "circle", source: "airports",
         paint: {
           "circle-radius": RADIUS,
           "circle-color": ["case", ["<", ["get", "score"], 0], "#9ca3af",
-            ["interpolate", ["linear"], ["get", "score"], 0, "#fde68a", 50, "#f97316", 100, "#b91c1c"]],
+            ["interpolate", ["linear"], ["get", "score"],
+              0, "#1e3a8a", 25, "#1f6fa8", 50, "#1f9e89", 75, "#4cc26a", 100, "#b5ec6e"]],
           "circle-opacity": 0.85,
-          "circle-stroke-color": ["case", ["get", "highlighted"], "#1d4ed8", "#ffffff"],
+          "circle-stroke-color": ["case", ["get", "highlighted"], "#f97316", "#ffffff"],
           "circle-stroke-width": ["case", ["get", "highlighted"], 3, 1],
         },
       });
@@ -139,7 +173,8 @@ export default function MapView({ airports, highlight, onAsk }) {
         <b>Opportunity Score</b>
         <div className="bar" />
         <div className="row"><span>0</span><span>50</span><span>100</span></div>
-        <div>Size: passenger boardings (CY2025). Grey: insufficient data. Blue ring: in the last answer. Pulsing: score above {PULSE_SCORE}.</div>
+        <div>Size: passenger boardings (CY2025). Grey: insufficient data. Orange ring: in the last answer. Pulsing: score above {PULSE_SCORE}.</div>
+        <AgentTools />
       </div>
     </div>
   );
