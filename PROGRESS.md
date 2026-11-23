@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–5 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector), evals (14/15 on gpt-4.1-mini). Next: hosted DB (Supabase), full local-model eval |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector), evals (14/15 on gpt-4.1-mini), hosted DB on Supabase. Next: full local-model eval |
 
 ---
 
@@ -323,3 +323,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 47 | Local embeddings (`nomic-embed-text`), corpus: DESIGN, DATA, IATA guidance; FAA circular left out | Free and private; the circular's scanned text is garbled |
 | 48 | Evals: 15 real questions, checked in plain code, not by a model | Repeatable and explainable; no grader to trust |
 | 49 | Investment disclaimer and content-filter message in code, not prompt | Four prompt versions did not make the model add the disclaimer; Azure's filter acts before the prompt |
+| 50 | Hosted DB: Supabase Postgres + pgvector (session pooler); `SET extra_float_digits = 3` on connect | Same schema as local; its pooler defaults to 0, which rounded floats on read |
+| 51 | On Vercel, `search_methodology` is offered only when `OLLAMA_BASE_URL` is set | Query embeddings need Ollama, which the hosted backend cannot reach |
