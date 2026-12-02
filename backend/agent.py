@@ -31,7 +31,7 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
-from backend import guardrails, tools
+from backend import guardrails, observability, tools
 
 MAX_TOOL_ROUNDS = 6
 TURN_SECONDS = 60  # give up on an answer after this long
@@ -66,6 +66,9 @@ PROVIDERS = {
     "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
                       url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
     "groq": Provider("https://api.groq.com/openai/v1", ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
+    # Any OpenAI-compatible LLM gateway (Portkey, LiteLLM, Vercel AI Gateway): one governed entry point
+    # for keys, budgets, rate limits and logs. Put "gateway" first in LLM_PROVIDERS to send calls through it.
+    "gateway": Provider(None, ("LLM_GATEWAY_API_KEY",), "LLM_GATEWAY_MODEL", "gpt-4.1-mini", url_var="LLM_GATEWAY_URL"),
     "ollama": Provider("http://localhost:11434", (), "OLLAMA_MODEL", "qwen2.5:3b",
                        url_var="OLLAMA_BASE_URL", auth="none", kind="ollama"),
 }
@@ -208,7 +211,9 @@ def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     try:
         # Each round is two steps (model, tools); the last model call may answer.
         start = time.time()
-        for state in graph.stream(state, {"recursion_limit": 2 * MAX_TOOL_ROUNDS}, stream_mode="values"):
+        config = {"recursion_limit": 2 * MAX_TOOL_ROUNDS, "callbacks": observability.langfuse_callbacks(_env()),
+                  "run_name": "chat", "metadata": {"provider": c.name, "model": c.model}}
+        for state in graph.stream(state, config, stream_mode="values"):
             if time.time() - start > TURN_SECONDS:
                 trace, highlight = _trace(state["messages"])
                 return {"reply": "This answer took too long. Please try again or ask a narrower question.",

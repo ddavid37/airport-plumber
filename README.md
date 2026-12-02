@@ -93,6 +93,8 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 
 - **Usage limits:** 20 questions per visitor per hour and 2M model tokens per day (`CHAT_QUESTIONS_PER_HOUR`, `CHAT_TOKENS_PER_DAY`). Counters live in Postgres so all server instances share them; visitors are keyed by an HMAC of their IP, which is never stored. Over a limit, the chat says when to come back.
 - **Health:** `GET /api/health` checks the data, the database and the model configuration without calling a model (free to poll from an uptime monitor). It returns 503 when something is wrong.
+- **Tracing:** with `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set, every answer becomes a Langfuse trace (each model and tool call, tokens, timing). **Errors:** with `SENTRY_DSN` set, unhandled errors go to Sentry (no request bodies or IPs).
+- **LLM gateway (optional):** any OpenAI-compatible gateway (Portkey, LiteLLM, Vercel AI Gateway) can be put first in `LLM_PROVIDERS` as `gateway`, to govern keys, budgets and logs in one place.
 - **Failures:** answers stop after 60 seconds; when no model is available the API returns 503 and the chat shows a "Try again" button.
 
 ## Interview feedback and v2

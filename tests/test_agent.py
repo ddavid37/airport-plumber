@@ -171,3 +171,24 @@ def test_investment_question_gets_the_disclaimer_once(monkeypatch):
     out = agent.chat([{"role": "user", "content": "Is LAX worth funding?"}])
     assert out["reply"].count("not investment advice") == 1
     assert not agent.INVEST_QUESTION.search("Which New England airports need terminal expansion?")
+
+
+def test_tracing_on_with_unreachable_langfuse_does_not_break_answers(monkeypatch):
+    import time
+
+    from backend import observability
+    env = {**ENV, "LANGFUSE_PUBLIC_KEY": "pk-test", "LANGFUSE_SECRET_KEY": "sk-test", "LANGFUSE_HOST": "http://127.0.0.1:9"}
+    monkeypatch.setattr(agent, "_env", lambda: dict(env))
+    fake_models(monkeypatch, {"azure": [ANSWER]})
+    assert len(observability.langfuse_callbacks(env)) == 1
+    start = time.time()
+    assert ask()["reply"] == ANSWER.content
+    observability.flush(env)  # the export fails quietly
+    assert time.time() - start < 15
+
+
+def test_gateway_is_used_only_when_configured():
+    assert "gateway" not in [c.name for c in agent.configured_providers({**ENV, "LLM_PROVIDERS": "gateway,azure"})]
+    env = {**ENV, "LLM_PROVIDERS": "gateway,azure", "LLM_GATEWAY_URL": "https://gw.example/v1", "LLM_GATEWAY_API_KEY": "g"}
+    first = agent.configured_providers(env)[0]
+    assert (first.name, first.url, first.model) == ("gateway", "https://gw.example/v1", "gpt-4.1-mini")

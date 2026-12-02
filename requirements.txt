@@ -6,3 +6,5 @@ psycopg[binary]==3.2.13
 langgraph==1.2.15
 langchain-openai==1.6.7
 langchain-ollama==1.0.1
+langfuse==5.3.0
+sentry-sdk[fastapi]==3.0.2

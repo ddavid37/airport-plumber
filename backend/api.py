@@ -10,8 +10,9 @@ from typing import Literal
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, db, limits, scoring, tools, voice
+from backend import agent, db, limits, observability, scoring, tools, voice
 
+observability.init_sentry(agent._env())
 app = FastAPI(title="airport-plumber")
 
 
@@ -71,6 +72,10 @@ def post_chat(req: ChatRequest, request: Request) -> dict:
         out = agent.chat([m.model_dump() for m in req.messages])
     except Exception as e:  # LLM provider errors: report, don't crash
         raise HTTPException(502, f"Agent error: {e}") from e
+    try:
+        observability.flush(agent._env())
+    except Exception as e:  # tracing must never break an answer
+        print(f"langfuse flush failed: {type(e).__name__}: {e}", flush=True)
     try:
         limits.record_tokens(out.get("tokens", 0))
     except Exception as e:
