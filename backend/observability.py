@@ -1,7 +1,7 @@
 """Tracing (Langfuse) and error tracking (Sentry). Each is off unless its keys are set,
 in the environment or in .env:
 
-    LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY (and LANGFUSE_HOST for a region or self-hosted server)
+    LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY (and LANGFUSE_BASE_URL or LANGFUSE_HOST for a region or own server)
     SENTRY_DSN
 
 Langfuse gets one trace per answer: every model call and tool call, with tokens and timing.
@@ -30,7 +30,7 @@ def langfuse_callbacks(env: dict[str, str]) -> list[Any]:
     public, secret = env.get("LANGFUSE_PUBLIC_KEY"), env.get("LANGFUSE_SECRET_KEY")
     if not (public and secret):
         return []
-    _langfuse(public, secret, env.get("LANGFUSE_HOST") or None)
+    _langfuse(public, secret, env.get("LANGFUSE_BASE_URL") or env.get("LANGFUSE_HOST") or None)
     return [CallbackHandler(public_key=public)]
 
 
@@ -38,7 +38,7 @@ def flush(env: dict[str, str]) -> None:
     """Send buffered traces now: a serverless function may be frozen right after it responds."""
     public, secret = env.get("LANGFUSE_PUBLIC_KEY"), env.get("LANGFUSE_SECRET_KEY")
     if public and secret:
-        _langfuse(public, secret, env.get("LANGFUSE_HOST") or None).flush()
+        _langfuse(public, secret, env.get("LANGFUSE_BASE_URL") or env.get("LANGFUSE_HOST") or None).flush()
 
 
 def init_sentry(env: dict[str, str]) -> bool:

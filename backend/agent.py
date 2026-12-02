@@ -93,7 +93,7 @@ def _env() -> dict[str, str]:
         for line in path.read_text().splitlines():
             if "=" in line and not line.startswith("#"):
                 k, v = line.split("=", 1)
-                env.setdefault(k.strip(), v.strip())
+                env.setdefault(k.strip(), v.strip().strip('"').strip("'"))
     return env
 
 
