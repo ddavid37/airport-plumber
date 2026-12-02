@@ -196,7 +196,7 @@ def check_lead_time(lead_time: float | None) -> float:
 # Keeps ranking results small enough for free-tier token limits (Groq: 8k/min).
 DEFAULT_RANK_LIMIT = 20
 SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "verdict_robust", "capacity_caveat",
-                "opportunity_score", "runway_utilization",
+                "opportunity_score", "boardings", "runway_utilization",
                 "years_to_capacity", "unmet_demand_ops_at_lead_time", "components_0_to_1", "vs_default"]
 
 
@@ -211,8 +211,11 @@ def _assign_ranks(rows: list[dict[str, Any]]) -> None:
 
 
 def rank_airports(region: str | None = None, states: list[str] | None = None, weights: dict[str, float] | None = None,
-                  lead_time: float | None = None, limit: int | None = DEFAULT_RANK_LIMIT) -> dict[str, Any]:
-    """Rank airports by verdict, then Opportunity Score. Short rows; use explain_score for detail."""
+                  lead_time: float | None = None, limit: int | None = DEFAULT_RANK_LIMIT,
+                  sort_by: str = "need") -> dict[str, Any]:
+    """Rank airports by verdict then Opportunity Score, or by boardings. Short rows; use explain_score for detail."""
+    if sort_by not in ("need", "boardings"):
+        raise ToolError("sort_by must be 'need' or 'boardings'")
     w, lt = check_weights(weights), check_lead_time(lead_time)
     wanted = set(s.upper() for s in states or [])
     if region:
@@ -240,13 +243,20 @@ def rank_airports(region: str | None = None, states: list[str] | None = None, we
                 "score_change": None if row["opportunity_score"] is None or old["opportunity_score"] is None
                 else round(row["opportunity_score"] - old["opportunity_score"], 1),
             }
+    if sort_by == "boardings":
+        boardings = {c: a["metrics"]["enplanements_latest"] for c, a in airports().items()}
+        rows.sort(key=lambda x: -(boardings[x["code"]]["value"] or 0))
+        for i, row in enumerate(rows, 1):
+            row["rank"], row["boardings"] = i, metric_view(boardings[row["code"]])
+            row.pop("vs_default", None)  # its ranks are by need
     total = len(rows)
     rows = [_short(r) for r in rows[: max(1, int(limit or DEFAULT_RANK_LIMIT))]]
     return {"filter": {"region": region, "states": sorted(wanted) or "all"}, "coverage": coverage(),
             "shown": f"{len(rows)} of {total} airports",
             "weights": w or scoring.DEFAULT_WEIGHTS, "lead_time_years": lt,
             "confidence": "low (runway capacity is an estimate from the 1995 FAA ASV table; terminal capacity has no public data)",
-            "method": "Sorted by verdict (Need now > Need later > Not needed), then Opportunity Score. "
+            "method": "Sorted by boardings (passengers boarding, FAA); scores shown for reference" if sort_by == "boardings" else
+                      "Sorted by verdict (Need now > Need later > Not needed), then Opportunity Score. "
                       "With custom weights or lead time, vs_default gives rank and score changes against the defaults "
                       "(rank_change > 0 = moved up)",
             "airports": rows, "map": {"highlight": [r["code"] for r in rows]}}
@@ -355,7 +365,9 @@ def find_airport(query: str) -> dict[str, Any]:
     best = [r for r in ranked if r[0] == ranked[0][0]] if ranked else []
     hits = [h for _, _, h in best][:10]
     if not hits:
-        return {"query": query, "matches": [], "note": f"No hub airport matches. {coverage()}"}
+        return {"query": query, "matches": [], "note": "No name match (names are matched literally), which does not mean not covered. "
+                "If you know the airport's code, call compare_airports or get_airport_profile with it now; "
+                f"say not covered only if that fails. {coverage()}"}
     return {"query": query, "matches": hits, "map": {"highlight": [h["code"] for h in hits]}}
 
 
@@ -401,12 +413,13 @@ TOOL_SCHEMAS = [
         "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}},
     {"type": "function", "function": {
         "name": "rank_airports",
-        "description": "Rank airports for renovation/expansion need: verdict (Need now / Need later / Not needed) then Opportunity Score 0-100. Filter by region or states.",
+        "description": "Rank airports for renovation/expansion need: verdict (Need now / Need later / Not needed) then Opportunity Score 0-100. Filter by region or states. For the busiest or largest airports use sort_by 'boardings', never custom weights.",
         "parameters": {"type": "object", "properties": {
             "region": {"type": "string", "enum": [r.title() for r in REGIONS]},
             "states": {"type": "array", "items": {"type": "string"}, "description": "2-letter state codes"},
             "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA,
-            "limit": {"type": "integer", "description": f"Max rows (default {DEFAULT_RANK_LIMIT})"}}}}},
+            "limit": {"type": "integer", "description": f"Max rows (default {DEFAULT_RANK_LIMIT})"},
+            "sort_by": {"type": "string", "enum": ["need", "boardings"], "description": "need (default) or boardings (busiest first)"}}}}},
     {"type": "function", "function": {
         "name": "get_airport_profile",
         "description": "Every metric for one airport (demand, forecast, runway capacity, load factor, delays, traffic mix, freight) with source and as-of date, plus its score.",

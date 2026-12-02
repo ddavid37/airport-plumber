@@ -325,3 +325,7 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 49 | Investment disclaimer and content-filter message in code, not prompt | Four prompt versions did not make the model add the disclaimer; Azure's filter acts before the prompt |
 | 50 | Hosted DB: Supabase Postgres + pgvector (session pooler); `SET extra_float_digits = 3` on connect | Same schema as local; its pooler defaults to 0, which rounded floats on read |
 | 51 | On Vercel, `search_methodology` is offered only when `OLLAMA_BASE_URL` is set | Query embeddings need Ollama, which the hosted backend cannot reach |
+| 52 | Short answers: 1-2 sentences plus one table of at most 6 metrics | Long per-airport lists were hard to read in the chat panel |
+| 53 | `find_airport` with no match tells the agent to try the code it knows | The agent answered "not covered" for Boston and Providence; evals now 16/16 with the boardings case |
+| 54 | Airport photos stored in the repo (Wikidata match by code, Commons licence), not fetched live | Fast, credited, no outside request in the app |
+| 55 | `rank_airports` has `sort_by: boardings` | "Busiest airports" used scale-only weights and showed that score as the Opportunity Score |

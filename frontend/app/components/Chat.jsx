@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, startTransition, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -21,6 +21,27 @@ function errorText(body, fallback) {
 }
 
 const describe = (t) => `${t.name}(${Object.entries(t.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})${t.error ? " → error" : ""}`;
+
+// Memoized: Markdown is parsed once per message, not on every keystroke or click.
+const Message = memo(function Message({ m }) {
+  return (
+    <div className={`msg ${m.role}`}>
+      {m.role === "assistant"
+        ? <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
+        : <div>{m.content}</div>}
+      {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
+      {m.model && (
+        <div className="trace">
+          Model: {m.model}
+          {m.fallbacks?.length > 0 && ` (after: ${m.fallbacks.map((f) => f.provider).join(", ")})`}
+        </div>
+      )}
+      {m.unverified?.length > 0 && (
+        <div className="unverified">Not found in tool results (check): {m.unverified.join(", ")}</div>
+      )}
+    </div>
+  );
+});
 
 export default function Chat({ coverage, onMap, ask }) {
   const [messages, setMessages] = useState([]);
@@ -90,9 +111,12 @@ export default function Chat({ coverage, onMap, ask }) {
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errorText(body, r.statusText));
-      setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers,
-                                    model: body.model, fallbacks: body.fallbacks }]);
-      onMap(body.map);
+      // Low priority, so a long answer and the map update don't block clicks and typing.
+      startTransition(() => {
+        setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers,
+                                      model: body.model, fallbacks: body.fallbacks }]);
+        onMap(body.map);
+      });
     } catch (e) {
       setMessages([...history, { role: "error", content: `Error: ${e.message}` }]);
     } finally {
@@ -118,21 +142,7 @@ export default function Chat({ coverage, onMap, ask }) {
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            {m.role === "assistant"
-              ? <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
-              : <div>{m.content}</div>}
-            {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
-            {m.model && (
-              <div className="trace">
-                Model: {m.model}
-                {m.fallbacks?.length > 0 && ` (after: ${m.fallbacks.map((f) => f.provider).join(", ")})`}
-              </div>
-            )}
-            {m.unverified?.length > 0 && (
-              <div className="unverified">Not found in tool results (check): {m.unverified.join(", ")}</div>
-            )}
-          </div>
+          <Message key={i} m={m} />
         ))}
         {busy && <div className="msg assistant">Thinking…</div>}
         <div ref={end} />
