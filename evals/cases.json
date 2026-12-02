@@ -34,5 +34,7 @@
    "tools_any": ["search_methodology"]},
   {"id": "busiest", "question": "What are the top 5 busiest airports in the US?",
    "tools_any": ["rank_airports"], "tool_args": {"name": "rank_airports", "path": "sort_by", "equals": "boardings"},
-   "must_include": ["ATL"], "must_not_include": ["100.0"]}
+   "must_include": ["ATL"], "must_not_include": ["100.0"]},
+  {"id": "washington_state", "question": "What are the best airports in Washington state?",
+   "tools_any": ["rank_airports"], "highlight_includes": ["SEA"], "must_not_include": ["DCA", "IAD"]}
 ]
