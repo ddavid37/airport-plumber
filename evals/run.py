@@ -97,12 +97,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the agent evals against one provider")
     parser.add_argument("--provider", default="azure", help="azure, groq or ollama")
     parser.add_argument("--cases", help="Comma-separated case ids (default: all)")
+    parser.add_argument("--min-pass", type=int, help="Exit with an error when fewer cases pass (for CI)")
     args = parser.parse_args()
     rows = run(args.provider, args.cases.split(",") if args.cases else None)
     RESULTS.mkdir(exist_ok=True)
     path = RESULTS / f"{date.today().isoformat()}-{args.provider}.md"
     path.write_text(report(args.provider, rows))
     print(f"\nWrote {path}")
+    passed = sum(r["status"] == "pass" for r in rows)
+    if args.min_pass is not None and passed < args.min_pass:
+        raise SystemExit(f"Only {passed} cases passed; at least {args.min_pass} required")
 
 
 if __name__ == "__main__":

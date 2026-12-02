@@ -31,9 +31,10 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
-from backend import guardrails, tools
+from backend import guardrails, observability, tools
 
 MAX_TOOL_ROUNDS = 6
+TURN_SECONDS = 60  # give up on an answer after this long
 MAX_MESSAGE_CHARS = 2000
 MAX_PAST_ANSWER_CHARS = 1500  # older answers are shortened to save tokens
 MAX_HISTORY = 8
@@ -65,6 +66,9 @@ PROVIDERS = {
     "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
                       url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
     "groq": Provider("https://api.groq.com/openai/v1", ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
+    # Any OpenAI-compatible LLM gateway (Portkey, LiteLLM, Vercel AI Gateway): one governed entry point
+    # for keys, budgets, rate limits and logs. Put "gateway" first in LLM_PROVIDERS to send calls through it.
+    "gateway": Provider(None, ("LLM_GATEWAY_API_KEY",), "LLM_GATEWAY_MODEL", "gpt-4.1-mini", url_var="LLM_GATEWAY_URL"),
     "ollama": Provider("http://localhost:11434", (), "OLLAMA_MODEL", "qwen2.5:3b",
                        url_var="OLLAMA_BASE_URL", auth="none", kind="ollama"),
 }
@@ -140,7 +144,7 @@ def make_model(c: Configured) -> BaseChatModel:
                           client_kwargs={"timeout": OLLAMA_TIMEOUT}).bind_tools(tools.tool_schemas())
     headers = {"api-key": c.key} if c.provider.auth == "api-key" else None
     llm = ChatOpenAI(model=c.model, base_url=c.url, api_key=c.key, default_headers=headers,
-                     temperature=0, timeout=90, max_retries=RETRIES)
+                     temperature=0, timeout=30, max_retries=RETRIES)
     return llm.bind_tools(tools.tool_schemas())
 
 
@@ -206,8 +210,15 @@ def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     state: dict[str, Any] = {"messages": [SystemMessage(system_prompt()), *history]}
     try:
         # Each round is two steps (model, tools); the last model call may answer.
-        for state in graph.stream(state, {"recursion_limit": 2 * MAX_TOOL_ROUNDS}, stream_mode="values"):
-            pass
+        start = time.time()
+        config = {"recursion_limit": 2 * MAX_TOOL_ROUNDS, "callbacks": observability.langfuse_callbacks(_env()),
+                  "run_name": "chat", "metadata": {"provider": c.name, "model": c.model}}
+        for state in graph.stream(state, config, stream_mode="values"):
+            if time.time() - start > TURN_SECONDS:
+                trace, highlight = _trace(state["messages"])
+                return {"reply": "This answer took too long. Please try again or ask a narrower question.",
+                        "map": {"highlight": highlight}, "tool_calls": trace, "unverified_numbers": [],
+                        "tokens": _tokens(state["messages"]), "timed_out": True}
     except GraphRecursionError:
         trace, highlight = _trace(state["messages"])
         return {"reply": "I could not finish this answer within the tool-call limit.", "map": {"highlight": highlight},
@@ -221,7 +232,12 @@ def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     # Earlier answers count as evidence: each was checked in its own turn.
     evidence = [str(m.content) for m in messages[:-1] if m.content]
     return {"reply": reply, "map": {"highlight": highlight}, "tool_calls": trace,
-            "unverified_numbers": guardrails.unverified_numbers(reply, evidence)}
+            "unverified_numbers": guardrails.unverified_numbers(reply, evidence), "tokens": _tokens(messages)}
+
+
+def _tokens(messages: list[AnyMessage]) -> int:
+    """Model tokens used this turn, as reported by the provider (0 when it reports none)."""
+    return sum((getattr(m, "usage_metadata", None) or {}).get("total_tokens", 0) for m in messages if isinstance(m, AIMessage))
 
 
 def short_history(history: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -242,7 +258,7 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
     providers = configured_providers(_env())
     if not providers:
         return {"reply": "The agent is not configured: add the AZURE_OPENAI_* settings, a GROQ_API_KEY or ollama to LLM_PROVIDERS in .env.",
-                "map": {}, "tool_calls": [], "model": None, "fallbacks": []}
+                "map": {}, "tool_calls": [], "model": None, "fallbacks": [], "unavailable": True}
     fallbacks, blocked = [], False
     for c in providers:
         if _cooldown_until.get(c.name, 0) > time.time():
@@ -267,7 +283,7 @@ def chat(history: list[dict[str, str]]) -> dict[str, Any]:
                 "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks}
     detail = "; ".join(f"{f['provider']}: {f['error']}" for f in fallbacks)
     return {"reply": f"All model providers are unavailable right now ({detail}). Please try again in a few minutes.",
-            "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks}
+            "map": {}, "tool_calls": [], "model": None, "fallbacks": fallbacks, "unavailable": True}
 
 
 if __name__ == "__main__":

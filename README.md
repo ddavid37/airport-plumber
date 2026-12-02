@@ -83,9 +83,19 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 .venv/bin/python -m pytest
 ```
 
-87 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+95 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
-**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 15 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 14 of 15 (see `evals/results/`).
+**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 16 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 16 of 16 (see `evals/results/`).
+
+**CI** (`.github/workflows/ci.yml`): tests and a frontend build on every pull request; evals too when the agent, its prompt, tools or evals change (at least 14 of the 15 that run without a database must pass).
+
+## Running it for real users
+
+- **Usage limits:** 20 questions per visitor per hour and 2M model tokens per day (`CHAT_QUESTIONS_PER_HOUR`, `CHAT_TOKENS_PER_DAY`). Counters live in Postgres so all server instances share them; visitors are keyed by an HMAC of their IP, which is never stored. Over a limit, the chat says when to come back.
+- **Health:** `GET /api/health` checks the data, the database and the model configuration without calling a model (free to poll from an uptime monitor). It returns 503 when something is wrong.
+- **Tracing:** with `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set, every answer becomes a Langfuse trace (each model and tool call, tokens, timing). **Errors:** with `SENTRY_DSN` set, unhandled errors go to Sentry (no request bodies or IPs).
+- **LLM gateway (optional):** any OpenAI-compatible gateway (Portkey, LiteLLM, Vercel AI Gateway) can be put first in `LLM_PROVIDERS` as `gateway`, to govern keys, budgets and logs in one place.
+- **Failures:** answers stop after 60 seconds; when no model is available the API returns 503 and the chat shows a "Try again" button.
 
 ## Interview feedback and v2
 

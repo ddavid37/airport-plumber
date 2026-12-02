@@ -55,3 +55,13 @@ CREATE TABLE IF NOT EXISTS doc_chunks (
     text      text NOT NULL,
     embedding public.vector(768) NOT NULL
 );
+
+-- Usage limits for the public chat (backend/limits.py): questions per visitor per hour, tokens per day.
+-- bucket is "tokens" or "visitor:<HMAC of the IP>", never the IP itself.
+CREATE TABLE IF NOT EXISTS usage_counters (
+    bucket  text NOT NULL,
+    window_ text NOT NULL,
+    count   bigint NOT NULL DEFAULT 0,
+    updated timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (bucket, window_)
+);

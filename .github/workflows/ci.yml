@@ -1,0 +1,72 @@
+# Tests and a frontend build on every pull request and push to main.
+# Evals (real model calls) when the agent, its prompt, tools or evals change; they need the
+# AZURE_OPENAI_* repository secrets and fail the check when fewer than 14 pass (15 run; the RAG case needs a database).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  evals:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did the agent change?
+        id: changed
+        env:
+          HAS_KEY: ${{ secrets.AZURE_OPENAI_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::Evals skipped: add the AZURE_OPENAI_* repository secrets to run them"
+          elif git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^(backend/(agent|tools|scoring|guardrails)\.py|backend/prompts/|evals/)'; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.yes
+        with:
+          python-version: "3.13"
+          cache: pip
+      - if: steps.changed.outputs.yes
+        run: pip install -r requirements-dev.txt
+      - if: steps.changed.outputs.yes
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+        run: python -m evals.run --provider azure --min-pass 14
+      - if: steps.changed.outputs.yes
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/
