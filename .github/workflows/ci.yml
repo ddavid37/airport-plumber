@@ -44,8 +44,12 @@ jobs:
           fetch-depth: 0
       - name: Did the agent change?
         id: changed
+        env:
+          HAS_KEY: ${{ secrets.AZURE_OPENAI_API_KEY != '' }}
         run: |
-          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^(backend/(agent|tools|scoring|guardrails)\.py|backend/prompts/|evals/)'; then
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::Evals skipped: add the AZURE_OPENAI_* repository secrets to run them"
+          elif git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^(backend/(agent|tools|scoring|guardrails)\.py|backend/prompts/|evals/)'; then
             echo "yes=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
