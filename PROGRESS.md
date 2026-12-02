@@ -336,3 +336,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 60 | Tracing with Langfuse (LangChain callback), errors with Sentry; both off until their keys are set | Standard tools instead of a home-made tracer; no account needed to run locally |
 | 61 | Langfuse is flushed before the response | A serverless function can be frozen right after it answers, losing buffered traces |
 | 62 | Optional `gateway` provider for any OpenAI-compatible LLM gateway | Keys, budgets and call logs in one governed place, without changing the agent |
+| 63 | New eval cases come from real questions in Langfuse traces (first: "best airports in Washington state") | Evals should track what users actually ask |
