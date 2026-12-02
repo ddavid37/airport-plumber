@@ -5,6 +5,7 @@ airports highlighted, phrases present or absent, and no unverified numbers.
 Calls real models, so it is not part of pytest. From the repo root:
     python -m evals.run --provider azure            # all cases
     python -m evals.run --provider ollama --cases ne_terminal,not_covered
+    python -m evals.run --models gpt-4.1-mini,gpt-4.1   # compare Azure deployments
 Writes evals/results/<date>-<provider>.md.
 """
 
@@ -74,7 +75,7 @@ def run(provider: str, only: list[str] | None = None) -> list[dict[str, Any]]:
         fails = check(case, out)
         rows.append({"id": case["id"], "status": "fail" if fails else "pass", "fails": fails,
                      "seconds": round(time.time() - start, 1), "tools": [t["name"] for t in out["tool_calls"]],
-                     "model": out.get("model")})
+                     "model": out.get("model"), "tokens": out.get("tokens", 0)})
         print(f"{rows[-1]['status']:4}  {case['id']:24} {rows[-1]['seconds']:6.1f}s  {'; '.join(fails)}", flush=True)
     return rows
 
@@ -93,12 +94,39 @@ def report(provider: str, rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def compare(models: list[str], only: list[str] | None = None) -> str:
+    """Run the evals once per Azure deployment and return one comparison table (Markdown)."""
+    from backend import agent
+
+    lines = [f"# Model comparison on Azure ({date.today().isoformat()})", "",
+             "Same 17 cases for every model, checked in code. Tokens are prompt plus completion, summed over all cases.", "",
+             "| Deployment | Passed | Median seconds | Total tokens | Failed cases |", "|---|---|---|---|---|"]
+    for model in models:
+        os.environ["AZURE_OPENAI_DEPLOYMENT"] = model
+        agent._cooldown_until.clear()
+        print(f"\n== {model}", flush=True)
+        ran = [r for r in run("azure", only) if r["status"] != "skip"]
+        passed = sum(r["status"] == "pass" for r in ran)
+        median = sorted(r["seconds"] for r in ran)[len(ran) // 2] if ran else 0
+        failed = ", ".join(r["id"] for r in ran if r["status"] == "fail") or "-"
+        lines.append(f"| {model} | {passed} of {len(ran)} | {median} | {sum(r.get('tokens') or 0 for r in ran):,} | {failed} |")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the agent evals against one provider")
     parser.add_argument("--provider", default="azure", help="azure, groq or ollama")
     parser.add_argument("--cases", help="Comma-separated case ids (default: all)")
     parser.add_argument("--min-pass", type=int, help="Exit with an error when fewer cases pass (for CI)")
+    parser.add_argument("--models", help="Comma-separated Azure deployments to compare (e.g. gpt-4.1-mini,gpt-4.1)")
     args = parser.parse_args()
+    if args.models:
+        table = compare([m.strip() for m in args.models.split(",") if m.strip()], args.cases.split(",") if args.cases else None)
+        RESULTS.mkdir(exist_ok=True)
+        path = RESULTS / f"{date.today().isoformat()}-models.md"
+        path.write_text(table)
+        print(f"\n{table}\nWrote {path}")
+        return
     rows = run(args.provider, args.cases.split(",") if args.cases else None)
     RESULTS.mkdir(exist_ok=True)
     path = RESULTS / f"{date.today().isoformat()}-{args.provider}.md"

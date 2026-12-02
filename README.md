@@ -94,6 +94,8 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 - **Usage limits:** 20 questions per visitor per hour and 2M model tokens per day (`CHAT_QUESTIONS_PER_HOUR`, `CHAT_TOKENS_PER_DAY`). Counters live in Postgres so all server instances share them; visitors are keyed by an HMAC of their IP, which is never stored. Over a limit, the chat says when to come back.
 - **Health:** `GET /api/health` checks the data, the database and the model configuration without calling a model (free to poll from an uptime monitor). It returns 503 when something is wrong.
 - **Tracing:** with `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set, every answer becomes a Langfuse trace (each model and tool call, tokens, timing). **Errors:** with `SENTRY_DSN` set, unhandled errors go to Sentry (no request bodies or IPs).
+- **Prompt Shields (optional):** with `AZURE_CONTENT_SAFETY_ENDPOINT` and `AZURE_CONTENT_SAFETY_KEY` set, each question is checked for prompt injection and jailbreaks before the agent runs; flagged ones get a refusal without a model call. If the check is slow or down, the question goes through.
+- **Model comparison:** `.venv/bin/python -m evals.run --models gpt-4.1-mini,gpt-4.1` runs the evals on each Azure deployment and writes one table to `evals/results/`.
 - **LLM gateway (optional):** any OpenAI-compatible gateway (Portkey, LiteLLM, Vercel AI Gateway) can be put first in `LLM_PROVIDERS` as `gateway`, to govern keys, budgets and logs in one place.
 - **Failures:** answers stop after 60 seconds; when no model is available the API returns 503 and the chat shows a "Try again" button.
 
