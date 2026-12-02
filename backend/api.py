@@ -10,7 +10,7 @@ from typing import Literal
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, db, limits, observability, scoring, tools, voice
+from backend import agent, db, limits, observability, scoring, shields, tools, voice
 
 observability.init_sentry(agent._env())
 app = FastAPI(title="airport-plumber")
@@ -68,6 +68,9 @@ def post_chat(req: ChatRequest, request: Request) -> dict:
         raise HTTPException(429, str(e)) from e
     except Exception as e:  # the counter store is down: answer anyway rather than block everyone
         print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)
+    if shields.attack_detected(req.messages[-1].content, agent._env()):
+        return {"reply": shields.REFUSAL, "map": {}, "tool_calls": [], "model": "prompt-shields", "fallbacks": [],
+                "unverified_numbers": [], "blocked_by": "prompt_shields"}
     try:
         out = agent.chat([m.model_dump() for m in req.messages])
     except Exception as e:  # LLM provider errors: report, don't crash
