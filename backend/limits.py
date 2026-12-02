@@ -1,0 +1,64 @@
+"""Usage limits for the public chat: questions per visitor per hour, and model tokens per day.
+
+Counters live in PostgreSQL (table usage_counters) when DATABASE_URL is set, so every serverless
+instance sees the same counts; otherwise in memory (local runs and tests).
+Visitors are keyed by an HMAC of their IP address, so no IP is stored.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import os
+import secrets
+from datetime import datetime, timezone
+
+from backend import db
+
+QUESTIONS_PER_HOUR = int(os.environ.get("CHAT_QUESTIONS_PER_HOUR", "20"))
+TOKENS_PER_DAY = int(os.environ.get("CHAT_TOKENS_PER_DAY", "2000000"))
+# Must be the same on every server instance, or one visitor gets a new key per instance.
+# The database URL is already a secret shared by all instances; without either, a per-process salt.
+_SALT = (os.environ.get("LIMITS_SALT") or db.database_url() or secrets.token_hex(16)).encode()
+_memory: dict[tuple[str, str], int] = {}
+
+class LimitReached(Exception):
+    """The visitor or the site is over a limit; the message is safe to show."""
+
+
+def visitor_key(ip: str | None) -> str:
+    return "visitor:" + hmac.new(_SALT, (ip or "unknown").encode(), hashlib.sha256).hexdigest()[:20]
+
+
+def _windows(now: datetime) -> tuple[str, str]:
+    return now.strftime("%Y-%m-%dT%H"), now.strftime("%Y-%m-%d")
+
+
+def _add(*updates: tuple[str, str, int]) -> list[int]:
+    """Add to counters (bucket, window, amount) in one round trip; return their new values."""
+    if not db.database_url():
+        for bucket, window, amount in updates:
+            _memory[(bucket, window)] = _memory.get((bucket, window), 0) + amount
+        return [_memory[(b, w)] for b, w, _ in updates]
+    with db.connect() as conn:  # table: usage_counters in backend/db/schema.sql
+        values = [int(conn.execute(
+            "INSERT INTO usage_counters (bucket, window_, count) VALUES (%s, %s, %s) "
+            "ON CONFLICT (bucket, window_) DO UPDATE SET count = usage_counters.count + EXCLUDED.count, updated = now() "
+            "RETURNING count", u).fetchone()[0]) for u in updates]
+        conn.execute("DELETE FROM usage_counters WHERE updated < now() - interval '2 days'")
+        return values
+
+
+def check_question(ip: str | None, now: datetime | None = None) -> None:
+    """Count one question; raise LimitReached when the visitor or the day is over its limit."""
+    hour, day = _windows(now or datetime.now(timezone.utc))
+    tokens_today, asked_this_hour = _add(("tokens", day, 0), (visitor_key(ip), hour, 1))
+    if tokens_today >= TOKENS_PER_DAY:
+        raise LimitReached("The daily question budget is used up. Please try again tomorrow.")
+    if asked_this_hour > QUESTIONS_PER_HOUR:
+        raise LimitReached(f"You have asked {QUESTIONS_PER_HOUR} questions this hour. Please try again later.")
+
+
+def record_tokens(tokens: int, now: datetime | None = None) -> None:
+    if tokens > 0:
+        _add(("tokens", _windows(now or datetime.now(timezone.utc))[1], tokens))

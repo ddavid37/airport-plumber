@@ -99,15 +99,21 @@ export default function Chat({ coverage, onMap, ask }) {
 
   async function send(text) {
     if (!text.trim() || busy) return;
-    const history = [...messages.filter((m) => m.role !== "error"), { role: "user", content: text }];
+    const timer = new AbortController();
+    const timeout = setTimeout(() => timer.abort(), 75_000);
+    let past = messages.filter((m) => m.role !== "error");
+    if (past.at(-1)?.role === "user" && past.at(-1).content === text) past = past.slice(0, -1);  // a retry
+    const history = [...past, { role: "user", content: text }];
     setMessages(history);
     setInput("");
     setBusy(true);
+    let r;
     try {
-      const r = await fetch("/api/chat", {
+      r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })) }),
+        signal: timer.signal,
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errorText(body, r.statusText));
@@ -118,8 +124,13 @@ export default function Chat({ coverage, onMap, ask }) {
         onMap(body.map);
       });
     } catch (e) {
-      setMessages([...history, { role: "error", content: `Error: ${e.message}` }]);
+      const content = e.name === "AbortError" ? "No answer after 75 seconds. The service may be busy."
+        : r?.status === 429 ? e.message  // a usage limit: the message says when to come back
+        : r?.status >= 500 ? `The service is having trouble right now. ${e.message}`
+        : `Error: ${e.message}`;
+      setMessages([...history, { role: "error", content, retry: r?.status !== 429 ? text : null }]);
     } finally {
+      clearTimeout(timeout);
       setBusy(false);
     }
   }
@@ -144,6 +155,9 @@ export default function Chat({ coverage, onMap, ask }) {
         {messages.map((m, i) => (
           <Message key={i} m={m} />
         ))}
+        {!busy && messages.at(-1)?.retry && (
+          <button className="retry" onClick={() => send(messages.at(-1).retry)}>Try again</button>
+        )}
         {busy && <div className="msg assistant">Thinking…</div>}
         <div ref={end} />
       </div>

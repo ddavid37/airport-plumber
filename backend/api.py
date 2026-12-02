@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, scoring, tools, voice
+from backend import agent, db, limits, scoring, tools, voice
 
 app = FastAPI(title="airport-plumber")
 
@@ -53,12 +53,56 @@ def get_airports(urgency: float = Query(50, ge=0), terminal: float = Query(30, g
     return {"generated_at": snap["generated_at"], "coverage": tools.coverage(), "sources": snap["sources"], "airports": rows}
 
 
+def client_ip(request: Request) -> str | None:
+    """The visitor's IP: Vercel puts it first in X-Forwarded-For."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    return forwarded.split(",")[0].strip() or (request.client.host if request.client else None)
+
+
 @app.post("/api/chat")
-def post_chat(req: ChatRequest) -> dict:
+def post_chat(req: ChatRequest, request: Request) -> dict:
     try:
-        return agent.chat([m.model_dump() for m in req.messages])
+        limits.check_question(client_ip(request))
+    except limits.LimitReached as e:
+        raise HTTPException(429, str(e)) from e
+    except Exception as e:  # the counter store is down: answer anyway rather than block everyone
+        print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)
+    try:
+        out = agent.chat([m.model_dump() for m in req.messages])
     except Exception as e:  # LLM provider errors: report, don't crash
         raise HTTPException(502, f"Agent error: {e}") from e
+    try:
+        limits.record_tokens(out.get("tokens", 0))
+    except Exception as e:
+        print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)
+    if out.get("unavailable"):  # no model provider could answer
+        raise HTTPException(503, out["reply"])
+    return out
+
+
+@app.get("/api/health")
+def get_health() -> dict:
+    """For uptime checks: data loads, the database answers (if configured), a model provider is configured.
+    Does not call a model, so checking it costs nothing."""
+    checks: dict[str, str] = {}
+    try:
+        checks["data"] = f"ok ({len(tools.load_snapshot()['airports'])} airports)"
+    except Exception as e:
+        checks["data"] = f"error: {e}"
+    if db.database_url():
+        try:
+            with db.connect() as conn:
+                conn.execute("SELECT 1")
+            checks["database"] = "ok"
+        except Exception as e:
+            checks["database"] = f"error: {type(e).__name__}"
+    else:
+        checks["database"] = "not configured (reads the JSON snapshot)"
+    providers = [c.name for c in agent.configured_providers(agent._env())]
+    checks["models"] = ", ".join(providers) or "error: none configured"
+    if any(v.startswith("error") for v in checks.values()):
+        raise HTTPException(503, checks)
+    return {"status": "ok", **checks}
 
 
 @app.post("/api/transcribe")

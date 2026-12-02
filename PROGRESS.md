@@ -329,3 +329,7 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 53 | `find_airport` with no match tells the agent to try the code it knows | The agent answered "not covered" for Boston and Providence; evals now 16/16 with the boardings case |
 | 54 | Airport photos stored in the repo (Wikidata match by code, Commons licence), not fetched live | Fast, credited, no outside request in the app |
 | 55 | `rank_airports` has `sort_by: boardings` | "Busiest airports" used scale-only weights and showed that score as the Opportunity Score |
+| 56 | Usage limits in Postgres: 20 questions per visitor per hour, 2M model tokens per day; visitors keyed by an HMAC of the IP | Public site with a paid model; counters must be shared across serverless instances; no IPs stored |
+| 57 | Limits fail open if the counter store is down; `/api/health` checks data, database and model config without calling a model | A database blip should not take the chat down; a health check must cost nothing |
+| 58 | CI on GitHub Actions: tests and frontend build on every PR, evals (min 14 of 15) when the agent, prompt, tools or evals change | Nothing stopped a bad prompt change from reaching production |
+| 59 | 60-second answer limit in the agent, 75-second limit in the browser, 30-second model timeout | A stuck provider should give a clear message, not a spinner |
