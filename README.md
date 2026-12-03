@@ -31,7 +31,7 @@ flowchart LR
   G <--> M[Azure OpenAI<br/>gpt-4.1-mini]
   A -. fallback .-> M2[Azure direct, then Groq]
   A -.-> LF[Langfuse traces]
-  X[Any MCP client<br/>Claude, Cursor, other agents] --> MCP[/api/mcp<br/>MCP server/]
+  X[Any MCP client<br/>Claude, Cursor, other agents] --> MCP["/api/mcp<br/>MCP server"]
   MCP --> T
 ```
 
