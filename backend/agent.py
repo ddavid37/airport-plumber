@@ -26,7 +26,7 @@ import openai
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, SystemMessage, ToolMessage
 from langchain_ollama import ChatOllama
-from langchain_openai import ChatOpenAI
+from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -45,6 +45,7 @@ NOT_ADVICE = "This is screening, not investment advice."
 # "Should we invest in LAX?", "Is BOS worth funding?": the model forgets the disclaimer, so code adds it.
 INVEST_QUESTION = re.compile(r"\b(should|worth|recommend|good idea|advise)\b.*\b(invest|buy|fund|financ)", re.I | re.S)
 OLLAMA_CONTEXT = 16_384  # tokens; Ollama's default window is smaller than prompt + tools + results
+AZURE_API_VERSION = "2024-10-21"  # for deployment-style Azure URLs (the APIM gateway)
 OLLAMA_TIMEOUT = 300  # seconds; a small local model is slower than a hosted one
 
 
@@ -66,6 +67,10 @@ PROVIDERS = {
     "azure": Provider(None, ("AZURE_OPENAI_API_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini",
                       url_var="AZURE_OPENAI_ENDPOINT", auth="api-key"),
     "groq": Provider("https://api.groq.com/openai/v1", ("GROQ_API_KEY",), "GROQ_MODEL", "openai/gpt-oss-120b"),
+    # Azure API Management in front of Azure OpenAI: token limits, keys and logs in one place. Its imported
+    # Foundry API takes the deployment-style URL (/openai/deployments/<name>/...), not /openai/v1.
+    "apim": Provider(None, ("APIM_KEY",), "AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini", url_var="APIM_ENDPOINT",
+                     auth="api-key", kind="azure-deployments"),
     # Any OpenAI-compatible LLM gateway (Portkey, LiteLLM, Vercel AI Gateway): one governed entry point
     # for keys, budgets, rate limits and logs. Put "gateway" first in LLM_PROVIDERS to send calls through it.
     "gateway": Provider(None, ("LLM_GATEWAY_API_KEY",), "LLM_GATEWAY_MODEL", "gpt-4.1-mini", url_var="LLM_GATEWAY_URL"),
@@ -132,6 +137,8 @@ def configured_providers(env: dict[str, str]) -> list[Configured]:
         url = env.get(p.url_var or "") or p.base_url
         if url and name == "azure":
             url = azure_url(url)
+        if url and name == "apim":  # gateway URL plus the API's URL suffix
+            url = f"{url.rstrip('/')}/{env.get('APIM_API_PATH', 'airport-plumber').strip('/')}"
         if key is not None and url:
             out.append(Configured(name, key, env.get(p.model_var) or p.default_model, url, p))
     return out
@@ -142,6 +149,9 @@ def make_model(c: Configured) -> BaseChatModel:
     if c.provider.kind == "ollama":
         return ChatOllama(model=c.model, base_url=c.url, temperature=0, num_ctx=OLLAMA_CONTEXT,
                           client_kwargs={"timeout": OLLAMA_TIMEOUT}).bind_tools(tools.tool_schemas())
+    if c.provider.kind == "azure-deployments":
+        return AzureChatOpenAI(azure_endpoint=c.url, azure_deployment=c.model, api_key=c.key, api_version=AZURE_API_VERSION,
+                               temperature=0, timeout=30, max_retries=RETRIES).bind_tools(tools.tool_schemas())
     headers = {"api-key": c.key} if c.provider.auth == "api-key" else None
     llm = ChatOpenAI(model=c.model, base_url=c.url, api_key=c.key, default_headers=headers,
                      temperature=0, timeout=30, max_retries=RETRIES)

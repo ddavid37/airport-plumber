@@ -192,3 +192,11 @@ def test_gateway_is_used_only_when_configured():
     env = {**ENV, "LLM_PROVIDERS": "gateway,azure", "LLM_GATEWAY_URL": "https://gw.example/v1", "LLM_GATEWAY_API_KEY": "g"}
     first = agent.configured_providers(env)[0]
     assert (first.name, first.url, first.model) == ("gateway", "https://gw.example/v1", "gpt-4.1-mini")
+
+
+def test_apim_uses_deployment_style_azure_client():
+    from langchain_openai import AzureChatOpenAI
+    env = {**ENV, "LLM_PROVIDERS": "apim,azure", "APIM_ENDPOINT": "https://gw.azure-api.net/", "APIM_KEY": "k"}
+    first = agent.configured_providers(env)[0]
+    assert (first.name, first.url, first.model) == ("apim", "https://gw.azure-api.net/airport-plumber", "gpt-4.1-mini")
+    assert isinstance(agent.make_model(first).bound, AzureChatOpenAI)
