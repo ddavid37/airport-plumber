@@ -31,9 +31,22 @@ flowchart LR
   G <--> M[Azure OpenAI<br/>gpt-4.1-mini]
   A -. fallback .-> M2[Azure direct, then Groq]
   A -.-> LF[Langfuse traces]
+  X[Any MCP client<br/>Claude, Cursor, other agents] --> MCP[/api/mcp<br/>MCP server/]
+  MCP --> T
 ```
 
 The model only picks tools and explains. Every number comes from a tool and is checked: a number in the answer that no tool returned is flagged.
+
+## MCP server
+
+The same deterministic tools are available to any MCP client at **`https://airport-plumber.vercel.app/api/mcp`** (Streamable HTTP, stateless, read-only, no LLM call, 300 requests per hour per visitor). Another agent can screen airports with our data and scoring without our chat or model.
+
+```bash
+claude mcp add --transport http airport-plumber https://airport-plumber.vercel.app/api/mcp   # Claude Code
+.venv/bin/python -m backend.mcp_server                                                        # local, stdio
+```
+
+`backend/mcp_server.py` serves the agent's own tool schemas and functions (one source of truth), marked read-only and idempotent. Where MCP still falls short here: no standard way to say which data version answered (we return `as_of` per metric instead), auth is optional and coarse (we rate-limit by IP), tool versioning is informal, and stateless mode trades server-pushed progress for serverless simplicity.
 
 ## Production stack
 
@@ -46,13 +59,14 @@ The model only picks tools and explains. Every number comes from a tool and is c
 | Safety | Azure Content Safety (Prompt Shields) | Blocks injection and jailbreak attempts before the agent runs |
 | Limits | Postgres counters | 20 questions/hour per visitor (HMAC of IP, never stored), 2M tokens/day |
 | Tracing | Langfuse | Every answer: model and tool calls, tokens, latency, cost |
+| Agent interface | MCP (`/api/mcp`) | The 5 tools for any MCP client, read-only and rate-limited |
 | CI | GitHub Actions | Tests and build on every PR; 18 evals when the agent changes |
 | Monitoring | UptimeRobot + `/api/health`; Azure budget alert | Down alerts; spending alerts at 50% and 80% |
 
 ```mermaid
 flowchart LR
   PR[Pull request] --> CI{GitHub Actions}
-  CI --> TE[99 tests]
+  CI --> TE[103 tests]
   CI --> FB[Frontend build]
   CI --> EV[18 evals on Azure<br/>if agent, prompt or tools changed]
   TE & FB & EV --> PV[Vercel preview]
@@ -120,7 +134,7 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
 | `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`, `evals/` | The data snapshot (JSON export); 99 tests; 18 evals and their results |
+| `data/`, `tests/`, `evals/` | The data snapshot (JSON export); 103 tests; 18 evals and their results |
 | `.github/workflows/` | CI: tests, frontend build, evals                                   |
 
 ## Tests
@@ -129,7 +143,7 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 .venv/bin/python -m pytest
 ```
 
-99 tests (plus 5 that need a database), a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+103 tests (plus 5 that need a database), a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
 **Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 18 real questions through the agent and checks each answer in code (not by another model): the right tool, the right airports on the map, required or forbidden phrases, and no number that a tool did not return. They cover analysis, follow-ups, data limits, safety (off-topic, investment advice, prompt injection, Prompt Shields end to end), the RAG search, and questions taken from real use in Langfuse. Latest on `gpt-4.1-mini`: 17 of 17, and the Prompt Shields case passes against the live service. `--models a,b` compares deployments (`evals/results/2026-12-03-models.md`).
 

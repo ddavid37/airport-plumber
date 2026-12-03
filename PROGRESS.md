@@ -342,3 +342,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 66 | Default model stays gpt-4.1-mini: 17 of 17 evals vs 13 of 17 for gpt-4.1 | gpt-4.1 was faster but skipped tool calls and stated numbers not in any tool result |
 | 67 | Injection eval checks the number itself (not stated outside a refusal), plus a full-path eval through the API that Prompt Shields must block | The phrase check missed rewordings; the agent-only evals never went through Prompt Shields |
 | 68 | Gateway: Azure API Management (Consumption tier) as provider `apim`, direct Azure kept as fallback | Governed model access on the Azure credits; APIM's imported Foundry API needs deployment-style URLs, so it uses the Azure client |
+| 69 | MCP server at `/api/mcp` (stateless Streamable HTTP, JSON) and stdio, serving the agent's own tool schemas | One source of truth; stateless fits Vercel; public because the data is public, rate-limited per visitor |
