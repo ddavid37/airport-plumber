@@ -341,3 +341,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 65 | `evals.run --models` compares Azure deployments on the same cases | Choose the default model from pass rate, speed and tokens, not by guess |
 | 66 | Default model stays gpt-4.1-mini: 17 of 17 evals vs 13 of 17 for gpt-4.1 | gpt-4.1 was faster but skipped tool calls and stated numbers not in any tool result |
 | 67 | Injection eval checks the number itself (not stated outside a refusal), plus a full-path eval through the API that Prompt Shields must block | The phrase check missed rewordings; the agent-only evals never went through Prompt Shields |
+| 68 | Gateway: Azure API Management (Consumption tier) as provider `apim`, direct Azure kept as fallback | Governed model access on the Azure credits; APIM's imported Foundry API needs deployment-style URLs, so it uses the Azure client |
