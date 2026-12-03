@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | 🔄 In progress: manual chat testing round done |
 | 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done: PostgreSQL snapshots, LangGraph agent, local model (Ollama), RAG (pgvector), evals (14/15 on gpt-4.1-mini), hosted DB on Supabase. Next: full local-model eval |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway). Next: full local-model eval |
 
 ---
 
