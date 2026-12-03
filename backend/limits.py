@@ -17,6 +17,7 @@ from backend import db
 
 QUESTIONS_PER_HOUR = int(os.environ.get("CHAT_QUESTIONS_PER_HOUR", "20"))
 TOKENS_PER_DAY = int(os.environ.get("CHAT_TOKENS_PER_DAY", "2000000"))
+MCP_CALLS_PER_HOUR = int(os.environ.get("MCP_CALLS_PER_HOUR", "300"))  # MCP requests: no LLM, cheap
 # Must be the same on every server instance, or one visitor gets a new key per instance.
 # The database URL is already a secret shared by all instances; without either, a per-process salt.
 _SALT = (os.environ.get("LIMITS_SALT") or db.database_url() or secrets.token_hex(16)).encode()
@@ -62,3 +63,10 @@ def check_question(ip: str | None, now: datetime | None = None) -> None:
 def record_tokens(tokens: int, now: datetime | None = None) -> None:
     if tokens > 0:
         _add(("tokens", _windows(now or datetime.now(timezone.utc))[1], tokens))
+
+
+def check_mcp_call(ip: str | None, now: datetime | None = None) -> None:
+    """Count one MCP request; raise LimitReached over MCP_CALLS_PER_HOUR for this visitor."""
+    hour = _windows(now or datetime.now(timezone.utc))[0]
+    if _add(("mcp:" + visitor_key(ip), hour, 1))[0] > MCP_CALLS_PER_HOUR:
+        raise LimitReached(f"More than {MCP_CALLS_PER_HOUR} MCP requests this hour. Please try again later.")

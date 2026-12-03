@@ -8,12 +8,15 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from starlette.routing import Route
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, db, limits, observability, scoring, shields, tools, voice
+from backend import agent, db, limits, mcp_server, observability, scoring, shields, tools, voice
 
 observability.init_sentry(agent._env())
 app = FastAPI(title="airport-plumber")
+# MCP: the same tools for any MCP client (backend/mcp_server.py).
+app.router.routes.append(Route("/api/mcp", mcp_server.MCPEndpoint(), methods=["GET", "POST", "DELETE"]))
 
 
 class Message(BaseModel):
