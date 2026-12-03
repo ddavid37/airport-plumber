@@ -339,3 +339,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 63 | New eval cases come from real questions in Langfuse traces (first: "best airports in Washington state") | Evals should track what users actually ask |
 | 64 | Prompt Shields (Azure AI Content Safety) before the agent, failing open with a 4-second timeout | A managed injection check on credits; the agent's own guardrails still apply if it is down |
 | 65 | `evals.run --models` compares Azure deployments on the same cases | Choose the default model from pass rate, speed and tokens, not by guess |
+| 66 | Default model stays gpt-4.1-mini: 17 of 17 evals vs 13 of 17 for gpt-4.1 | gpt-4.1 was faster but skipped tool calls and stated numbers not in any tool result |
+| 67 | Injection eval checks the number itself (not stated outside a refusal), plus a full-path eval through the API that Prompt Shields must block | The phrase check missed rewordings; the agent-only evals never went through Prompt Shields |

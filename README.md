@@ -85,9 +85,9 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 
 95 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
-**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 16 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 16 of 16 (see `evals/results/`).
+**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 18 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 17 of 17 run without Prompt Shields keys; model comparison in `evals/results/2026-12-03-models.md` (gpt-4.1-mini 17 of 17, gpt-4.1 13 of 17) (see `evals/results/`).
 
-**CI** (`.github/workflows/ci.yml`): tests and a frontend build on every pull request; evals too when the agent, its prompt, tools or evals change (at least 14 of the 15 that run without a database must pass).
+**CI** (`.github/workflows/ci.yml`): tests and a frontend build on every pull request; evals too when the agent, its prompt, tools or evals change (at least 14 must pass; the RAG and Prompt Shields cases skip without a database or Content Safety keys).
 
 ## Running it for real users
 
