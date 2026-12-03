@@ -45,3 +45,8 @@ def test_rate_limited_per_visitor(monkeypatch):
     monkeypatch.setattr(limits, "MCP_CALLS_PER_HOUR", 2)
     codes = [rpc("tools/list", headers={"x-forwarded-for": "7.7.7.7"}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_get_explains_instead_of_streaming():
+    r = client.get("/api/mcp")
+    assert r.status_code == 405 and r.headers["allow"] == "POST" and "claude mcp add" in r.json()["connect"]
