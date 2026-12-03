@@ -14,6 +14,51 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 - **Chat agent** that picks tools and explains; it never calculates.
 - **Interactive map** linked to the chat, with an airport popup and "Ask the agent".
 - **Voice input** (speech to text).
+- **Production setup:** usage limits, prompt-injection screening, a governed model gateway, tracing, uptime checks and evals that gate every change.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[User: chat or voice] --> W[Next.js + MapLibre<br/>Vercel]
+  W --> API[FastAPI<br/>Vercel]
+  API --> L[Usage limits<br/>20/h per visitor, 2M tokens/day]
+  L --> PS[Prompt Shields<br/>Azure Content Safety]
+  PS --> A[LangGraph agent]
+  A <--> T[5 deterministic tools<br/>scoring in plain code]
+  T <--> DB[(Supabase Postgres<br/>snapshots + pgvector)]
+  A <--> G[Azure API Management<br/>60 calls/min]
+  G <--> M[Azure OpenAI<br/>gpt-4.1-mini]
+  A -. fallback .-> M2[Azure direct, then Groq]
+  A -.-> LF[Langfuse traces]
+```
+
+The model only picks tools and explains. Every number comes from a tool and is checked: a number in the answer that no tool returned is flagged.
+
+## Production stack
+
+| Layer | Tool | What it does here |
+|---|---|---|
+| Hosting | Vercel | Frontend and Python API; a preview deploy per pull request |
+| Data | Supabase (Postgres + pgvector) | Versioned airport snapshots, method-doc vectors, usage counters |
+| Model | Azure OpenAI `gpt-4.1-mini` | Chosen by evals: 17 of 17 vs 13 of 17 for `gpt-4.1`, which skipped tools and invented numbers |
+| Gateway | Azure API Management | All model calls; 60 calls/min limit; direct Azure and Groq as fallbacks |
+| Safety | Azure Content Safety (Prompt Shields) | Blocks injection and jailbreak attempts before the agent runs |
+| Limits | Postgres counters | 20 questions/hour per visitor (HMAC of IP, never stored), 2M tokens/day |
+| Tracing | Langfuse | Every answer: model and tool calls, tokens, latency, cost |
+| CI | GitHub Actions | Tests and build on every PR; 18 evals when the agent changes |
+| Monitoring | UptimeRobot + `/api/health`; Azure budget alert | Down alerts; spending alerts at 50% and 80% |
+
+```mermaid
+flowchart LR
+  PR[Pull request] --> CI{GitHub Actions}
+  CI --> TE[99 tests]
+  CI --> FB[Frontend build]
+  CI --> EV[18 evals on Azure<br/>if agent, prompt or tools changed]
+  TE & FB & EV --> PV[Vercel preview]
+  PV --> MG[Merge] --> PD[Production]
+  PD --> OB[Langfuse · UptimeRobot · budget alert]
+```
 
 ### What the recommendations leave out, on purpose
 
@@ -75,7 +120,8 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
 | `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
-| `data/`, `tests/`   | The data snapshot (JSON export); 87 tests, evals                            |
+| `data/`, `tests/`, `evals/` | The data snapshot (JSON export); 99 tests; 18 evals and their results |
+| `.github/workflows/` | CI: tests, frontend build, evals                                   |
 
 ## Tests
 
@@ -83,22 +129,22 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 .venv/bin/python -m pytest
 ```
 
-95 tests, a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
+99 tests (plus 5 that need a database), a few seconds (run `./run.sh` once first to create `.venv`). They cover the scoring functions (one test each), the data pipeline and its checks, the agent's tools, the agent graph (provider fallback, tool rounds), the output number check, the API, usage limits and the health check, the database (round trip and rollback) and RAG search; the 5 database tests skip when no database is reachable. No test calls a real model or the internet: external calls are replaced with fakes, so results are fast, free and repeatable.
 
-**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 18 questions through the agent and checks the answers in code. Latest for `gpt-4.1-mini`: 17 of 17 run without Prompt Shields keys; model comparison in `evals/results/2026-12-03-models.md` (gpt-4.1-mini 17 of 17, gpt-4.1 13 of 17) (see `evals/results/`).
+**Evals** (real models, so not part of the tests): `.venv/bin/python -m evals.run --provider azure` runs 18 real questions through the agent and checks each answer in code (not by another model): the right tool, the right airports on the map, required or forbidden phrases, and no number that a tool did not return. They cover analysis, follow-ups, data limits, safety (off-topic, investment advice, prompt injection, Prompt Shields end to end), the RAG search, and questions taken from real use in Langfuse. Latest on `gpt-4.1-mini`: 17 of 17, and the Prompt Shields case passes against the live service. `--models a,b` compares deployments (`evals/results/2026-12-03-models.md`).
 
 **CI** (`.github/workflows/ci.yml`): tests and a frontend build on every pull request; evals too when the agent, its prompt, tools or evals change (at least 14 must pass; the RAG and Prompt Shields cases skip without a database or Content Safety keys).
 
-## Running it for real users
+## Configuration for production
 
-- **Usage limits:** 20 questions per visitor per hour and 2M model tokens per day (`CHAT_QUESTIONS_PER_HOUR`, `CHAT_TOKENS_PER_DAY`). Counters live in Postgres so all server instances share them; visitors are keyed by an HMAC of their IP, which is never stored. Over a limit, the chat says when to come back.
-- **Health:** `GET /api/health` checks the data, the database and the model configuration without calling a model (free to poll from an uptime monitor). It returns 503 when something is wrong.
-- **Tracing:** with `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set, every answer becomes a Langfuse trace (each model and tool call, tokens, timing). **Errors:** with `SENTRY_DSN` set, unhandled errors go to Sentry (no request bodies or IPs).
-- **Prompt Shields (optional):** with `AZURE_CONTENT_SAFETY_ENDPOINT` and `AZURE_CONTENT_SAFETY_KEY` set, each question is checked for prompt injection and jailbreaks before the agent runs; flagged ones get a refusal without a model call. If the check is slow or down, the question goes through.
-- **Model comparison:** `.venv/bin/python -m evals.run --models gpt-4.1-mini,gpt-4.1` runs the evals on each Azure deployment and writes one table to `evals/results/`.
-- **Azure API Management gateway:** with `APIM_ENDPOINT` and `APIM_KEY` set and `LLM_PROVIDERS=apim,azure,groq`, model calls go through APIM (token limits, keys, call logs), with direct Azure as the fallback.
-- **LLM gateway (optional):** any OpenAI-compatible gateway (Portkey, LiteLLM, Vercel AI Gateway) can be put first in `LLM_PROVIDERS` as `gateway`, to govern keys, budgets and logs in one place.
-- **Failures:** answers stop after 60 seconds; when no model is available the API returns 503 and the chat shows a "Try again" button.
+Each feature is off until its keys are set (see `.env.example`):
+
+- **Usage limits:** `CHAT_QUESTIONS_PER_HOUR`, `CHAT_TOKENS_PER_DAY`. Over a limit, the chat says when to come back. They fail open if the counter store is down.
+- **Health:** `GET /api/health` checks data, database and model configuration without calling a model; 503 when something is wrong.
+- **Prompt Shields:** `AZURE_CONTENT_SAFETY_ENDPOINT`, `AZURE_CONTENT_SAFETY_KEY`. Fails open after 4 s; the agent's own guardrails still apply.
+- **Gateway:** `APIM_ENDPOINT`, `APIM_KEY`, `LLM_PROVIDERS=apim,azure,groq`. Any OpenAI-compatible gateway (Portkey, LiteLLM) also works as `gateway`.
+- **Tracing and errors:** `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`; `SENTRY_DSN` (optional).
+- **Failures:** 30 s per model call, 60 s per answer, 75 s in the browser; the chat shows clear messages and a "Try again" button.
 
 ## Interview feedback and v2
 
@@ -111,5 +157,7 @@ Feedback from HR after the interview (Oct 2026): the presentation was strong, at
 | No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
 | No evaluation of the agent | My own goal | 15 eval cases checked in code; they found two gaps, now fixed in code | ✅ Step 5 |
 | No vector database | My own goal, not from the interview | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
+| Database only local | My own goal | Hosted on Supabase; live site reads from it | ✅ Step 6 |
+| Not ready for real users | My own review (Dec 2026) | Usage limits, health check, CI with evals, Langfuse tracing, Prompt Shields, API Management gateway, model choice by evals | ✅ |
 
-The product stays the same: same scoring, same 5 tools, same guardrails.
+The product stays the same: same scoring and guardrails, the same 5 tools (plus a boardings sort and the RAG search).
