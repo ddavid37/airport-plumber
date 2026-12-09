@@ -163,18 +163,16 @@ Each feature is off until its keys are set (see `.env.example`):
 - **Tracing and errors:** `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`; `SENTRY_DSN` (optional).
 - **Failures:** 30 s per model call, 60 s per answer, 75 s in the browser; the chat shows clear messages and a "Try again" button.
 
-## Interview feedback and v2
+## v2: a stronger stack
 
-Feedback from HR after the interview (Oct 2026): the presentation was strong, at a level suited to real stakeholders and customers; the technical stack was not sufficient. The points below are my own reading of the interview, not a list I was given.
-
-| Point | Source | v2 change | Status |
-|-------|--------|-----------|--------|
-| Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
-| Unclear answer about the agent's system prompt | My answer in the interview | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
-| No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
-| No evaluation of the agent | My own goal | Eval cases checked in code (15 at first, now 18, run in CI); they found gaps, now fixed in code | ✅ Step 5 |
-| No vector database | My own goal, not from the interview | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
-| Database only local | My own goal | Hosted on Supabase; live site reads from it | ✅ Step 6 |
-| Not ready for real users | My own review (Dec 2026) | Usage limits, health check, CI with evals, Langfuse tracing, Prompt Shields, API Management gateway, model choice by evals | ✅ |
+| Point | v2 change | Status |
+|-------|-----------|--------|
+| Data stored in a JSON file, not a database | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 |
+| System prompt mixed into the code | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
+| No agent framework | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
+| No evaluation of the agent | Eval cases checked in code (15 at first, now 18, run in CI); they found gaps, now fixed in code | ✅ Step 5 |
+| No vector database | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
+| Database only local | Hosted on Supabase; live site reads from it | ✅ Step 6 |
+| Not ready for real users | Usage limits, health check, CI with evals, Langfuse tracing, Prompt Shields, API Management gateway, MCP server, model choice by evals | ✅ |
 
 The product stays the same: same scoring and guardrails, the same 5 tools (plus a boardings sort and the RAG search).
