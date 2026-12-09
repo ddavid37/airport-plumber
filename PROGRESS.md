@@ -15,10 +15,10 @@ How this solution was designed, step by step. Each step records what we decided 
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
 | 6 | MVP | ✅ Done: pipeline, scoring, agent with model fallback, chat, map and voice on all 144 hubs; deployed at https://airport-plumber.vercel.app. Not built: memo trend chart, weight sliders |
-| 7 | Evaluate | 🔄 In progress: manual chat testing round done |
-| 8 | Production | 🔄 App live on Vercel (redeploys on every push); monthly data refresh designed, not built |
+| 7 | Evaluate | ✅ 18 evals checked in code, run in CI on agent changes; model chosen by evals (gpt-4.1-mini 17/17 vs gpt-4.1 13/17) |
+| 8 | Production | ✅ Live on Vercel with Supabase, usage limits, health check and uptime alerts, Langfuse tracing, Prompt Shields, Azure API Management, MCP server. 🔄 Monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway). Next: full local-model eval |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway, MCP server). Next: full local-model eval |
 
 ---
 
@@ -232,7 +232,8 @@ A critical review found the verdict rests on the least reliable input (runway ca
 ### Now
 
 - **The app is in production:** https://airport-plumber.vercel.app (Next.js + FastAPI on Vercel); every push to `main` redeploys it.
-- **The data pipeline runs locally, on purpose:** it runs once, and writes `data/airports.json` (~1 MB at 144 hubs), which is committed. The app reads only that file.
+- **The data pipeline runs locally, on purpose:** it writes the snapshot to Supabase Postgres (the live app reads it from there) and exports `data/airports.json` (~1 MB), which is committed as a fallback and an audit trail.
+- **Around the app:** usage limits, Prompt Shields, Azure API Management for model calls, Langfuse tracing, `/api/health` with an uptime monitor, an Azure budget alert, and CI that runs tests and evals on every pull request. Other agents can use the tools through the MCP server at `/api/mcp`.
 - Raw downloads (~760 MB in `data/raw/`) stay local and gitignored; the pipeline re-fetches anything missing.
 - **Why local:** the data changes monthly and the heavy work is a one-off batch. Cloud infrastructure would add cost and setup time without changing what the analyst sees.
 

@@ -12,9 +12,10 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 - **Deterministic scoring** of the 144 FAA hub airports: a verdict (Need now / Need later / Not needed) and an Opportunity Score, every number with source and date.
 - **Chat agent** that picks tools and explains; it never calculates.
-- **Interactive map** linked to the chat, with an airport popup and "Ask the agent".
+- **Interactive map** linked to the chat. Each airport's popup has a photo, the score breakdown, every metric with its formula and source one click away, and "Ask the agent". A "How the agent works" panel lists the tools and their parameters.
 - **Voice input** (speech to text).
-- **Production setup:** usage limits, prompt-injection screening, a governed model gateway, tracing, uptime checks and evals that gate every change.
+- **MCP server, bring your own AI:** the same tools at `/api/mcp`, so Claude or any MCP client can use the data and scoring directly.
+- **Production setup:** usage limits, Prompt Shields on user questions, all model calls through Azure API Management, Langfuse tracing, uptime and budget alerts, and evals that run in CI on every agent change.
 
 ## How it works
 
@@ -96,13 +97,13 @@ Needs Python 3.12+ (developed on 3.14) and Node 20+.
 
 Then open http://localhost:3000. The first run installs dependencies and creates `.env`: add the Azure OpenAI settings and/or a free `GROQ_API_KEY` (Groq alone is enough; it also powers voice input).
 
-Try: "Which airports in New England are strong candidates for terminal expansion?", "Compare LA and Santa Ana airport congestion levels.", "What is the percentage of long haul flights out of Anchorage?", "What is the unmet flight demand in SFO and why?"
+Try: "Which airports in New England are strong candidates for terminal expansion?", "Compare LA and Santa Ana airport congestion levels.", "What is the percentage of long haul flights out of Anchorage?", "What is the unmet flight demand in SFO and why?", "Review and compare the airports near Washington DC.", "What are the top 5 busiest airports in the US?"
 
 The data snapshot `data/airports.json` is in the repo. To rebuild it: `.venv/bin/python -m backend.pipeline.build` (the first download takes about an hour).
 
 ### With the database (optional)
 
-Without `DATABASE_URL` the app reads `data/airports.json`. To read from PostgreSQL instead (needs Docker):
+Without `DATABASE_URL` the app reads `data/airports.json`. The live site uses a hosted Supabase Postgres (with pgvector): put its session-pooler connection string in `DATABASE_URL`. To run PostgreSQL locally instead (needs Docker):
 
 ```bash
 docker compose up -d                      # PostgreSQL 16 + pgvector on port 5433
@@ -124,7 +125,7 @@ Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3
 
 ### Method search (RAG, optional)
 
-Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 39 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages.
+Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 42 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages.
 
 ## Repository
 
@@ -132,7 +133,7 @@ Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/p
 | ------------------- | -------------------------------------------------------------------- |
 | `backend/pipeline/` | Offline data pipeline: public sources → checked snapshot             |
 | `backend/db/`       | PostgreSQL schema, snapshot save/load, seed script                   |
-| `backend/`          | Scoring, agent tools, agent (LangGraph), output check, voice, API    |
+| `backend/`          | Scoring, tools, agent (LangGraph), output check, API, usage limits, Prompt Shields, MCP server, tracing, voice |
 | `frontend/`         | Next.js app: chat and MapLibre map                                   |
 | `data/`, `tests/`, `evals/` | The data snapshot (JSON export); 103 tests; 18 evals and their results |
 | `.github/workflows/` | CI: tests, frontend build, evals                                   |
@@ -169,7 +170,7 @@ Feedback from HR after the interview (Oct 2026): the presentation was strong, at
 | Data stored in a JSON file, not a database | Interviewer's question about storage | PostgreSQL with versioned snapshots; the pipeline writes in one transaction | ✅ Step 1 (local) |
 | Unclear answer about the agent's system prompt | My answer in the interview | System prompt in its own file (`backend/prompts/system.md`), described in DESIGN.md §5 | ✅ Step 2 |
 | No agent framework | My own review after the interview | Agent loop rebuilt on LangGraph (model and tools nodes) | ✅ Step 2 |
-| No evaluation of the agent | My own goal | 15 eval cases checked in code; they found two gaps, now fixed in code | ✅ Step 5 |
+| No evaluation of the agent | My own goal | Eval cases checked in code (15 at first, now 18, run in CI); they found gaps, now fixed in code | ✅ Step 5 |
 | No vector database | My own goal, not from the interview | pgvector in the same Postgres; RAG tool `search_methodology` over the method docs | ✅ Step 4 |
 | Database only local | My own goal | Hosted on Supabase; live site reads from it | ✅ Step 6 |
 | Not ready for real users | My own review (Dec 2026) | Usage limits, health check, CI with evals, Langfuse tracing, Prompt Shields, API Management gateway, model choice by evals | ✅ |

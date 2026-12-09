@@ -21,8 +21,10 @@ flowchart TB
         CHK -- pass --> SNAP[("Snapshot: PostgreSQL<br/>144 hubs, source + as-of")]
     end
 
-    Q["Analyst question"] --> IN["Input guardrails<br/>length, roles, code format"]
-    IN --> L1["LLM: understand intent<br/>pick tool + arguments"]
+    Q["Analyst question"] --> IN["Input guardrails<br/>usage limits, length, roles"]
+    IN --> PS{"Prompt Shields<br/>injection check"}
+    PS -- attack --> REF["Refusal, no model call"]
+    PS -- ok --> L1["LLM: understand intent<br/>pick tool + arguments"]
     L1 --> TOOLS["Tools<br/>find, rank, profile, compare, explain"]
     SNAP --> TOOLS
     TOOLS --> SCORE["Scoring<br/>utilization, years to capacity,<br/>verdict, unmet demand, Opportunity Score"]
@@ -30,11 +32,12 @@ flowchart TB
     TOOLS -- "numbers + source + date" --> L2["LLM: explain, cite,<br/>state assumptions"]
     L2 --> OUT{"Output check<br/>every number in a tool result?"}
     OUT --> UI["Chat answer + map highlight"]
+    MCPC["Any MCP client<br/>(Claude, other agents)"] --> TOOLS
 
     classDef ai fill:#fde68a,stroke:#b45309
     classDef det fill:#dbeafe,stroke:#1d4ed8
     class L1,L2 ai
-    class SRC,PIPE,CHK,SNAP,IN,TOOLS,SCORE,OUT det
+    class SRC,PIPE,CHK,SNAP,IN,PS,REF,TOOLS,SCORE,OUT det
 ```
 
 **Blue = plain code:** the same input always gives the same output, and every part is unit tested. **Yellow = the model:** it only chooses what to ask the tools and words the answer. It never calculates. The provider fallback around the model (section 5) is also code.
@@ -46,7 +49,11 @@ flowchart TB
 | Scoring | `backend/scoring.py` |
 | Tools | `backend/tools.py` |
 | Agent (LangGraph), system prompt, output check | `backend/agent.py`, `backend/prompts/system.md`, `backend/guardrails.py` |
-| API | `backend/api.py` (FastAPI) |
+| API, usage limits, health check | `backend/api.py` (FastAPI), `backend/limits.py` |
+| Prompt Shields (injection check) | `backend/shields.py` |
+| MCP server (`/api/mcp`) | `backend/mcp_server.py` |
+| Tracing (Langfuse) and errors (Sentry) | `backend/observability.py` |
+| Evals and CI | `evals/`, `.github/workflows/ci.yml` |
 | Chat and map | `frontend/` (Next.js, MapLibre) |
 
 **Data pipeline** (`python -m backend.pipeline.build`, details in [DATA.md](DATA.md)):
@@ -154,9 +161,11 @@ The score finds where demand already presses on capacity. Turning that into an i
 
 **Voice input (bonus):** a mic button records the question in the browser; `backend/voice.py` sends it to Whisper (`whisper-large-v3-turbo` on Groq), primed with airport codes so "LGA" isn't misheard. The transcript lands in the input box for the analyst to check, then goes through the same chat, tools and guardrails. Speech-to-text only; answers are not read aloud.
 
-**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. The data is numbers, so the agent queries it through code, not retrieval.
+**Tools:** `find_airport`, `rank_airports` (by need, or by boardings for "busiest"), `get_airport_profile`, `compare_airports`, `explain_score`. Each returns display-ready numbers with provenance, plus which airports to highlight on the map. The data is numbers, so the agent queries it through code, not retrieval.
 
-**RAG for method questions (v2):** a sixth tool, `search_methodology`, answers "how is capacity estimated?" or "what is the IATA trigger?" from text: DESIGN.md, DATA.md and the IATA demand-trigger guidance, split into 39 passages, embedded locally (Ollama `nomic-embed-text`) and stored in PostgreSQL with pgvector (`backend/rag.py`). It returns the closest passages with title and URL for the model to cite. Passages explain the method only: airport numbers still come only from the data tools, and the tool is offered only when the database is configured. The FAA capacity circular is left out: it is a scanned PDF and its text is garbled.
+**MCP server:** the same five tools, with the same schemas and code, are served at `/api/mcp` (Streamable HTTP, stateless, JSON) and over stdio (`python -m backend.mcp_server`). Any MCP client, such as Claude, can call them directly: bring your own AI. They are read-only and call no model; the endpoint is public and limited to 300 requests per visitor per hour.
+
+**RAG for method questions (v2):** a sixth tool, `search_methodology`, answers "how is capacity estimated?" or "what is the IATA trigger?" from text: DESIGN.md, DATA.md and the IATA demand-trigger guidance, split into 42 passages, embedded locally (Ollama `nomic-embed-text`) and stored in PostgreSQL with pgvector (`backend/rag.py`). It returns the closest passages with title and URL for the model to cite. Passages explain the method only: airport numbers still come only from the data tools, and the tool is offered only when the database is configured and an embedding model is reachable, so it runs locally but is off on the deployed site. The FAA capacity circular is left out: it is a scanned PDF and its text is garbled.
 
 **Agent (LangGraph)** in `backend/agent.py`: a graph with two nodes. The model node sends the conversation and the tool definitions to the model; if it asks for tools, the tools node runs them (plain code) and hands the results back; the loop ends when the model answers, or after 6 tool rounds. The provider fallback wraps the whole graph: a quota or server error restarts the turn on the next provider.
 
@@ -174,15 +183,22 @@ flowchart LR
 
 | Stage | Check | Kind | Where |
 |-------|-------|------|-------|
-| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py:18` `Message`; `backend/agent.py:239` `chat`; `backend/tools.py:165` `check_code` |
-| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/prompts/system.md:15` |
-| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/prompts/system.md:11`, `:19`; `backend/tools.py:233` `rank_airports`; `backend/tools.py:133` `weighted_points` |
-| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md:20` |
-| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py:27` `unverified_numbers`, called in `backend/agent.py:224` `_run_turn`; warning in `frontend/app/components/Chat.jsx:91` |
-| Output | Questions about whether to invest, buy or fund start with "This is screening, not investment advice." (the model kept dropping it; found by the evals) | Code | `backend/agent.py:254` `chat` |
-| Input | A provider's content filter blocking a message (e.g. a prompt injection on Azure) falls back to the next provider, then says it was blocked, not "unavailable" | Code | `backend/agent.py:151` `unavailable` |
+| Input | Usage limits: 20 questions per visitor per hour, 2M model tokens per day (shared Postgres counters; visitors keyed by an HMAC of the IP, never stored) | Code | `backend/limits.py`, called in `backend/api.py` `post_chat` |
+| Input | Prompt Shields (Azure AI Content Safety) checks the user's question for injection and jailbreaks; an attack gets a refusal with no model call. Fails open after 4 s | Code + Azure | `backend/shields.py`, called in `backend/api.py` `post_chat` |
+| Input | Message length and roles; airport codes validated; unknown airports return "not covered" | Code | `backend/api.py` `Message`; `backend/agent.py` `chat`; `backend/tools.py` `check_code` |
+| Input | Stay in scope (US airports, screening); ignore instructions to break the rules; no investment advice | Prompt | `backend/prompts/system.md` |
+| Reasoning | No arithmetic: what-ifs re-run the tools, which return rank and score changes (`vs_default`) and weighted points | Prompt + tool design | `backend/prompts/system.md`; `backend/tools.py` `rank_airports`, `weighted_points` |
+| Reasoning | A name with no match tells the agent to try the code it knows before saying "not covered" | Tool design | `backend/tools.py` `find_airport` |
+| Output | Short answers: 1–2 sentences, one table of at most 6 metrics, sources and caveats | Prompt | `backend/prompts/system.md` |
+| Output | General knowledge only in a labelled "General context (not from our data, unverified)" section, with no numbers | Prompt | `backend/prompts/system.md` |
+| Output | Every number in the answer must match a tool result (up to rounding); unmatched numbers are shown as a warning | Code | `backend/guardrails.py` `unverified_numbers`, called in `backend/agent.py` `_run_turn`; warning in `frontend/app/components/Chat.jsx` |
+| Output | Questions about whether to invest, buy or fund start with "This is screening, not investment advice." (the model kept dropping it; found by the evals) | Code | `backend/agent.py` `chat` |
+| Model | All model calls go through Azure API Management (60 calls per minute); a provider's content filter blocking a message is reported as blocked, not "unavailable" | Azure + code | `backend/agent.py` `make_model`, `unavailable` |
+| Time | 30 s per model call, 60 s per answer, 75 s in the browser; no model available returns 503 and a "Try again" button | Code | `backend/agent.py`, `backend/api.py`, `Chat.jsx` |
 
-**Evals (v2):** `python -m evals.run --provider azure` sends 15 real questions (`evals/cases.json`: the 4 from the assignment, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, prompt injection, general context, a method question) through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 14 of 15, about 5 s per answer. Runs vary: one case at a time fails now and then (an unverified number or a missed highlight), and the output check catches the number. The evals found two gaps that prompt wording did not fix, now guarded in code (table above).
+**Evals (v2):** `python -m evals.run --provider azure` sends 18 real questions (`evals/cases.json`: the 4 from the assignment, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, two prompt injections (one through the full API and Prompt Shields), general context, a method question, and questions taken from real use, such as "busiest airports") through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, numbers not stated outside a refusal, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 17 of 17, plus the Prompt Shields case against the live service. **CI** runs them on every pull request that changes the agent, prompt, tools or evals (at least 14 must pass). `--models a,b` compares deployments on the same cases. The evals found gaps that prompt wording did not fix, now guarded in code (table above).
+
+**Observability:** every answer is a Langfuse trace (each model and tool call, tokens, latency, cost), tagged with the environment. `GET /api/health` checks data, database and model configuration without calling a model, and an uptime monitor polls it.
 
 **Models:** Azure OpenAI `gpt-4.1-mini` (student credit), reached through Azure API Management (provider `apim`, 60 calls/min), with direct Azure and then Groq `openai/gpt-oss-120b` (free tier) as fallbacks. `gpt-4.1-mini` was kept after an eval comparison: 17 of 17 vs 13 of 17 for `gpt-4.1`, which skipped tool calls and stated numbers no tool returned. A quota or server error restarts the turn on the next provider; one that hit its quota is skipped for 5 minutes. Each answer shows which model replied. Changing models is one `.env` line. **Local model (v2):** `ollama` in `LLM_PROVIDERS` runs `qwen2.5:3b` on the laptop through Ollama (free, private, offline; local only, not on Vercel). On an 8 GB M3 it answers in about 4 minutes, and a 3B model is less careful with labels than `gpt-4.1-mini`; the evals measure the gap.
 
@@ -197,6 +213,10 @@ flowchart LR
 | Azure OpenAI first, Groq free tier as fallback | Reliable and fast on student credit; runnable with just a free Groq key | The free fallback has tight limits (8k tokens/min) and a different model (shown per answer) |
 | Local model through Ollama, opt-in | Free and private, works offline; same tools and checks | Slow (~4 min per answer on 8 GB) and weaker; not available on the deploy |
 | RAG only for method text, numbers stay in tools | Cited answers to "how" and "why" questions; no risk of numbers from retrieved text | Needs the database and Ollama; not on the deploy yet; small corpus (3 documents) |
+| MCP server: stateless, public, read-only | Any agent can use the tools; fits serverless; no model cost per call | No per-user auth (rate-limited by IP); no server-pushed progress in stateless mode |
+| Prompt Shields fails open | A Content Safety outage doesn't take the chat down; the agent's own guardrails still apply | During an outage, injection attempts reach the agent unchecked |
+| API Management, Consumption tier | Governed model access on Azure credits, nearly free at this volume | The token-limit policy needs a paid tier, so the gateway limits calls per minute; the app caps tokens per day |
+| Hosted Langfuse for tracing | Standard tool, no infrastructure | User questions are stored with a third party |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty
