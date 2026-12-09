@@ -23,6 +23,11 @@ frontend/public/maplibre-gl-worker.mjs
 
 # Private notes
 DEMO.md
+INTERVIEW_NOTES.md
+
+# Plurai simulation: runtime state, upload audit log and suite files
+plurai_sim/
+.plurai/
 
 # Written by next dev (instructions for AI coding tools)
 frontend/AGENTS.md

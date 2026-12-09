@@ -2,15 +2,15 @@
 
 How this solution was designed, step by step. Each step records what we decided and why. This file is updated as the work progresses.
 
-**Assignment:** Airport Investment Intelligence Agent (Wonderful take-home)
-**Started:** Oct 26, 2026, 09:00 · **Due:** Oct 27, 2026, 09:00
+**Project:** Airport Investment Intelligence Agent
+**Started:** Oct 26, 2026
 
 ## Status
 
 | # | Step | Status |
 |---|------|--------|
 | 1 | Problem | ✅ Done |
-| 2 | Clarify | ⏸️ Not sent; assumptions stated instead |
+| 2 | Clarify | ⏸️ Open questions; assumptions stated instead |
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
@@ -49,7 +49,7 @@ The 4 example questions are all views of the same thing:
 
 ## 2. Clarify ⏸️
 
-These questions were not sent; the assumptions are stated instead, and the same questions are listed as first client questions in [DESIGN.md](DESIGN.md) §4:
+These questions are still open; the assumptions are stated instead, and the same questions are listed as first client questions in [DESIGN.md](DESIGN.md) §4:
 
 - What does "profitable" mean to the firm: revenue growth, ROI on capex, or something else?
 - What is the investment time horizon?
@@ -71,7 +71,7 @@ These questions were not sent; the assumptions are stated instead, and the same 
 4. **Conversational:** follow-ups work ("why is BOS above PVD?", "drop congestion and re-rank").
 5. **Fast:** all 4 example questions are answered well, each in seconds.
 
-**For the reviewers:** a clear split between the deterministic logic and the AI, a clear design doc, and evals that show it works.
+**For anyone reviewing the code:** a clear split between the deterministic logic and the AI, a clear design doc, and evals that show it works.
 
 **The wow factor:**
 
@@ -91,11 +91,11 @@ These questions were not sent; the assumptions are stated instead, and the same 
 - **Key deal factors aren't in any dataset:** land, politics, existing capital programs, airport finances. The tool screens; it doesn't decide.
 - **Fast and conversational:** an analyst asks follow-ups and expects answers in seconds.
 
-### Build (take-home)
+### Build
 
-- **Time:** 24 hours. **Data:** free, public sources only (paid ones like OAG and Cirium are out).
+- **Data:** free, public sources only (paid ones like OAG and Cirium are out).
 - **Map:** MapLibre (free, no token). **LLM:** Azure OpenAI `gpt-4.1-mini` (student credit, rate-capped at 50k tokens/min) with a free Groq fallback; set in `.env`.
-- **Run:** one command for a reviewer; deployed on Vercel. **Repo:** private, github.com/ddavid37/airport-plumber.
+- **Run:** one command for anyone trying it; deployed on Vercel. **Repo:** private, github.com/ddavid37/airport-plumber.
 
 ## 5. Decompose ✅
 
@@ -139,7 +139,6 @@ These questions were not sent; the assumptions are stated instead, and the same 
 - **Inspiration only, no data used:**
   - DWU Consulting "Ask" (AI Q&A over US airport finance data): we adopt its rule "if a figure isn't in our data, say so instead of estimating".
   - AvioBook (AWS) and Amadeus: natural-language agents calling structured data tools over aviation data. Confirms our architecture (LLM calls tools, never invents numbers).
-- **Other candidates' repos:** 30+ public repos for this same assignment exist on GitHub. We do not open or use them (see Decision log).
 
 ### Next
 
@@ -223,7 +222,7 @@ See the data-flow diagram in [DATA.md](DATA.md#how-the-data-flows).
 
 After the fixes, the 4 example questions and the full test conversation (East Coast → constraints → LGA → compare DCA) answer on Azure in 3–9 s, with no flagged numbers.
 
-### Self-review (as an interviewer would)
+### Self-review (as a critical reviewer would)
 
 A critical review found the verdict rests on the least reliable input (runway capacity) and that the score measures need, not profit. Response: a robustness check (verdict recomputed with the heavy-mix capacity; 12 of 18 Need now verdicts hold), a flag for layouts beyond the 1995 table, airline concentration, and a "From need to profit" section in [DESIGN.md](DESIGN.md).
 
@@ -280,7 +279,7 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 3 | Interactive map linked to the chat | Makes it an analyst tool; strong impression |
 | 4 | Build deploy-ready from the start | Keeps the final deploy short |
 | 5 | Main output: need now + need later (years to capacity) | The investor's real question: where is capacity short now, and later |
-| 6 | Don't open or reuse other candidates' repos | Integrity: our own work |
+| 6 | Build from scratch; no code reused from other projects | Integrity: our own work |
 | 7 | One rulebook for AI agents: AGENTS.md (Claude reads it via CLAUDE.md) | Same rules for every agent |
 | 8 | DATA.md for sources and limits | Assumptions and uncertainty made explicit |
 | 9 | Sources verified; Capacity Profiles and AC 150/5060-5 marked as gaps (PDF only) | Everything else is available as tables; capacity is the weak spot |
@@ -302,11 +301,11 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 25 | Match on FAA code, map to IATA for BTS, alias DJT = PBI | IATA matching put GPI in Colombia and IWA in Russia |
 | 26 | Data checks in the build; a failure writes no snapshot | Catches wrong matches like those above |
 | 27 | `find_airport` tool instead of an airport list in the prompt | A 144-airport list breaks Groq's 8k tokens/min |
-| 28 | DESIGN.md around one code-vs-model diagram | The assignment's core requirement, at a glance |
+| 28 | DESIGN.md around one code-vs-model diagram | The core design question (what is code, what is the model), at a glance |
 | 29 | Azure OpenAI `gpt-4.1-mini` first in the chain | Free tiers ran out in one conversation; ~$0.004 per question |
 | 30 | General knowledge only in a labelled "General context" section, no numbers | Daniel's call: helpful, kept separate from sourced figures |
 | 31 | Voice: browser records, Whisper on Groq transcribes, user reviews before sending | Chrome's built-in speech failed; Whisper works everywhere |
-| 32 | Vercel: one project, Next.js + FastAPI services; runtime vs dev requirements | One link for reviewers; one config file |
+| 32 | Vercel: one project, Next.js + FastAPI services; runtime vs dev requirements | One link to share; one config file |
 | 33 | Popup with verdict, score parts, key numbers, "Ask the agent"; top airports pulse | Explains a score at a glance; links map to chat |
 | 34 | Simplify: Azure + Groq only; prototypes removed; one tradeoffs table | Fewer moving parts to explain |
 | 35 | Verdict robustness (heavy-mix capacity); flag layouts beyond the 1995 table | Self-review: verdicts rest on the weakest input; 12 of 18 Need now hold |
@@ -314,10 +313,10 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 37 | Investor lens: "From need to profit"; airline concentration shown, not scored | The score measures need, not profit; no new data |
 | 38 | Plain-Python agent loop, no LangChain | One loop, 5 tools: a framework adds more than it removes |
 | 39 | Unsourced investment context (programs, land, slots, politics) stays out of the score | Not grounded in our data; scored numbers stay traceable |
-| 40 | v2 on branch `v2-langgraph`; `main` stays as submitted | Interview feedback: stack not sufficient (see README) |
+| 40 | v2 on branch `v2-langgraph` (since merged) | A stronger stack: database, agent framework, evals (see README) |
 | 41 | PostgreSQL with versioned snapshots; one transaction, then marked current; JSON kept as export and fallback | Integrity and history; the tools don't change |
 | 42 | Extra `value_type` column in `metrics` | Booleans and ints come back as written (`true`, not `1.0`) |
-| 43 | Agent loop on LangGraph (model and tools nodes); reverses #38 | Interview feedback; same tools, fallback and output check |
+| 43 | Agent loop on LangGraph (model and tools nodes); reverses #38 | A standard framework; same tools, fallback and output check |
 | 44 | System prompt moved to `backend/prompts/system.md` | Easy to find, review and explain |
 | 45 | Local model: Ollama `qwen2.5:3b`, opt-in provider, 16k context | Fits 8 GB RAM with tool calling; Ollama's default window is too small for prompt + tools |
 | 46 | RAG only for method text (`search_methodology`), not for airport numbers | Numbers stay traceable to tools; text answers get citations |
