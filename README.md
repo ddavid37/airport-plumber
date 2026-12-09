@@ -4,7 +4,9 @@
 
 [https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
 
-![Chat and map: comparing the Washington DC airports](screenshots/chat-and-map.jpg)
+![Chat and map: comparing the Washington DC airports, highlighted on the map](screenshots/chat-and-map.jpg)
+
+![Reviewing Atlanta, with the "How the agent works" panel listing the deterministic tools](screenshots/agent-panel.jpg)
 
 ![Airport popup: verdict, score breakdown and "Ask the agent"](screenshots/map-popup.jpg)
 
