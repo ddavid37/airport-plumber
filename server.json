@@ -3,11 +3,21 @@
   "name": "io.github.ddavid37/airport-plumber",
   "title": "Airport Plumber",
   "description": "Screening data and scores for 144 US hub airports: need verdicts, metrics, sources.",
+  "websiteUrl": "https://airplumb.live",
+  "icons": [
+    {
+      "src": "https://airplumb.live/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/ddavid37/airport-plumber",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",

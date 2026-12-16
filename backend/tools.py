@@ -416,13 +416,13 @@ TOOL_SCHEMAS = [
     {"type": "function", "function": {
         "name": "find_airport",
         "description": "Find hub airports by city, airport name, state or code (e.g. 'Santa Ana', 'Hartford', 'TX'). Use it before other tools when the user names a place instead of a code.",
-        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}},
+        "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "City, airport name, US state (code or name), FAA code, or metro area such as 'New York' or 'Bay Area'"}}, "required": ["query"]}}},
     {"type": "function", "function": {
         "name": "rank_airports",
         "description": "Rank airports for renovation/expansion need: verdict (Need now / Need later / Not needed) then Opportunity Score 0-100. Filter by region or states. For the busiest or largest airports use sort_by 'boardings', never custom weights.",
         "parameters": {"type": "object", "properties": {
-            "region": {"type": "string", "enum": [r.title() for r in REGIONS]},
-            "states": {"type": "array", "items": {"type": "string"}, "description": "2-letter state codes"},
+            "region": {"type": "string", "enum": [r.title() for r in REGIONS], "description": "US region to rank within; omit for all 144 hubs"},
+            "states": {"type": "array", "items": {"type": "string"}, "description": "2-letter state codes to rank within, e.g. [\"CA\", \"NV\"]; combined with region if both are given"},
             "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA,
             "limit": {"type": "integer", "description": f"Max rows (default {DEFAULT_RANK_LIMIT})"},
             "sort_by": {"type": "string", "enum": ["need", "boardings"], "description": "need (default) or boardings (busiest first)"}}}}},
@@ -435,8 +435,8 @@ TOOL_SCHEMAS = [
         "name": "compare_airports",
         "description": "Compare 2-6 airports side by side on one topic: congestion (delays, taxi-out, cancellations, load factor), demand, capacity, traffic_mix (long-haul share, freight), or all.",
         "parameters": {"type": "object", "properties": {
-            "codes": {"type": "array", "items": {"type": "string"}},
-            "topic": {"type": "string", "enum": ["all", *TOPICS]},
+            "codes": {"type": "array", "items": {"type": "string"}, "description": "2-6 FAA airport codes, e.g. [\"LAX\", \"SNA\"]; use find_airport first for city names"},
+            "topic": {"type": "string", "enum": ["all", *TOPICS], "description": "Which metrics to compare: congestion, demand, capacity, traffic_mix, or all (default)"},
             "weights": _WEIGHTS_SCHEMA, "lead_time": _LEAD_SCHEMA}, "required": ["codes"]}}},
     {"type": "function", "function": {
         "name": "explain_score",
@@ -461,7 +461,7 @@ SEARCH_SCHEMA = {"type": "function", "function": {
     "name": "search_methodology",
     "description": "Search the method documents (our DESIGN.md and DATA.md, IATA demand-trigger guidance) for how scores, "
                    "verdicts, runway capacity and forecasts work, and the limits of the data. Returns passages with title and url.",
-    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}}
+    "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "A question about the method, definitions or data limits, e.g. 'how is runway capacity estimated?'"}}, "required": ["query"]}}}
 
 
 def tool_schemas() -> list[dict[str, Any]]:
