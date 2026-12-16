@@ -16,8 +16,40 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 - **Chat agent** that picks tools and explains; it never calculates.
 - **Interactive map** linked to the chat. Each airport's popup has a photo, the score breakdown, every metric with its formula and source one click away, and "Ask the agent". A "How the agent works" panel lists the tools and their parameters.
 - **Voice input** (speech to text).
-- **MCP server, bring your own AI:** the same tools at `/api/mcp`, so Claude or any MCP client can use the data and scoring directly.
+- **MCP server, bring your own AI:** the same tools at `https://airplumb.live/api/mcp`, so Claude or any MCP client can use the data and scoring directly ([how to connect](#use-it-from-your-own-ai-mcp)).
 - **Production setup:** usage limits, Prompt Shields on user questions, all model calls through Azure API Management, Langfuse tracing, uptime and budget alerts, and evals that run in CI on every agent change.
+
+## Use it from your own AI (MCP)
+
+Any MCP client can use the same 5 tools as our chat, with our data and scoring and no login:
+
+**`https://airplumb.live/api/mcp`**
+
+| Where | How to connect |
+|-------|----------------|
+| claude.ai or Claude desktop (no code) | Settings → Connectors → Add custom connector. Name: `Airport Plumber`, URL: the address above. Then ask in any chat. |
+| Claude Code | `claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp` |
+| Cursor (`~/.cursor/mcp.json`) | `{"mcpServers": {"airport-plumber": {"url": "https://airplumb.live/api/mcp"}}}` |
+| VS Code (`.vscode/mcp.json`) | `{"servers": {"airport-plumber": {"type": "http", "url": "https://airplumb.live/api/mcp"}}}` |
+| Try the raw tools | `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, paste the address |
+
+| Tool | What it returns |
+|------|-----------------|
+| `find_airport` | Airport codes for a city, airport name, state or code ("Providence", "TX") |
+| `rank_airports` | Airports ranked by need: verdict, then Opportunity Score 0-100; filter by region or states |
+| `get_airport_profile` | Every metric for one airport, each with source and as-of date, plus its score |
+| `compare_airports` | 2-6 airports side by side on one topic (congestion, demand, capacity, traffic mix) |
+| `explain_score` | How one airport's verdict, unmet demand and score were computed, step by step |
+
+Try asking your AI:
+- "Rank the New England airports for expansion need and explain the top one."
+- "Compare LAX and Santa Ana on congestion."
+- "Why is SFO 'Need now'? Show the score breakdown."
+- "Which Texas airports reach runway capacity within 5 years?"
+
+**Limits:** screening only, not investment advice. 144 FAA hub airports; each figure carries the as-of date of its source. Read-only, no login, 300 requests per hour per visitor. The server calls no model: your own AI writes the answers, so check them against the tool results.
+
+**For developers:** run it locally over stdio with `.venv/bin/python -m backend.mcp_server`. `backend/mcp_server.py` serves the agent's own tool schemas and functions (one source of truth), marked read-only and idempotent. Where MCP still falls short here: no standard way to say which data version answered (we return `as_of` per metric instead), auth is optional and coarse (we rate-limit by IP), tool versioning is informal, and stateless mode trades server-pushed progress for serverless simplicity.
 
 ## How it works
 
@@ -39,17 +71,6 @@ flowchart LR
 ```
 
 The model only picks tools and explains. Every number comes from a tool and is checked: a number in the answer that no tool returned is flagged.
-
-## MCP server
-
-The same deterministic tools are available to any MCP client at **`https://airplumb.live/api/mcp`** (Streamable HTTP, stateless, read-only, no LLM call, 300 requests per hour per visitor). Another agent can screen airports with our data and scoring without our chat or model.
-
-```bash
-claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp               # Claude Code
-.venv/bin/python -m backend.mcp_server                                                        # local, stdio
-```
-
-`backend/mcp_server.py` serves the agent's own tool schemas and functions (one source of truth), marked read-only and idempotent. Where MCP still falls short here: no standard way to say which data version answered (we return `as_of` per metric instead), auth is optional and coarse (we rate-limit by IP), tool versioning is informal, and stateless mode trades server-pushed progress for serverless simplicity.
 
 ## Production stack
 

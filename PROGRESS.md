@@ -347,3 +347,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 71 | `runway_utilization_display` ("126% of runway capacity") next to the bare ratio | The agent turned 1.26 into 126% itself, which the number check rightly flags (eval `sfo_unmet`) |
 | 72 | `find_airport` drops a trailing ", state" and knows suburb airports (Providence -> PVD, Boston Logan -> BOS, Knoxville -> TYS, Dallas Fort Worth -> DFW) | Literal matching missed them and the agent answered "not covered" for airports in the snapshot; evals 18 of 18 |
 | 73 | Own domain `airplumb.live` (bought and served on Vercel); the vercel.app address keeps working | A short, memorable address for the site and the MCP endpoint |
+| 74 | README: "Use it from your own AI (MCP)" near the top, with connect steps per client, the 5 tools, example questions and limits | Analysts and developers should be able to try the MCP server in a minute without reading the code |
