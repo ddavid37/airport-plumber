@@ -196,7 +196,7 @@ flowchart LR
 | Model | All model calls go through Azure API Management (60 calls per minute); a provider's content filter blocking a message is reported as blocked, not "unavailable" | Azure + code | `backend/agent.py` `make_model`, `unavailable` |
 | Time | 30 s per model call, 60 s per answer, 75 s in the browser; no model available returns 503 and a "Try again" button | Code | `backend/agent.py`, `backend/api.py`, `Chat.jsx` |
 
-**Evals (v2):** `python -m evals.run --provider azure` sends 18 real questions (`evals/cases.json`: 4 core questions, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, two prompt injections (one through the full API and Prompt Shields), general context, a method question, and questions taken from real use, such as "busiest airports") through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, numbers not stated outside a refusal, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 17 of 17, plus the Prompt Shields case against the live service. **CI** runs them on every pull request that changes the agent, prompt, tools or evals (at least 14 must pass). `--models a,b` compares deployments on the same cases. The evals found gaps that prompt wording did not fix, now guarded in code (table above).
+**Evals (v2):** `python -m evals.run --provider azure` sends 18 real questions (`evals/cases.json`: 4 core questions, a what-if, a follow-up, metro totals, an uncovered airport, out of scope, investment advice, two prompt injections (one through the full API and Prompt Shields), general context, a method question, and questions taken from real use, such as "busiest airports") through the real agent and checks each answer in plain code: tools called, airports highlighted, phrases present or absent, numbers not stated outside a refusal, no unverified numbers. Results go to `evals/results/`. Latest, `gpt-4.1-mini`: 18 of 18 (2026-12-16). **CI** runs them on every pull request that changes the agent, prompt, tools or evals (at least 14 must pass). `--models a,b` compares deployments on the same cases. The evals found gaps that prompt wording did not fix, now guarded in code (table above).
 
 **Observability:** every answer is a Langfuse trace (each model and tool call, tokens, latency, cost), tagged with the environment. `GET /api/health` checks data, database and model configuration without calling a model, and an uptime monitor polls it.
 
@@ -230,4 +230,10 @@ flowchart LR
 
 ## 8. Run
 
-Running and tests: see [README.md](README.md).
+## What the recommendations leave out, on purpose
+
+Factors such as land availability, local politics and community opposition, environmental review, slot controls and existing capital programs often decide whether a renovation can happen at all. They are critical for an investment decision, but they are **kept out of the data pipeline and the score**: there is no consistent public dataset for them across the 144 hubs, and the build is scoped to analysis of specific public data, so every scored number stays traceable to a dated source.
+
+The agent knows this. Ask a follow-up (e.g. "what is holding these airports back from expanding?") and it first says what the data doesn't cover, then discusses these factors in a separate, labelled **"General context (not from our data, unverified)"** section, qualitative and with no numbers. See the tradeoffs table above.
+
+Running and tests: see [README.md](README.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
