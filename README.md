@@ -2,7 +2,7 @@
 
 ## Live demo
 
-[https://airport-plumber.vercel.app/](https://airport-plumber.vercel.app/)
+[https://airplumb.live](https://airplumb.live) (the earlier address, airport-plumber.vercel.app, still works)
 
 ![Chat and map: comparing the Washington DC airports, highlighted on the map](screenshots/chat-and-map.jpg)
 
@@ -42,10 +42,10 @@ The model only picks tools and explains. Every number comes from a tool and is c
 
 ## MCP server
 
-The same deterministic tools are available to any MCP client at **`https://airport-plumber.vercel.app/api/mcp`** (Streamable HTTP, stateless, read-only, no LLM call, 300 requests per hour per visitor). Another agent can screen airports with our data and scoring without our chat or model.
+The same deterministic tools are available to any MCP client at **`https://airplumb.live/api/mcp`** (Streamable HTTP, stateless, read-only, no LLM call, 300 requests per hour per visitor). Another agent can screen airports with our data and scoring without our chat or model.
 
 ```bash
-claude mcp add --transport http airport-plumber https://airport-plumber.vercel.app/api/mcp   # Claude Code
+claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp               # Claude Code
 .venv/bin/python -m backend.mcp_server                                                        # local, stdio
 ```
 

@@ -3,7 +3,7 @@
 The tools are the same functions and schemas the chat agent uses (backend/tools.py), so there is one
 source of truth. They read data and compute scores in plain code; no LLM is called.
 
-    Remote (live site):  https://airport-plumber.vercel.app/api/mcp   (Streamable HTTP, stateless, JSON)
+    Remote (live site):  https://airplumb.live/api/mcp   (Streamable HTTP, stateless, JSON)
     Local (stdio):       python -m backend.mcp_server
 """
 
@@ -57,7 +57,7 @@ class MCPEndpoint:
             # holding a serverless function open. The spec allows 405 here; explain how to connect instead.
             return await JSONResponse(
                 {"name": "airport-plumber", "protocol": "MCP (Streamable HTTP, stateless)",
-                 "connect": "claude mcp add --transport http airport-plumber https://airport-plumber.vercel.app/api/mcp",
+                 "connect": "claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp",
                  "note": "Send JSON-RPC with POST; this endpoint does not offer a GET stream."},
                 status_code=405, headers={"Allow": "POST"})(scope, receive, send)
         headers = dict(scope.get("headers") or [])
