@@ -333,7 +333,8 @@ SUMMABLE = ["departures_12m", "long_haul_departures_12m", "passengers_departing_
 PLACE_ALIASES = {"la": "los angeles", "nyc": "new york", "sf": "san francisco", "dc": "washington",
                  "vegas": "las vegas", "philly": "philadelphia", "hartford": "windsor locks",
                  "new york city": "new york", "washington dc": "washington", "washington, dc": "washington",
-                 "san francisco bay area": "bay area"}
+                 "san francisco bay area": "bay area", "providence": "warwick", "boston logan": "boston",
+                 "knoxville": "alcoa", "dallas fort worth": "fort worth", "dallas-fort worth": "fort worth"}
 
 
 def find_airport(query: str) -> dict[str, Any]:
@@ -365,6 +366,10 @@ def find_airport(query: str) -> dict[str, Any]:
     ranked.sort(key=lambda x: (x[0], x[1]))
     best = [r for r in ranked if r[0] == ranked[0][0]] if ranked else []
     hits = [h for _, _, h in best][:10]
+    if not hits and "," in q:  # "Charlotte, North Carolina" -> "Charlotte"
+        place = find_airport(q.split(",")[0])
+        if place["matches"]:
+            return {**place, "query": query}
     if not hits:
         return {"query": query, "matches": [], "note": "No name match (names are matched literally), which does not mean not covered. "
                 "If you know the airport's code, call compare_airports or get_airport_profile with it now; "
