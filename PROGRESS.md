@@ -14,7 +14,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 3 | Success | ✅ Done |
 | 4 | Constraints | ✅ Done |
 | 5 | Decompose | ✅ Done |
-| 6 | MVP | ✅ Done: pipeline, scoring, agent with model fallback, chat, map and voice on all 144 hubs; deployed at https://airport-plumber.vercel.app. Not built: memo trend chart, weight sliders |
+| 6 | MVP | ✅ Done: pipeline, scoring, agent with model fallback, chat, map and voice on all 144 hubs; deployed at https://airplumb.live. Not built: memo trend chart, weight sliders |
 | 7 | Evaluate | ✅ 18 evals checked in code, run in CI on agent changes; model chosen by evals (gpt-4.1-mini 17/17 vs gpt-4.1 13/17) |
 | 8 | Production | ✅ Live on Vercel with Supabase, usage limits, health check and uptime alerts, Langfuse tracing, Prompt Shields, Azure API Management, MCP server. 🔄 Monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
@@ -230,7 +230,7 @@ A critical review found the verdict rests on the least reliable input (runway ca
 
 ### Now
 
-- **The app is in production:** https://airport-plumber.vercel.app (Next.js + FastAPI on Vercel); every push to `main` redeploys it.
+- **The app is in production:** https://airplumb.live (Next.js + FastAPI on Vercel); every push to `main` redeploys it.
 - **The data pipeline runs locally, on purpose:** it writes the snapshot to Supabase Postgres (the live app reads it from there) and exports `data/airports.json` (~1 MB), which is committed as a fallback and an audit trail.
 - **Around the app:** usage limits, Prompt Shields, Azure API Management for model calls, Langfuse tracing, `/api/health` with an uptime monitor, an Azure budget alert, and CI that runs tests and evals on every pull request. Other agents can use the tools through the MCP server at `/api/mcp`.
 - Raw downloads (~760 MB in `data/raw/`) stay local and gitignored; the pipeline re-fetches anything missing.
@@ -346,3 +346,7 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 70 | Prompt: no figure a tool did not return (not even for a template), "not in data" for empty table cells, raw values instead of ratios, no "latest" or invented as-of period, no naming where capital should go, at most 6 codes per compare | An external multi-turn agent simulation caught each of these; evals 17 of 18 after the change |
 | 71 | `runway_utilization_display` ("126% of runway capacity") next to the bare ratio | The agent turned 1.26 into 126% itself, which the number check rightly flags (eval `sfo_unmet`) |
 | 72 | `find_airport` drops a trailing ", state" and knows suburb airports (Providence -> PVD, Boston Logan -> BOS, Knoxville -> TYS, Dallas Fort Worth -> DFW) | Literal matching missed them and the agent answered "not covered" for airports in the snapshot; evals 18 of 18 |
+| 73 | Own domain `airplumb.live` (bought and served on Vercel); the vercel.app address keeps working | A short, memorable address for the site and the MCP endpoint |
+| 74 | README: "Use it from your own AI (MCP)" near the top, with connect steps per client, the 5 tools, example questions and limits | Analysts and developers should be able to try the MCP server in a minute without reading the code |
+| 75 | README kept short (pitch, live link, screenshots, MCP box, quick start, docs index); details moved to `docs/MCP.md`, `docs/OPERATIONS.md`, `docs/DEVELOPMENT.md` | A first-time reader should understand and try the project in a minute; the details stay one click away |
+| 76 | MCP server listed in the Official MCP Registry as `io.github.ddavid37/airport-plumber` (`server.json`, remote only) | The registry is where MCP clients and directories (e.g. PulseMCP) look for servers |
