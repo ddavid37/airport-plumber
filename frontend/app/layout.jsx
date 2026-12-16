@@ -1,7 +1,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
-export const metadata = { title: "Airport Plumber", description: "Airport investment screening copilot" };
+export const metadata = { title: "Airport Plumber", description: "Airport investment screening copilot", icons: { icon: "/icon.svg" } };
 
 export default function RootLayout({ children }) {
   return (
