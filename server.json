@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ddavid37/airport-plumber",
+  "title": "Airport Plumber",
+  "description": "Screening data and scores for 144 US hub airports: need verdicts, metrics, sources.",
+  "repository": {
+    "url": "https://github.com/ddavid37/airport-plumber",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://airplumb.live/api/mcp"
+    }
+  ]
+}

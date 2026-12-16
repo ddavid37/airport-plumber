@@ -6,6 +6,8 @@ Any MCP client can use the same 5 tools as our chat, with our data and scoring a
 
 ![The "How the agent works" panel in the app lists the same tools](../screenshots/agent-panel.jpg)
 
+Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, so registry-aware clients and directories can find it.
+
 ## Connect
 
 | Where | How to connect |
@@ -36,6 +38,10 @@ Any MCP client can use the same 5 tools as our chat, with our data and scoring a
 ## Limits
 
  screening only, not investment advice. 144 FAA hub airports; each figure carries the as-of date of its source. Read-only, no login, 300 requests per hour per visitor. The server calls no model: your own AI writes the answers, so check them against the tool results.
+
+## Registry
+
+Listed as `io.github.ddavid37/airport-plumber` (remote only, from [`server.json`](../server.json)). To update the listing, raise `version` in `server.json`, then run `mcp-publisher validate`, `mcp-publisher login github` and `mcp-publisher publish` (install: `brew install mcp-publisher`).
 
 ## For developers
 

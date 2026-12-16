@@ -349,3 +349,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 73 | Own domain `airplumb.live` (bought and served on Vercel); the vercel.app address keeps working | A short, memorable address for the site and the MCP endpoint |
 | 74 | README: "Use it from your own AI (MCP)" near the top, with connect steps per client, the 5 tools, example questions and limits | Analysts and developers should be able to try the MCP server in a minute without reading the code |
 | 75 | README kept short (pitch, live link, screenshots, MCP box, quick start, docs index); details moved to `docs/MCP.md`, `docs/OPERATIONS.md`, `docs/DEVELOPMENT.md` | A first-time reader should understand and try the project in a minute; the details stay one click away |
+| 76 | MCP server listed in the Official MCP Registry as `io.github.ddavid37/airport-plumber` (`server.json`, remote only) | The registry is where MCP clients and directories (e.g. PulseMCP) look for servers |
