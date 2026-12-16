@@ -34,6 +34,7 @@ Each feature is off until its keys are set (see `.env.example`):
 - **Health:** `GET /api/health` checks data, database and model configuration without calling a model; 503 when something is wrong.
 - **Prompt Shields:** `AZURE_CONTENT_SAFETY_ENDPOINT`, `AZURE_CONTENT_SAFETY_KEY`. Fails open after 4 s; the agent's own guardrails still apply.
 - **Gateway:** `APIM_ENDPOINT`, `APIM_KEY`, `LLM_PROVIDERS=apim,azure,groq`. Any OpenAI-compatible gateway (Portkey, LiteLLM) also works as `gateway`.
+- **Method search (RAG):** `AZURE_OPENAI_EMBED_DEPLOYMENT` (e.g. `text-embedding-3-small`) with the Azure OpenAI endpoint and key; then reload the passages once with `python -m backend.rag`.
 - **Tracing and errors:** `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`; `SENTRY_DSN` (optional).
 - **Failures:** 30 s per model call, 60 s per answer, 75 s in the browser; the chat shows clear messages and a "Try again" button.
 
