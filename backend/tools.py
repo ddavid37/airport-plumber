@@ -121,6 +121,7 @@ def score_view(r: scoring.AirportScore) -> dict[str, Any]:
         "capacity_caveat": "Layout exceeds the 1995 FAA table: capacity likely understated" if r.capacity_understated else None,
         "opportunity_score": None if r.opportunity_score is None else round(r.opportunity_score, 1),
         "runway_utilization": None if r.utilization is None else round(r.utilization, 2),
+        "runway_utilization_display": None if r.utilization is None else f"{r.utilization * 100:.0f}% of runway capacity",
         "years_to_capacity": None if years is None else "never (forecast growth <= 0)" if years == math.inf else round(years, 1),
         "unmet_demand_ops_at_lead_time": None if r.unmet_demand_ops is None else round(r.unmet_demand_ops),
         "components_0_to_1": {
@@ -196,7 +197,7 @@ def check_lead_time(lead_time: float | None) -> float:
 # Keeps ranking results small enough for free-tier token limits (Groq: 8k/min).
 DEFAULT_RANK_LIMIT = 20
 SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "verdict_robust", "capacity_caveat",
-                "opportunity_score", "boardings", "runway_utilization",
+                "opportunity_score", "boardings", "runway_utilization", "runway_utilization_display",
                 "years_to_capacity", "unmet_demand_ops_at_lead_time", "components_0_to_1", "vs_default"]
 
 
@@ -332,7 +333,8 @@ SUMMABLE = ["departures_12m", "long_haul_departures_12m", "passengers_departing_
 PLACE_ALIASES = {"la": "los angeles", "nyc": "new york", "sf": "san francisco", "dc": "washington",
                  "vegas": "las vegas", "philly": "philadelphia", "hartford": "windsor locks",
                  "new york city": "new york", "washington dc": "washington", "washington, dc": "washington",
-                 "san francisco bay area": "bay area"}
+                 "san francisco bay area": "bay area", "providence": "warwick", "boston logan": "boston",
+                 "knoxville": "alcoa", "dallas fort worth": "fort worth", "dallas-fort worth": "fort worth"}
 
 
 def find_airport(query: str) -> dict[str, Any]:
@@ -364,6 +366,10 @@ def find_airport(query: str) -> dict[str, Any]:
     ranked.sort(key=lambda x: (x[0], x[1]))
     best = [r for r in ranked if r[0] == ranked[0][0]] if ranked else []
     hits = [h for _, _, h in best][:10]
+    if not hits and "," in q:  # "Charlotte, North Carolina" -> "Charlotte"
+        place = find_airport(q.split(",")[0])
+        if place["matches"]:
+            return {**place, "query": query}
     if not hits:
         return {"query": query, "matches": [], "note": "No name match (names are matched literally), which does not mean not covered. "
                 "If you know the airport's code, call compare_airports or get_airport_profile with it now; "
