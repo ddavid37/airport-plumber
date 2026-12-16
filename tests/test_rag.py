@@ -19,6 +19,61 @@ def test_method_search_is_offered_only_with_a_database():
     assert "needs the database" in tools.call_tool("search_methodology", {"query": "capacity"})["error"]
 
 
+class FakeResponse:
+    def __init__(self, data):
+        self.data = data
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.data
+
+
+AZURE = {"AZURE_OPENAI_EMBED_DEPLOYMENT": "text-embedding-3-small",
+         "AZURE_OPENAI_ENDPOINT": "https://example.openai.azure.com/", "AZURE_OPENAI_API_KEY": "test-key"}
+
+
+def test_embed_uses_azure_when_configured(monkeypatch):
+    for k, v in AZURE.items():
+        monkeypatch.setenv(k, v)
+    calls = []
+
+    def post(url, **kw):
+        calls.append((url, kw))
+        n = len(kw["json"]["input"])
+        return FakeResponse({"data": [{"index": i, "embedding": [float(i)] * 768} for i in reversed(range(n))]})
+
+    monkeypatch.setattr(rag.requests, "post", post)
+    vectors = rag.embed(["a", "b"], "query")
+    url, kw = calls[0]
+    assert url == "https://example.openai.azure.com/openai/v1/embeddings"
+    assert kw["json"]["model"] == "text-embedding-3-small" and kw["json"]["dimensions"] == 768
+    assert kw["json"]["input"] == ["a", "b"]  # no Ollama task prefix
+    assert [v[0] for v in vectors] == [0.0, 1.0]  # back in input order
+
+
+def test_embed_falls_back_to_ollama(monkeypatch):
+    monkeypatch.delenv("AZURE_OPENAI_EMBED_DEPLOYMENT", raising=False)
+    calls = []
+    monkeypatch.setattr(rag.requests, "post", lambda url, **kw: calls.append((url, kw)) or FakeResponse(
+        {"embeddings": [[0.0] * 768]}))
+    rag.embed(["a"], "query")
+    assert calls[0][0].endswith("/api/embed") and calls[0][1]["json"]["input"] == ["search_query: a"]
+
+
+def test_method_search_is_offered_on_vercel_with_azure_embeddings(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
+    monkeypatch.setattr(tools.db, "database_url", lambda: "postgresql://example")
+    names = lambda: [t["function"]["name"] for t in tools.tool_schemas()]  # noqa: E731
+    monkeypatch.delenv("AZURE_OPENAI_EMBED_DEPLOYMENT", raising=False)
+    assert "search_methodology" not in names()
+    for k, v in AZURE.items():
+        monkeypatch.setenv(k, v)
+    assert "search_methodology" in names()
+
+
 def fake_embed(texts, kind):
     """Deterministic 768-d vectors: one dimension per keyword, so similar words match."""
     words = ["capacity", "runway", "forecast", "iata", "trigger"]

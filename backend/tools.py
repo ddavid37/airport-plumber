@@ -466,6 +466,6 @@ SEARCH_SCHEMA = {"type": "function", "function": {
 
 def tool_schemas() -> list[dict[str, Any]]:
     """The tools offered to the model: method search only when the database is configured and an
-    embedding model is reachable (Ollama runs locally; on Vercel only if OLLAMA_BASE_URL points to one)."""
-    embeddings = not os.environ.get("VERCEL") or os.environ.get("OLLAMA_BASE_URL")
+    embedding model is reachable (Azure if configured; Ollama locally, or on Vercel if OLLAMA_BASE_URL is set)."""
+    embeddings = rag.azure_embeddings() or not os.environ.get("VERCEL") or os.environ.get("OLLAMA_BASE_URL")
     return TOOL_SCHEMAS + ([SEARCH_SCHEMA] if db.database_url() and embeddings else [])
