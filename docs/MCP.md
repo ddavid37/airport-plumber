@@ -37,7 +37,7 @@ Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v
 
 ## Limits
 
- screening only, not investment advice. 144 FAA hub airports; each figure carries the as-of date of its source. Read-only, no login, 300 requests per hour per visitor. The server calls no model: your own AI writes the answers, so check them against the tool results.
+Screening only, not investment advice. 144 FAA hub airports; each figure carries the as-of date of its source. Read-only, no login, 300 requests per hour per visitor. The server calls no model: your own AI writes the answers, so check them against the tool results.
 
 ## Registry
 
@@ -45,6 +45,6 @@ Listed as `io.github.ddavid37/airport-plumber` (remote only, from [`server.json`
 
 ## For developers
 
- run it locally over stdio with `.venv/bin/python -m backend.mcp_server`. `backend/mcp_server.py` serves the agent's own tool schemas and functions (one source of truth), marked read-only and idempotent. Where MCP still falls short here: no standard way to say which data version answered (we return `as_of` per metric instead), auth is optional and coarse (we rate-limit by IP), tool versioning is informal, and stateless mode trades server-pushed progress for serverless simplicity.
+Run it locally over stdio with `.venv/bin/python -m backend.mcp_server`. `backend/mcp_server.py` serves the agent's own tool schemas and functions (one source of truth), marked read-only and idempotent. Where MCP still falls short here: no standard way to say which data version answered (we return `as_of` per metric instead), auth is optional and coarse (we rate-limit by IP), tool versioning is informal, and stateless mode trades server-pushed progress for serverless simplicity.
 
 Code: [`backend/mcp_server.py`](../backend/mcp_server.py). Back to the [README](../README.md).
