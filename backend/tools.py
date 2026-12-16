@@ -121,6 +121,7 @@ def score_view(r: scoring.AirportScore) -> dict[str, Any]:
         "capacity_caveat": "Layout exceeds the 1995 FAA table: capacity likely understated" if r.capacity_understated else None,
         "opportunity_score": None if r.opportunity_score is None else round(r.opportunity_score, 1),
         "runway_utilization": None if r.utilization is None else round(r.utilization, 2),
+        "runway_utilization_display": None if r.utilization is None else f"{r.utilization * 100:.0f}% of runway capacity",
         "years_to_capacity": None if years is None else "never (forecast growth <= 0)" if years == math.inf else round(years, 1),
         "unmet_demand_ops_at_lead_time": None if r.unmet_demand_ops is None else round(r.unmet_demand_ops),
         "components_0_to_1": {
@@ -196,7 +197,7 @@ def check_lead_time(lead_time: float | None) -> float:
 # Keeps ranking results small enough for free-tier token limits (Groq: 8k/min).
 DEFAULT_RANK_LIMIT = 20
 SHORT_FIELDS = ["rank", "code", "name", "state", "hub", "verdict", "verdict_robust", "capacity_caveat",
-                "opportunity_score", "boardings", "runway_utilization",
+                "opportunity_score", "boardings", "runway_utilization", "runway_utilization_display",
                 "years_to_capacity", "unmet_demand_ops_at_lead_time", "components_0_to_1", "vs_default"]
 
 

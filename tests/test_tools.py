@@ -88,6 +88,14 @@ def test_verdict_check_is_plain_language():
     assert clt["verdict_robust"] is False and clt["verdict_check"].startswith("Depends on the capacity estimate")
 
 
+def test_runway_utilization_has_a_quotable_display():
+    sfo = tools.call_tool("explain_score", {"code": "SFO"})["result"]
+    u = sfo["runway_utilization"]
+    assert sfo["runway_utilization_display"] == f"{u * 100:.0f}% of runway capacity"
+    row = tools.rank_airports(limit=1)["airports"][0]
+    assert row["runway_utilization_display"].endswith("% of runway capacity")
+
+
 def test_rank_by_boardings_keeps_default_scores():
     out = tools.rank_airports(sort_by="boardings", limit=5)["airports"]
     values = [tools.airports()[r["code"]]["metrics"]["enplanements_latest"]["value"] for r in out]
