@@ -4,6 +4,8 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 **Live:** [https://airplumb.live](https://airplumb.live) (the earlier address, airport-plumber.vercel.app, still works)
 
+[![mcptry](https://mcptry.com/badge/io.github.ddavid37/airport-plumber)](https://mcptry.com/servers/io.github.ddavid37/airport-plumber)
+
 ![Chat and map: comparing the Washington DC airports, highlighted on the map](screenshots/chat-and-map.jpg)
 
 ![Airport popup: verdict, score breakdown and "Ask the agent"](screenshots/map-popup.jpg)
