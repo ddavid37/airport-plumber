@@ -50,6 +50,10 @@ flowchart LR
 
 The model only picks tools and explains. Every number comes from a tool and is checked: a number in the answer that no tool returned is flagged.
 
+## Data and databases
+
+PostgreSQL on Supabase: versioned airport snapshots (every metric with source and date) and the method docs as embeddings, searched by meaning with pgvector. How and why: [docs/DATABASE.md](docs/DATABASE.md).
+
 ## Run locally
 
 Needs Python 3.12+ (developed on 3.14) and Node 20+.
@@ -72,6 +76,7 @@ Tests: `.venv/bin/python -m pytest`. Optional database, local model, RAG, tests 
 |------|------|
 | [DESIGN.md](DESIGN.md) | Architecture, scoring method, where AI is used, guardrails, tradeoffs |
 | [DATA.md](DATA.md) | Data sources and their limits |
+| [docs/DATABASE.md](docs/DATABASE.md) | Tables, embeddings and pgvector, how to see them |
 | [docs/MCP.md](docs/MCP.md) | Using the tools from your own AI |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Production stack, CI, configuration |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Optional setups, repository layout, tests and evals, v2 history |

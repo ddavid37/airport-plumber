@@ -26,7 +26,7 @@ Free and offline, but slow on a laptop (about 4 minutes per answer on an 8 GB M3
 
 ### Method search (RAG, optional)
 
-Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 42 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages.
+Needs the database and Ollama: `ollama pull nomic-embed-text`, then `.venv/bin/python -m backend.rag` loads 42 passages from DESIGN.md, DATA.md and the IATA demand-trigger guidance. The agent then answers method questions ("how is runway capacity estimated?") with cited passages. How it works and how to see it: [DATABASE.md](DATABASE.md).
 
 ## Repository
 
