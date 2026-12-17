@@ -13,13 +13,14 @@ const PULSE_SCORE = 90;
 const RADIUS = ["interpolate", ["linear"], ["sqrt", ["get", "enplanements"]], 0, 4, 6000, 26];
 const fmt = (x, d = 0) => (x == null ? "n/a" : Number(x).toLocaleString(undefined, { maximumFractionDigits: d }));
 
-function toGeoJSON(airports, highlight) {
+function toGeoJSON(airports, highlight, visible = null, compare = []) {
   return {
     type: "FeatureCollection",
     features: airports.filter((a) => a.lat != null).map((a) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [a.lon, a.lat] },
-      properties: { ...a, score: a.opportunity_score ?? -1, highlighted: highlight.includes(a.code) },
+      properties: { ...a, score: a.opportunity_score ?? -1, highlighted: highlight.includes(a.code),
+                    dim: !!visible && !visible.has(a.code), compared: compare.includes(a.code) },
     })),
   };
 }
@@ -60,7 +61,7 @@ function yearsText(y) {
 
 // Popup: verdict, score split into its weighted parts, key numbers, and a button
 // that asks the agent about this airport.
-function popupContent(a, onAsk) {
+function popupContent(a, onAsk, compare) {
   const wp = a.weighted_points;
   const bar = wp
     ? `<div class="pop-bar">${["urgency", "terminal", "scale"].map((k) =>
@@ -89,17 +90,24 @@ function popupContent(a, onAsk) {
     ${bar}
     <table class="pop-table">${rows}</table>
     ${a.capacity_caveat ? `<div class="pop-robust warn">⚠ ${esc(a.capacity_caveat)}</div>` : ""}
-    <button class="pop-ask">Ask the agent about ${esc(a.code)} →</button>`;
+    <div class="pop-actions">
+      <button class="pop-ask">Ask the agent about ${esc(a.code)} →</button>
+      <button class="pop-cmp">${compare.has ? "✓ In compare" : "+ Compare"}</button>
+    </div>`;
   // Clicking a line opens or closes its formula box (the next .pop-f after it).
   el.querySelectorAll(".pop-row").forEach((row) => row.addEventListener("click", () => {
     const box = row.closest("tr")?.nextElementSibling?.querySelector(".pop-f") || el.querySelector(".pop-score + .pop-f");
     box.hidden = !box.hidden;
   }));
   el.querySelector(".pop-ask").addEventListener("click", () => onAsk(a.code));
+  el.querySelector(".pop-cmp").addEventListener("click", (e) => {
+    const on = compare.toggle(a.code);
+    e.currentTarget.textContent = on ? "✓ In compare" : "+ Compare";
+  });
   return el;
 }
 
-export default function MapView({ airports, loading, highlight, onAsk }) {
+export default function MapView({ airports, loading, highlight, onAsk, visible, compare = [], onCompare, fit }) {
   const container = useRef(null);
   const map = useRef(null);
   const byCode = useRef({});
@@ -107,14 +115,16 @@ export default function MapView({ airports, loading, highlight, onAsk }) {
   const [ready, setReady] = useState(false);
   byCode.current = Object.fromEntries(airports.map((a) => [a.code, a]));
   askRef.current = onAsk;
+  const cmpRef = useRef({ compare, onCompare });
+  cmpRef.current = { compare, onCompare };
 
   useEffect(() => {
     const m = new maplibregl.Map({ container: container.current, style: STYLE, center: [-100, 42], zoom: 3 });
-    m.addControl(new maplibregl.NavigationControl(), "top-left");
+    m.addControl(new maplibregl.NavigationControl(), "bottom-right");
     m.on("load", () => {
       m.addSource("airports", { type: "geojson", data: toGeoJSON([], []) });
       m.addLayer({
-        id: "pulse", type: "circle", source: "airports", filter: [">", ["get", "score"], PULSE_SCORE],
+        id: "pulse", type: "circle", source: "airports", filter: ["all", [">", ["get", "score"], PULSE_SCORE], ["!", ["get", "dim"]]],
         paint: { "circle-radius": RADIUS, "circle-color": "#b5ec6e", "circle-opacity": 0 },
       });
       m.addLayer({
@@ -125,15 +135,21 @@ export default function MapView({ airports, loading, highlight, onAsk }) {
           "circle-color": ["case", ["<", ["get", "score"], 0], "#9ca3af",
             ["interpolate", ["linear"], ["get", "score"],
               0, "#1e3a8a", 25, "#1f6fa8", 50, "#1f9e89", 75, "#4cc26a", 100, "#b5ec6e"]],
-          "circle-opacity": 0.85,
-          "circle-stroke-color": ["case", ["get", "highlighted"], "#f97316", "#ffffff"],
-          "circle-stroke-width": ["case", ["get", "highlighted"], 3, 1],
+          "circle-opacity": ["case", ["get", "dim"], 0.12, 0.85],
+          "circle-opacity-transition": { duration: 400 },
+          "circle-stroke-opacity": ["case", ["get", "dim"], 0.2, 1],
+          "circle-stroke-color": ["case", ["get", "highlighted"], "#f97316", ["get", "compared"], "#123a5c", "#ffffff"],
+          "circle-stroke-width": ["case", ["get", "highlighted"], 3, ["get", "compared"], 3, 1],
         },
       });
       m.on("click", "airports", (e) => {
         const a = byCode.current[e.features[0].properties.code];
         const popup = new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat);
-        popup.setDOMContent(popupContent(a, (code) => { popup.remove(); askRef.current?.(code); })).addTo(m);
+        const cmp = {
+          has: cmpRef.current.compare.includes(a.code),
+          toggle: (code) => cmpRef.current.onCompare?.(code),
+        };
+        popup.setDOMContent(popupContent(a, (code) => { popup.remove(); askRef.current?.(code); }, cmp)).addTo(m);
       });
       m.on("mouseenter", "airports", () => (m.getCanvas().style.cursor = "pointer"));
       m.on("mouseleave", "airports", () => (m.getCanvas().style.cursor = ""));
@@ -151,15 +167,32 @@ export default function MapView({ airports, loading, highlight, onAsk }) {
     });
     let frame;
     const reset = () => m.flyTo({ center: [-100, 42], zoom: 3, duration: 900 });
+    // A table row or a focus-card line: fly to that airport and open its popup.
+    const flyTo = (e) => {
+      const a = byCode.current[e.detail];
+      if (!a || a.lat == null) return;
+      // With the table open, land the airport in the visible part above it.
+      const drawer = document.querySelector(".drawer")?.offsetHeight || 0;
+      m.flyTo({ center: [a.lon, a.lat], zoom: Math.max(m.getZoom(), 7), duration: 900, offset: [0, -drawer / 2] });
+      m.once("moveend", () => m.fire("click", { lngLat: { lng: a.lon, lat: a.lat }, point: m.project([a.lon, a.lat]),
+                                                features: [{ properties: { code: a.code } }] }));
+    };
     window.addEventListener("ap:reset-map", reset);
-    return () => { window.removeEventListener("ap:reset-map", reset); cancelAnimationFrame(frame); m.remove(); };
+    window.addEventListener("ap:fly", flyTo);
+    return () => {
+      window.removeEventListener("ap:reset-map", reset);
+      window.removeEventListener("ap:fly", flyTo);
+      cancelAnimationFrame(frame);
+      m.remove();
+    };
   }, []);
 
   useEffect(() => {
     const update = () => {
       const m = map.current;
-      if (!m) return;
-      m.getSource("airports").setData(toGeoJSON(airports, highlight));
+      const src = m?.getSource("airports");
+      if (!src) return;
+      src.setData(toGeoJSON(airports, highlight, visible, compare));
       if (airports.length) m.setPaintProperty("airports", "circle-radius", RADIUS);
       const pts = airports.filter((a) => highlight.includes(a.code) && a.lat != null);
       if (pts.length === 1) m.flyTo({ center: [pts[0].lon, pts[0].lat], zoom: 8 });
@@ -175,6 +208,22 @@ export default function MapView({ airports, loading, highlight, onAsk }) {
       return () => clearInterval(t);
     }
   }, [airports, highlight]);
+
+  // Focus area and filters dim the other airports; compared airports get a dark ring.
+  useEffect(() => {
+    map.current?.getSource("airports")?.setData(toGeoJSON(airports, highlight, visible, compare));
+  }, [visible, compare]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A new focus area: fit the map to its airports (or back to the whole US).
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !fit) return;
+    const pts = fit.codes.map((c) => byCode.current[c]).filter((a) => a?.lat != null);
+    if (!pts.length) return void m.flyTo({ center: [-100, 42], zoom: 3, duration: 900 });
+    const b = new maplibregl.LngLatBounds();
+    pts.forEach((a) => b.extend([a.lon, a.lat]));
+    m.fitBounds(b, { padding: { top: 120, bottom: 80, left: 80, right: 80 }, maxZoom: 7, duration: 900 });
+  }, [fit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="map-wrap">

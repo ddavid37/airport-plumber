@@ -34,6 +34,22 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1)
+    # The app's "Focus area": 2-letter state codes the analyst works in.
+    focus_states: list[str] = Field(default_factory=list, max_length=60)
+
+
+def with_focus(messages: list[dict], states: list[str]) -> list[dict]:
+    """Tell the agent about the app's focus area, as a note before the last question.
+
+    Only state codes that exist in the snapshot are kept, so the note can't carry other text.
+    """
+    known = {a["state"] for a in tools.load_snapshot()["airports"]}
+    keep = sorted({s.upper() for s in states if isinstance(s, str) and s.upper() in known})
+    if not keep or messages[-1]["role"] != "user":
+        return messages
+    note = (f"[Focus area set in the app: {', '.join(keep)}. Consider only airports in these states and pass "
+            f"states={keep} to tools that take a states filter, unless the question names other airports.]")
+    return [*messages[:-1], {**messages[-1], "content": f"{note}\n\n{messages[-1]['content']}"}]
 
 
 @app.get("/api/airports")
@@ -54,7 +70,9 @@ def get_airports(urgency: float = Query(50, ge=0), terminal: float = Query(30, g
                      "top_airline_share_12m": a["metrics"]["top_airline_share_12m"]["value"],
                      "top_airline_note": a["metrics"]["top_airline_share_12m"].get("note"),
                      **tools.score_view(r)})
-    return {"generated_at": snap["generated_at"], "coverage": tools.coverage(), "sources": snap["sources"], "airports": rows}
+    regions = {name.title(): codes for name, codes in tools.REGIONS.items() if name != "territories"}
+    return {"generated_at": snap["generated_at"], "coverage": tools.coverage(), "sources": snap["sources"],
+            "regions": regions, "airports": rows}
 
 
 def client_ip(request: Request) -> str | None:
@@ -75,7 +93,7 @@ def post_chat(req: ChatRequest, request: Request) -> dict:
         return {"reply": shields.REFUSAL, "map": {}, "tool_calls": [], "model": "prompt-shields", "fallbacks": [],
                 "unverified_numbers": [], "blocked_by": "prompt_shields"}
     try:
-        out = agent.chat([m.model_dump() for m in req.messages])
+        out = agent.chat(with_focus([m.model_dump() for m in req.messages], req.focus_states))
     except Exception as e:  # LLM provider errors: report, don't crash
         raise HTTPException(502, f"Agent error: {e}") from e
     try:

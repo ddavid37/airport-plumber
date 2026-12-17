@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, startTransition, useEffect, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { parseMarkdownTable } from "../lib/tables";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -22,12 +23,33 @@ function errorText(body, fallback) {
 
 const describe = (t) => `${t.name}(${Object.entries(t.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})${t.error ? " → error" : ""}`;
 
+const PREVIEW_ROWS = 3;
+
+// A table in an answer: a glimpse of the first rows, and a button that opens it full size over the map.
+function TablePreview({ node, children, content, onOpen }) {
+  const [start, end] = [node?.position?.start?.offset, node?.position?.end?.offset];
+  const parsed = start != null ? parseMarkdownTable(content.slice(start, end)) : null;
+  const n = parsed?.rows.length || 0;
+  return (
+    <div className={`tbl${n > PREVIEW_ROWS ? " clipped" : ""}`}>
+      <table>{children}</table>
+      {parsed && (
+        <button className="tbl-open" onClick={() => onOpen(parsed)}>
+          {n > PREVIEW_ROWS ? `Open all ${n} rows` : "Open as table"} · sort · export
+        </button>
+      )}
+    </div>
+  );
+}
+
 // Memoized: Markdown is parsed once per message, not on every keystroke or click.
-const Message = memo(function Message({ m }) {
+const Message = memo(function Message({ m, onTable }) {
   return (
     <div className={`msg ${m.role}`}>
       {m.role === "assistant"
-        ? <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
+        ? <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+            table: ({ node, children }) => <TablePreview node={node} content={m.content} onOpen={onTable}>{children}</TablePreview>,
+          }}>{m.content}</ReactMarkdown></div>
         : <div>{m.content}</div>}
       {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
       {m.model && (
@@ -43,7 +65,7 @@ const Message = memo(function Message({ m }) {
   );
 });
 
-export default function Chat({ coverage, onMap, ask, onCollapse }) {
+export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], focusName = "", onTable }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +75,11 @@ export default function Chat({ coverage, onMap, ask, onCollapse }) {
   const [transcribing, setTranscribing] = useState(false);
   const [canListen, setCanListen] = useState(false);
   const [micError, setMicError] = useState("");
+  // Stable, so memoized messages don't re-render when the parent does.
+  const tableRef = useRef(onTable);
+  tableRef.current = onTable;
+  const openTable = useCallback((t) => tableRef.current?.({ ...t, title: "Table from the agent's answer",
+    source: "From the agent's answer; each number traces to a tool call shown under the answer." }), []);
 
   // Voice input: record in the browser, transcribe on the backend (Whisper on Groq).
   // The text goes into the input box for the user to check before sending.
@@ -112,7 +139,7 @@ export default function Chat({ coverage, onMap, ask, onCollapse }) {
       r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), focus_states: focus }),
         signal: timer.signal,
       });
       const body = await r.json().catch(() => ({}));
@@ -156,7 +183,7 @@ export default function Chat({ coverage, onMap, ask, onCollapse }) {
           </div>
         )}
         {messages.map((m, i) => (
-          <Message key={i} m={m} />
+          <Message key={i} m={m} onTable={openTable} />
         ))}
         {!busy && messages.at(-1)?.retry && (
           <button className="retry" onClick={() => send(messages.at(-1).retry)}>Try again</button>
@@ -165,6 +192,7 @@ export default function Chat({ coverage, onMap, ask, onCollapse }) {
         <div ref={end} />
       </div>
       {micError && <div className="mic-error">{micError}</div>}
+      {focus.length > 0 && <div className="focus-note">Focus: <b>{focusName}</b> · answers stay in this area</div>}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }}>
         <input value={input} onChange={(e) => setInput(e.target.value)}
                placeholder={listening ? "Listening… click 🎤 to stop" : transcribing ? "Transcribing…" : "Ask about US hub airports…"} maxLength={2000} />
