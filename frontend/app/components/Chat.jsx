@@ -43,7 +43,7 @@ const Message = memo(function Message({ m }) {
   );
 });
 
-export default function Chat({ coverage, onMap, ask }) {
+export default function Chat({ coverage, onMap, ask, onCollapse }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,7 +138,10 @@ export default function Chat({ coverage, onMap, ask }) {
   return (
     <section className="chat">
       <header>
-        <h1>Airport Plumber</h1>
+        <div className="chat-title">
+          <h1>Airport Plumber</h1>
+          <button className="chat-collapse" onClick={onCollapse} title="Hide the chat" aria-label="Hide the chat">›</button>
+        </div>
         <p>
           An AI tool for spotting investment opportunities at US hub airports. It pulls official aviation data,
           scores airports with deterministic tools, and uses a frontier model to explain the results on the map.

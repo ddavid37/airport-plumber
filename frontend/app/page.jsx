@@ -15,17 +15,24 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [highlight, setHighlight] = useState([]);
   const [ask, setAsk] = useState(null);
+  const [chatOpen, setChatOpen] = useState(true);
 
   useEffect(() => {
     fetch("/api/airports").then((r) => r.json()).then(setData).catch(() => setData({ airports: [], error: true }));
   }, []);
 
   return (
-    <main className="app">
-      <Rail />
+    <main className={`app${chatOpen ? "" : " chat-closed"}`}>
+      <Rail chatOpen={chatOpen} onChat={() => setChatOpen(!chatOpen)} />
       <MapView airports={data?.airports || []} loading={data === null} highlight={highlight}
-               onAsk={(code) => setAsk({ text: `Explain ${code}'s score and what drives it.`, at: Date.now() })} />
-      <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])} />
+               onAsk={(code) => { setChatOpen(true); setAsk({ text: `Explain ${code}'s score and what drives it.`, at: Date.now() }); }} />
+      <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])}
+            onCollapse={() => setChatOpen(false)} />
+      {!chatOpen && (
+        <button className="chat-open" onClick={() => setChatOpen(true)} aria-label="Show the chat">
+          <span aria-hidden="true">‹</span> Ask the agent
+        </button>
+      )}
     </main>
   );
 }
