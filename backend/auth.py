@@ -1,4 +1,4 @@
-"""Sign-in with Supabase Auth (Google), checked on the server.
+"""Sign-in with Supabase Auth (email magic link), checked on the server.
 
 The browser sends the Supabase access token as "Authorization: Bearer ...". The API asks Supabase
 who that token belongs to (GET /auth/v1/user), which also checks its signature and expiry, then

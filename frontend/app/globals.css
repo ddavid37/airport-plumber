@@ -342,3 +342,9 @@ button.link { border: 0; background: none; color: #1f6fa8; cursor: pointer; padd
 .gov-status.ok { background: #e3f2f1; color: #1d6b74; }
 .gov-status.bad { background: #fee2e2; color: #b91c1c; }
 .gov-status.warn { background: #fef3c7; color: #b45309; }
+.account-menu.signin input { border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 9px; font-size: 13px; margin-top: 4px; }
+.account-menu.signin button { background: #123a5c; color: #fff; border-color: #123a5c; }
+.account-menu.signin button:disabled { opacity: .6; }
+.signin-error { color: #b91c1c !important; }
+.admin-signin { position: relative; max-width: 280px; }
+.admin-signin .account-menu { position: static; animation: none; }

@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS usage_counters (
     PRIMARY KEY (bucket, window_)
 );
 
--- Accounts (Supabase Auth Google sign-in). id is the Supabase auth user id; the role lives here,
+-- Accounts (Supabase Auth, email sign-in). id is the Supabase auth user id; the role lives here,
 -- never in the browser. Only the API reads and writes these tables (it verifies the sign-in first).
 CREATE TABLE IF NOT EXISTS app_users (
     id         uuid PRIMARY KEY,
