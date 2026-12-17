@@ -119,7 +119,10 @@ export default function MapView({ airports, loading, highlight, onAsk, visible, 
   cmpRef.current = { compare, onCompare };
 
   useEffect(() => {
-    const m = new maplibregl.Map({ container: container.current, style: STYLE, center: [-100, 42], zoom: 3 });
+    // Map data credits are a licence condition (OpenStreetMap ODbL, CARTO): kept, but folded into a small ⓘ button.
+    const m = new maplibregl.Map({ container: container.current, style: STYLE, center: [-100, 42], zoom: 3,
+                                   attributionControl: { compact: true } });
+    m.once("load", () => container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     m.addControl(new maplibregl.NavigationControl(), "bottom-right");
     m.on("load", () => {
       m.addSource("airports", { type: "geojson", data: toGeoJSON([], []) });

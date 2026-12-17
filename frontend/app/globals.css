@@ -348,3 +348,6 @@ button.link { border: 0; background: none; color: #1f6fa8; cursor: pointer; padd
 .signin-error { color: #b91c1c !important; }
 .admin-signin { position: relative; max-width: 280px; }
 .admin-signin .account-menu { position: static; animation: none; }
+/* Map credits: a faint ⓘ until hovered or opened */
+.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { opacity: .45; transition: opacity .15s; }
+.maplibregl-ctrl-attrib.maplibregl-compact:hover { opacity: 1; }
