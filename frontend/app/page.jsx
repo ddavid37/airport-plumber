@@ -9,6 +9,8 @@ import FocusCard from "./components/FocusCard";
 import CompareTray, { MAX_COMPARE } from "./components/CompareTray";
 import TableDrawer from "./components/TableDrawer";
 import FlowView from "./components/FlowView";
+import HistoryPanel from "./components/HistoryPanel";
+import { useAuth } from "./lib/auth";
 import { airportTable, compareTable } from "./lib/tables";
 
 // MapLibre needs the browser (WebGL), so skip server rendering for the map.
@@ -29,6 +31,10 @@ export default function Home() {
   const [compare, setCompare] = useState([]);
   const [table, setTable] = useState(null);
   const [flow, setFlow] = useState(null);
+  const auth = useAuth();
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [load, setLoad] = useState(null);      // a saved conversation to show in the chat
+  const [currentConv, setCurrentConv] = useState(null);
   const [fitKey, setFitKey] = useState(0);
 
   const airports = data?.airports || [];
@@ -77,7 +83,8 @@ export default function Home() {
 
   return (
     <main className={`app${chatOpen ? "" : " chat-closed"}${dragging ? " dragging" : ""}`} style={{ "--chat-w": `${chatW}px` }}>
-      <Rail chatOpen={chatOpen} onChat={() => setChatOpen(!chatOpen)} />
+      <Rail chatOpen={chatOpen} onChat={() => setChatOpen(!chatOpen)} auth={auth}
+            historyOpen={historyOpen} onHistory={() => setHistoryOpen(!historyOpen)} />
       <div className="map-col">
         <MapView airports={airports} loading={data === null} highlight={highlight} visible={visible}
                  compare={compare} onCompare={toggleCompare} fit={{ key: fitKey, codes: inFocus.length === airports.length ? [] : inFocus.map((a) => a.code) }}
@@ -93,14 +100,20 @@ export default function Home() {
             <CompareTray codes={compare} onRemove={toggleCompare} onClear={() => setCompare([])}
                          onOpen={() => setTable(compareTable(compare.map((c) => airports.find((a) => a.code === c)), source.replace(" Click a row to see it on the map.", "")))}
                          onAsk={() => askAgent(`Compare ${compare.join(", ")}.`)} />
+            {historyOpen && auth.me?.can_save && (
+              <HistoryPanel current={currentConv} onClose={() => setHistoryOpen(false)}
+                            onOpen={(c) => { setLoad({ ...c, at: Date.now() }); setCurrentConv(c.id); setChatOpen(true); }}
+                            onNew={() => { setLoad({ id: null, messages: [], at: Date.now() }); setCurrentConv(null); }} />
+            )}
             {flow && <FlowView key={flow.question + flow.flow?.ms} m={flow} onClose={() => setFlow(null)} />}
-            {table && <TableDrawer key={table.title + table.rows.length} table={table} known={known} onClose={() => setTable(null)} />}
+            {table && <TableDrawer key={table.title + table.rows.length} table={table} known={known} onClose={() => setTable(null)}
+                                     canExport={!auth.enabled || !!auth.me?.can_save} />}
           </>
         )}
       </div>
       <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])}
             onCollapse={() => setChatOpen(false)} focus={focus} focusName={focusName}
-            onTable={(t) => setTable(t)} onFlow={(m) => setFlow(m)} />
+            onTable={(t) => setTable(t)} onFlow={(m) => setFlow(m)} load={load} onConversation={setCurrentConv} />
       {chatOpen && (
         <div className="chat-resize" style={{ right: chatW - 4 }} onPointerDown={startDrag}
              onDoubleClick={() => { setChatW(420); localStorage.removeItem("ap:chat-w"); }}

@@ -65,3 +65,73 @@ CREATE TABLE IF NOT EXISTS usage_counters (
     updated timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (bucket, window_)
 );
+
+-- Accounts (Supabase Auth Google sign-in). id is the Supabase auth user id; the role lives here,
+-- never in the browser. Only the API reads and writes these tables (it verifies the sign-in first).
+CREATE TABLE IF NOT EXISTS app_users (
+    id         uuid PRIMARY KEY,
+    email      text NOT NULL UNIQUE,
+    name       text,
+    role       text NOT NULL DEFAULT 'analyst' CHECK (role IN ('viewer', 'analyst', 'admin')),
+    disabled   boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    last_seen  timestamptz NOT NULL DEFAULT now()
+);
+
+-- Saved research: one row per chat, its messages in order.
+CREATE TABLE IF NOT EXISTS conversations (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    uuid NOT NULL REFERENCES app_users (id) ON DELETE CASCADE,
+    title      text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS conversations_by_user ON conversations (user_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS messages (
+    id              bigserial PRIMARY KEY,
+    conversation_id uuid NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
+    role            text NOT NULL CHECK (role IN ('user', 'assistant')),
+    content         text NOT NULL,
+    meta            jsonb NOT NULL DEFAULT '{}',   -- tools, model, flow facts of an answer
+    created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS messages_by_conversation ON messages (conversation_id, id);
+
+-- Row-level security on, with no policies: Supabase's public data API (anon and signed-in roles)
+-- can read none of these rows. The API connects as the database owner and filters by user id itself.
+ALTER TABLE app_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE conversations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+
+-- Audit log: one row per question (answered, blocked, limited or failed) and per admin action.
+-- Append-only: a trigger rejects any UPDATE, and any DELETE or TRUNCATE of rows younger than
+-- AUDIT_RETENTION (90 days), so a record can't be changed or removed while it is in use.
+CREATE TABLE IF NOT EXISTS audit_log (
+    id         bigserial PRIMARY KEY,
+    at         timestamptz NOT NULL DEFAULT now(),
+    kind       text NOT NULL,           -- question | admin.update_user
+    actor_id   uuid,                    -- the signed-in user, null for a visitor
+    actor      text NOT NULL,           -- email, or visitor:<HMAC of the IP> (never the IP)
+    role       text,
+    status     text,                    -- answered | blocked | limited | error | ok
+    detail     jsonb NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS audit_log_at ON audit_log (at DESC);
+
+CREATE OR REPLACE FUNCTION audit_log_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'UPDATE' THEN
+        RAISE EXCEPTION 'audit_log is append-only';
+    ELSIF TG_OP = 'TRUNCATE' THEN
+        RAISE EXCEPTION 'audit_log can not be truncated';
+    ELSIF OLD.at > now() - interval '90 days' THEN
+        RAISE EXCEPTION 'audit_log rows are kept for 90 days';
+    END IF;
+    RETURN OLD;
+END $$;
+DROP TRIGGER IF EXISTS audit_log_no_change ON audit_log;
+CREATE TRIGGER audit_log_no_change BEFORE UPDATE OR DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_log_append_only();
+DROP TRIGGER IF EXISTS audit_log_no_truncate ON audit_log;
+CREATE TRIGGER audit_log_no_truncate BEFORE TRUNCATE ON audit_log FOR EACH STATEMENT EXECUTE FUNCTION audit_log_append_only();
+ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;

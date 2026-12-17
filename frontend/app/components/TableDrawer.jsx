@@ -16,7 +16,7 @@ function compare(a, b, dir) {
 }
 
 // A sortable table over the map: click a header to sort, a row to fly to its airport, export as CSV.
-export default function TableDrawer({ table, known, onClose }) {
+export default function TableDrawer({ table, known, onClose, canExport = true }) {
   const [sort, setSort] = useState(null); // [column index, 1 | -1]
   const rows = useMemo(() => {
     if (!sort) return table.rows;
@@ -38,7 +38,7 @@ export default function TableDrawer({ table, known, onClose }) {
         <b>{table.title}</b>
         <span className="drawer-count">{table.rows.length} rows</span>
         <span className="drawer-spacer" />
-        <button onClick={download}>Export CSV</button>
+        <button onClick={download} disabled={!canExport} title={canExport ? undefined : "Sign in to export"}>Export CSV</button>
         <button onClick={onClose} aria-label="Close the table">✕</button>
       </div>
       <div className="drawer-body">
