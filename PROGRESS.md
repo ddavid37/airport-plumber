@@ -359,3 +359,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 83 | Google sign-in (Supabase Auth), roles viewer / analyst / admin, saved research per user, admin Users page | Accounts for real use. Roles live in our app_users table and are checked by the API on every request; tables have row-level security with no public policies |
 | 84 | Governance: append-only audit log (one row per question and admin change, 90-day hold), per-account limits by role, user / conversation / role on Langfuse traces, admin Governance page | Answers who asked what, what the agent did and what it cost, with a link to each trace. Multi-tenancy (workspaces) next, in Postgres; no Kafka needed at this load |
 | 85 | Sign-in by email magic link instead of Google | Needs no Google Cloud OAuth client; Supabase sends a one-time link, no passwords stored |
+| 86 | Vercel Web Analytics (page views and visitors) | Built into the host, no cookies; shows who visits the site |
