@@ -8,6 +8,7 @@ import MapToolbar, { focusLabel } from "./components/MapToolbar";
 import FocusCard from "./components/FocusCard";
 import CompareTray, { MAX_COMPARE } from "./components/CompareTray";
 import TableDrawer from "./components/TableDrawer";
+import FlowView from "./components/FlowView";
 import { airportTable, compareTable } from "./lib/tables";
 
 // MapLibre needs the browser (WebGL), so skip server rendering for the map.
@@ -27,6 +28,7 @@ export default function Home() {
   const [filters, setFilters] = useState({ verdicts: [], sizes: [], minScore: 0 });
   const [compare, setCompare] = useState([]);
   const [table, setTable] = useState(null);
+  const [flow, setFlow] = useState(null);
   const [fitKey, setFitKey] = useState(0);
 
   const airports = data?.airports || [];
@@ -91,13 +93,14 @@ export default function Home() {
             <CompareTray codes={compare} onRemove={toggleCompare} onClear={() => setCompare([])}
                          onOpen={() => setTable(compareTable(compare.map((c) => airports.find((a) => a.code === c)), source.replace(" Click a row to see it on the map.", "")))}
                          onAsk={() => askAgent(`Compare ${compare.join(", ")}.`)} />
+            {flow && <FlowView key={flow.question + flow.flow?.ms} m={flow} onClose={() => setFlow(null)} />}
             {table && <TableDrawer key={table.title + table.rows.length} table={table} known={known} onClose={() => setTable(null)} />}
           </>
         )}
       </div>
       <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])}
             onCollapse={() => setChatOpen(false)} focus={focus} focusName={focusName}
-            onTable={(t) => setTable(t)} />
+            onTable={(t) => setTable(t)} onFlow={(m) => setFlow(m)} />
       {chatOpen && (
         <div className="chat-resize" style={{ right: chatW - 4 }} onPointerDown={startDrag}
              onDoubleClick={() => { setChatW(420); localStorage.removeItem("ap:chat-w"); }}

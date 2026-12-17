@@ -79,3 +79,12 @@ def test_chat_passes_focus_area_to_agent(monkeypatch):
 def test_airports_lists_regions():
     regions = client.get("/api/airports").json()["regions"]
     assert "TX" in regions["Southwest"] and "Territories" not in regions
+
+
+def test_chat_returns_flow_facts(monkeypatch):
+    from backend import agent
+    monkeypatch.setattr(agent, "chat", lambda history: {"reply": "DFW scores 92.0 and has 41.3M boardings.", "tool_calls": []})
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "Should I invest in DFW?"}], "focus_states": ["tx"]})
+    flow = r.json()["flow"]
+    assert flow["focus_states"] == ["TX"] and flow["numbers_checked"] == 2 and flow["disclaimer_added"]
+    assert flow["temperature"] == 0 and flow["prompt_shields"] in {"passed", "not configured", "unavailable, answered anyway"}

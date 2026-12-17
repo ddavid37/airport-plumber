@@ -23,3 +23,8 @@ def test_small_ints_and_years_are_ignored():
 def test_space_grouped_thousands():
     assert [v for _, v, _ in g.numbers("194 552 ops and 21 021 seats")] == [194552, 21021]
     assert g.unverified_numbers("Unmet demand 194 552 ops", ['{"unmet": 194552}']) == []
+
+
+def test_checked_numbers_skips_small_counts_and_years():
+    from backend.guardrails import checked_numbers
+    assert checked_numbers("Top 5 airports in 2025: DFW 92.0, 41.3M boardings") == 2
