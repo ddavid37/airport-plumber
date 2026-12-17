@@ -1,6 +1,6 @@
 "use client";
 
-// Google sign-in through Supabase Auth. The browser only holds the session; the API checks the
+// Email sign-in (magic link) through Supabase Auth. The browser only holds the session; the API checks the
 // token with Supabase on every request and reads the role from its own database.
 
 import { useCallback, useEffect, useState } from "react";
@@ -61,9 +61,12 @@ export function useAuth() {
     return () => sub?.unsubscribe();
   }, [load]);
 
-  const signIn = useCallback(async () => {
+  // Sends a one-time sign-in link to the email; clicking it comes back here signed in.
+  const signIn = useCallback(async (email) => {
     const c = await supabase();
-    await c?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + window.location.pathname } });
+    if (!c) throw new Error("Sign-in is not set up");
+    const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    if (error) throw new Error(error.message);
   }, []);
   const signOut = useCallback(async () => {
     const c = await supabase();

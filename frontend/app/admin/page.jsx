@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SignInForm } from "../components/AccountButton";
 import { api, useAuth } from "../lib/auth";
 
 const ROLES = ["viewer", "analyst", "admin"];
@@ -26,7 +27,7 @@ export default function Admin() {
       </header>
       {!auth.ready && <p><span className="spinner sm" />Loading…</p>}
       {auth.ready && !auth.enabled && <p>Sign-in is not set up on this site.</p>}
-      {auth.ready && auth.enabled && !auth.me && <p>Please <button className="link" onClick={auth.signIn}>sign in with Google</button>.</p>}
+      {auth.ready && auth.enabled && !auth.me && <div className="admin-signin"><SignInForm signIn={auth.signIn} /></div>}
       {auth.me && auth.me.role !== "admin" && <p>This page is for admins.</p>}
       {error && <p className="admin-error">{error}</p>}
       {users && (
