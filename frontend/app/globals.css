@@ -8,6 +8,13 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color:
 .skeleton { position: absolute; inset: 0; background: linear-gradient(100deg, #eef1f4 30%, #f7f9fb 50%, #eef1f4 70%);
             background-size: 200% 100%; animation: shine 1.4s ease-in-out infinite; }
 @keyframes shine { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+/* Loading spinner: brand teal ring */
+.map-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+               gap: 12px; font-size: 13px; color: #4b5563; }
+.spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #d7e6ea; border-top-color: #2b8f9c;
+           animation: spin .8s linear infinite; }
+.spinner.sm { width: 14px; height: 14px; border-width: 2px; display: inline-block; vertical-align: -2px; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Slim icon rail */
 .rail { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0;
@@ -102,4 +109,4 @@ form button:disabled { opacity: .5; cursor: default; }
 .tool-desc { color: #4b5563; }
 .tool-params { margin: 3px 0 0; padding-left: 16px; color: #374151; }
 .tools code { font-size: 11px; background: #f3f4f6; padding: 0 3px; border-radius: 3px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .spinner { animation: spin 1.6s linear infinite !important; } }

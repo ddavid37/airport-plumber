@@ -178,7 +178,7 @@ export default function MapView({ airports, loading, highlight, onAsk }) {
 
   return (
     <div className="map-wrap">
-      {!(ready && !loading) && <div className="skeleton" />}
+      {!(ready && !loading) && <div className="skeleton"><div className="map-loading"><span className="spinner" />Loading airports…</div></div>}
       <div ref={container} className={`map${ready && !loading ? " in" : ""}`} />
       <div className="legend">
         <b>Opportunity Score</b>

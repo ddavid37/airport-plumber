@@ -8,7 +8,7 @@ import Rail from "./components/Rail";
 // MapLibre needs the browser (WebGL), so skip server rendering for the map.
 // The skeleton holds the map's place while the map code loads, so the layout never jumps.
 const MapView = dynamic(() => import("./components/MapView"), {
-  ssr: false, loading: () => <div className="map-wrap"><div className="skeleton" /></div>,
+  ssr: false, loading: () => <div className="map-wrap"><div className="skeleton"><div className="map-loading"><span className="spinner" />Loading map…</div></div></div>,
 });
 
 export default function Home() {

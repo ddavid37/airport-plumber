@@ -158,7 +158,7 @@ export default function Chat({ coverage, onMap, ask }) {
         {!busy && messages.at(-1)?.retry && (
           <button className="retry" onClick={() => send(messages.at(-1).retry)}>Try again</button>
         )}
-        {busy && <div className="msg assistant">Thinking…</div>}
+        {busy && <div className="msg assistant thinking"><span className="spinner sm" aria-hidden="true" />Thinking…</div>}
         <div ref={end} />
       </div>
       {micError && <div className="mic-error">{micError}</div>}
