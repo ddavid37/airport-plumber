@@ -1,6 +1,24 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color: #111827; background: #f9fafb; }
-.app { display: grid; grid-template-columns: 56px 1fr 420px; height: 100vh; }
+.app { position: relative; display: grid; grid-template-columns: 56px 1fr var(--chat-w, 420px); height: 100vh;
+        transition: grid-template-columns .35s cubic-bezier(.2,.8,.2,1); }
+.app.chat-closed { grid-template-columns: 56px 1fr 0px; }
+.app.dragging { transition: none; cursor: col-resize; user-select: none; }
+.chat-resize { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 6; cursor: col-resize; touch-action: none; }
+.chat-resize::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent;
+                      transition: background .15s; }
+.chat-resize:hover::after, .app.dragging .chat-resize::after { background: #2b8f9c; }
+.app.chat-closed .chat { visibility: hidden; border-left: 0; }
+.chat { overflow: hidden; min-width: 0; }
+.chat-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-collapse { width: 28px; height: 28px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; cursor: pointer;
+                 font-size: 18px; line-height: 1; color: #4b5563; transition: background .15s; }
+.chat-collapse:hover { background: #f3f4f6; }
+.chat-open { position: absolute; right: 14px; top: 14px; z-index: 5; display: flex; align-items: center; gap: 6px;
+             padding: 8px 12px; border: 0; border-radius: 10px; background: #123a5c; color: #fff; font-size: 13px;
+             cursor: pointer; box-shadow: 0 4px 14px rgba(18,58,92,.3); animation: rise .25s ease both; }
+.chat-open:hover { background: #16466e; }
+.rail-logo { filter: drop-shadow(0 0 6px rgba(157,255,106,.35)); }
 .map-wrap { position: relative; z-index: 0; }
 .map { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
 .map.in { opacity: 1; }
@@ -24,13 +42,6 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color:
             background: none; color: #4b5563; cursor: pointer; transition: background .15s, color .15s; }
 .rail-btn:hover, .rail-btn.on { background: #eef6f4; color: #123a5c; }
 .rail-btn:focus-visible { outline: 2px solid #2b8f9c; outline-offset: 1px; }
-.rail-pop { position: absolute; left: 62px; top: 150px; width: 320px; background: #fff; border: 1px solid #e5e7eb;
-            border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 12px; font-size: 13px;
-            animation: rise .18s ease both; }
-.rail-pop p { margin: 6px 0; color: #4b5563; }
-.rail-pop code { display: block; font-size: 11px; background: #f3f4f6; padding: 8px; border-radius: 6px; word-break: break-all; }
-.rail-pop-row { display: flex; gap: 8px; margin-top: 8px; }
-.rail-pop-row button { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
 .legend { position: absolute; left: 12px; bottom: 24px; background: #fff; padding: 8px 10px; border-radius: 8px;
           box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 12px; max-width: 300px; }
 .legend .bar { height: 8px; border-radius: 4px; margin: 4px 0; background: linear-gradient(90deg, #1e3a8a, #1f6fa8, #1f9e89, #4cc26a, #b5ec6e); }
@@ -57,7 +68,7 @@ form input { flex: 1; padding: 9px 10px; border: 1px solid #d1d5db; border-radiu
 form button { padding: 9px 14px; border: 0; border-radius: 8px; background: #1f2937; color: #fff; cursor: pointer; }
 form button:disabled { opacity: .5; cursor: default; }
 .maplibregl-popup-content { font-size: 13px; line-height: 1.4; }
-@media (max-width: 800px) { .app { grid-template-columns: 1fr; grid-template-rows: 45vh 55vh; } .rail { display: none; } }
+@media (max-width: 800px) { .app { grid-template-columns: 1fr; grid-template-rows: 45vh 55vh; } .rail, .chat-resize { display: none; } }
 .unverified { font-size: 11px; color: #b45309; margin-top: 4px; }
 .md > :first-child { margin-top: 0; }
 .md > :last-child { margin-bottom: 0; }
