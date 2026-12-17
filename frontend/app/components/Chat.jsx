@@ -2,6 +2,7 @@
 
 import { memo, startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { parseMarkdownTable } from "../lib/tables";
+import { authHeaders } from "../lib/auth";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -71,7 +72,7 @@ const Message = memo(function Message({ m, onTable, onFlow }) {
   );
 });
 
-export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], focusName = "", onTable, onFlow }) {
+export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], focusName = "", onTable, onFlow, load, onConversation }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,6 +82,19 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
   const [transcribing, setTranscribing] = useState(false);
   const [canListen, setCanListen] = useState(false);
   const [micError, setMicError] = useState("");
+  const [conversationId, setConversationId] = useState(null);
+
+  // A saved conversation opened from the history panel (or a new, empty one).
+  useEffect(() => {
+    if (!load) return;
+    setConversationId(load.id);
+    setMessages(load.messages.map((m) => m.role === "user" ? { role: "user", content: m.content } : {
+      role: "assistant", content: m.content, tools: m.meta?.tool_calls, model: m.meta?.model, fallbacks: m.meta?.fallbacks,
+      unverified: m.meta?.unverified_numbers, flow: m.meta?.flow, highlight: m.meta?.map?.highlight || [],
+    }));
+    // Each saved answer's question is the user message before it (for the flow view).
+    setMessages((ms) => ms.map((m, i) => (m.role === "assistant" ? { ...m, question: ms[i - 1]?.content } : m)));
+  }, [load]);
   // Stable, so memoized messages don't re-render when the parent does.
   const tableRef = useRef(onTable);
   tableRef.current = onTable;
@@ -147,8 +161,9 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
     try {
       r = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), focus_states: focus }),
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), focus_states: focus,
+                               conversation_id: conversationId }),
         signal: timer.signal,
       });
       const body = await r.json().catch(() => ({}));
@@ -160,6 +175,10 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
                                       highlight: body.map?.highlight || [], blocked_by: body.blocked_by }]);
         onMap(body.map);
       });
+      if (body.conversation_id && body.conversation_id !== conversationId) {
+        setConversationId(body.conversation_id);
+        onConversation?.(body.conversation_id);
+      }
     } catch (e) {
       const content = e.name === "AbortError" ? "No answer after 75 seconds. The service may be busy."
         : r?.status === 429 ? e.message  // a usage limit: the message says when to come back

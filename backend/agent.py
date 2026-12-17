@@ -221,8 +221,9 @@ def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     try:
         # Each round is two steps (model, tools); the last model call may answer.
         start = time.time()
-        config = {"recursion_limit": 2 * MAX_TOOL_ROUNDS, "callbacks": observability.langfuse_callbacks(_env()),
-                  "run_name": "chat", "metadata": {"provider": c.name, "model": c.model}}
+        callbacks = observability.langfuse_callbacks(_env())
+        config = {"recursion_limit": 2 * MAX_TOOL_ROUNDS, "callbacks": callbacks, "run_name": "chat",
+                  "metadata": {"provider": c.name, "model": c.model, **observability.trace_metadata()}}
         for state in graph.stream(state, config, stream_mode="values"):
             if time.time() - start > TURN_SECONDS:
                 trace, highlight = _trace(state["messages"])
@@ -242,7 +243,8 @@ def _run_turn(c: Configured, history: list[dict[str, str]]) -> dict[str, Any]:
     # Earlier answers count as evidence: each was checked in its own turn.
     evidence = [str(m.content) for m in messages[:-1] if m.content]
     return {"reply": reply, "map": {"highlight": highlight}, "tool_calls": trace,
-            "unverified_numbers": guardrails.unverified_numbers(reply, evidence), "tokens": _tokens(messages)}
+            "unverified_numbers": guardrails.unverified_numbers(reply, evidence), "tokens": _tokens(messages),
+            "trace_id": observability.last_trace_id(callbacks)}
 
 
 def _tokens(messages: list[AnyMessage]) -> int:

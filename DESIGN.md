@@ -217,6 +217,9 @@ flowchart LR
 | Prompt Shields fails open | A Content Safety outage doesn't take the chat down; the agent's own guardrails still apply | During an outage, injection attempts reach the agent unchecked |
 | API Management, Consumption tier | Governed model access on Azure credits, nearly free at this volume | The token-limit policy needs a paid tier, so the gateway limits calls per minute; the app caps tokens per day |
 | Hosted Langfuse for tracing | Standard tool, no infrastructure | User questions are stored with a third party |
+| Sign-in with Supabase Auth; the API checks each token with Supabase and keeps roles in its own table | Roles can't be forged in the browser; no keys or signing secrets in our code; one Postgres for data, users and audit | One call to Supabase per new token (cached 60 s); sign-in depends on Supabase being up (visitors are unaffected) |
+| Append-only audit log in Postgres (trigger blocks edits; deletes only after 90 days) | Every question and admin change is reviewable, with a link to its Langfuse trace | Stores questions (up to 500 characters) for 90 days, visitors keyed by an HMAC of the IP; disclosed in the app |
+| Multi-tenancy in Postgres (planned: workspace id + row-level security), no message queue | One database, simple to run; fits the load (questions per minute, not events per second) | A queue (e.g. Kafka) would only pay off for high-volume streaming ingest, which this product doesn't have |
 | Pipeline runs locally | No infrastructure for ~1 hour of work a month | Monthly refresh is manual; production design in [PROGRESS.md](PROGRESS.md#8-production-) (scheduled job + object storage + serverless, not EC2) |
 
 ## 7. Assumptions and uncertainty
