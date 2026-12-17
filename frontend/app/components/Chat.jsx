@@ -43,7 +43,7 @@ function TablePreview({ node, children, content, onOpen }) {
 }
 
 // Memoized: Markdown is parsed once per message, not on every keystroke or click.
-const Message = memo(function Message({ m, onTable }) {
+const Message = memo(function Message({ m, onTable, onFlow }) {
   return (
     <div className={`msg ${m.role}`}>
       {m.role === "assistant"
@@ -51,6 +51,12 @@ const Message = memo(function Message({ m, onTable }) {
             table: ({ node, children }) => <TablePreview node={node} content={m.content} onOpen={onTable}>{children}</TablePreview>,
           }}>{m.content}</ReactMarkdown></div>
         : <div>{m.content}</div>}
+      {m.role === "assistant" && m.flow && (
+        <button className="flow-btn" onClick={() => onFlow(m)}>
+          <span className="flow-btn-dots"><i className="d" /><i className="p" /><i className="d" /></span>
+          How this answer was made
+        </button>
+      )}
       {m.tools?.length > 0 && <div className="trace">Tools: {m.tools.map(describe).join("; ")}</div>}
       {m.model && (
         <div className="trace">
@@ -65,7 +71,7 @@ const Message = memo(function Message({ m, onTable }) {
   );
 });
 
-export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], focusName = "", onTable }) {
+export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], focusName = "", onTable, onFlow }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -78,6 +84,9 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
   // Stable, so memoized messages don't re-render when the parent does.
   const tableRef = useRef(onTable);
   tableRef.current = onTable;
+  const flowRef = useRef(onFlow);
+  flowRef.current = onFlow;
+  const openFlow = useCallback((m) => flowRef.current?.(m), []);
   const openTable = useCallback((t) => tableRef.current?.({ ...t, title: "Table from the agent's answer",
     source: "From the agent's answer; each number traces to a tool call shown under the answer." }), []);
 
@@ -147,7 +156,8 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
       // Low priority, so a long answer and the map update don't block clicks and typing.
       startTransition(() => {
         setMessages([...history, { role: "assistant", content: body.reply, tools: body.tool_calls, unverified: body.unverified_numbers,
-                                      model: body.model, fallbacks: body.fallbacks }]);
+                                      model: body.model, fallbacks: body.fallbacks, flow: body.flow, question: text,
+                                      highlight: body.map?.highlight || [], blocked_by: body.blocked_by }]);
         onMap(body.map);
       });
     } catch (e) {
@@ -183,7 +193,7 @@ export default function Chat({ coverage, onMap, ask, onCollapse, focus = [], foc
           </div>
         )}
         {messages.map((m, i) => (
-          <Message key={i} m={m} onTable={openTable} />
+          <Message key={i} m={m} onTable={openTable} onFlow={openFlow} />
         ))}
         {!busy && messages.at(-1)?.retry && (
           <button className="retry" onClick={() => send(messages.at(-1).retry)}>Try again</button>

@@ -214,3 +214,51 @@ form button:disabled { opacity: .5; cursor: default; }
 .pop-cmp { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; white-space: nowrap; }
 .pop-cmp:hover { background: #f3f4f6; }
 @media (max-width: 800px) { .focus-card, .tray-hint { display: none; } }
+
+/* ---- How this answer was made ---- */
+.flow-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; border: 1px solid #cfe3e6; background: #f4fafa;
+            color: #123a5c; border-radius: 999px; padding: 5px 12px 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+            transition: background .15s, border-color .15s, box-shadow .15s; }
+.flow-btn:hover { background: #e6f3f2; border-color: #2b8f9c; box-shadow: 0 0 0 3px rgba(43,143,156,.12); }
+.flow-btn-dots { display: inline-flex; gap: 3px; }
+.flow-btn-dots i { width: 7px; height: 7px; border-radius: 50%; }
+.flow-btn-dots .d { background: #2b8f9c; }
+.flow-btn-dots .p { background: #f59e0b; }
+.flow { position: absolute; inset: 12px; z-index: 7; display: flex; flex-direction: column; background: rgba(255,255,255,.97);
+        backdrop-filter: blur(10px); border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 20px 50px rgba(15,23,42,.2);
+        animation: rise .25s ease both; overflow: hidden; }
+.flow-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px 8px; }
+.flow-head b { font-size: 16px; }
+.flow-head button { border: 1px solid #e5e7eb; background: #fff; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
+.flow-q { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.flow-thesis { margin: 0 18px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(90deg, #eef6f4, #fff7ea);
+               font-size: 13px; color: #1f2937; line-height: 1.45; }
+.flow-split { display: flex; margin: 10px 18px 0; height: 22px; border-radius: 999px; overflow: hidden; font-size: 11px; font-weight: 600; }
+.flow-split span { display: flex; align-items: center; justify-content: center; color: #fff; white-space: nowrap; min-width: 90px; }
+.flow-split .det { background: #2b8f9c; }
+.flow-split .prob { background: #f59e0b; }
+.flow-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 18px 4px; font-size: 12px; font-weight: 600; color: #374151; }
+.flow-legend .lg { display: flex; align-items: center; gap: 6px; }
+.flow-legend small { font-weight: 400; color: #6b7280; }
+.flow-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.lg.det i { background: #2b8f9c; } .lg.prob i { background: #f59e0b; } .lg.mix i { background: linear-gradient(90deg, #f59e0b 50%, #2b8f9c 50%); }
+.flow-steps { list-style: none; margin: 0; padding: 8px 18px 8px 18px; overflow-y: auto; flex: 1; }
+.step { position: relative; display: flex; gap: 12px; padding-bottom: 10px; animation: rise .35s ease both; }
+.step:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: -2px; width: 2px; background: #e5e7eb; }
+.step .dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: #fff; z-index: 1; }
+.step.det .dot { background: #2b8f9c; }
+.step.prob .dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.18); }
+.step.mix .dot { background: linear-gradient(90deg, #f59e0b 50%, #2b8f9c 50%); }
+.step .card { flex: 1; min-width: 0; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px 10px; background: #fff; }
+.step.det .card { border-left: 3px solid #2b8f9c; }
+.step.prob .card { border: 1px dashed #f59e0b; border-left: 3px solid #f59e0b; background: #fffbf3; }
+.step.mix .card { border-left: 3px solid #a78b5a; }
+.step.err .card { border-color: #fca5a5; background: #fef2f2; }
+.step .st { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.step .tag { margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 4px; }
+.step.det .tag { background: #e3f2f1; color: #1d6b74; }
+.step.prob .tag { background: #fdecc8; color: #92400e; }
+.step.mix .tag { background: #f1ece2; color: #6b5a3a; }
+.step .sx { font-size: 12px; color: #4b5563; margin: 3px 0; line-height: 1.4; }
+.step code { display: block; font-size: 11px; background: #f3f4f6; padding: 3px 6px; border-radius: 5px; margin-top: 4px; word-break: break-word; }
+.flow-foot { padding: 8px 18px 12px; font-size: 11px; color: #6b7280; border-top: 1px solid #f3f4f6; }

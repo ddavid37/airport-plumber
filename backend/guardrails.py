@@ -24,6 +24,11 @@ def numbers(text: str) -> list[tuple[str, float, int]]:
     return out
 
 
+def checked_numbers(answer: str) -> int:
+    """How many numbers in `answer` the check below compares against the evidence."""
+    return sum(1 for _, v, d in numbers(answer) if not (v <= 31 and d == 0) and not (1990 <= v <= 2060 and d == 0))
+
+
 def unverified_numbers(answer: str, evidence: list[str]) -> list[str]:
     """Numbers in `answer` that do not match (up to rounding) any number in `evidence`."""
     known = [v for text in evidence for _, v, _ in numbers(text)]

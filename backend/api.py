@@ -5,13 +5,14 @@
 
 from __future__ import annotations
 
+import time
 from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from starlette.routing import Route
 from pydantic import BaseModel, Field, model_validator
 
-from backend import agent, db, limits, mcp_server, observability, scoring, shields, tools, voice
+from backend import agent, db, guardrails, limits, mcp_server, observability, scoring, shields, tools, voice
 
 observability.init_sentry(agent._env())
 app = FastAPI(title="airport-plumber")
@@ -38,13 +39,33 @@ class ChatRequest(BaseModel):
     focus_states: list[str] = Field(default_factory=list, max_length=60)
 
 
+def known_states(states: list[str]) -> list[str]:
+    """The state codes that exist in the snapshot, upper-cased and sorted."""
+    known = {a["state"] for a in tools.load_snapshot()["airports"]}
+    return sorted({s.upper() for s in states if isinstance(s, str) and s.upper() in known})
+
+
+def flow_facts(question: str, focus: list[str], shields_result: bool | None, out: dict, ms: int) -> dict:
+    """What the deterministic steps around the model did for this answer, for the 'How this answer was made' view."""
+    configured = shields.configured(agent._env())
+    return {
+        "prompt_shields": "not configured" if not configured else "unavailable, answered anyway" if shields_result is None
+                          else "blocked" if shields_result else "passed",
+        "focus_states": known_states(focus),
+        "numbers_checked": guardrails.checked_numbers(out.get("reply", "")),
+        "disclaimer_added": bool(agent.INVEST_QUESTION.search(question)),
+        "temperature": 0,
+        "max_tool_rounds": agent.MAX_TOOL_ROUNDS,
+        "ms": ms,
+    }
+
+
 def with_focus(messages: list[dict], states: list[str]) -> list[dict]:
     """Tell the agent about the app's focus area, as a note before the last question.
 
     Only state codes that exist in the snapshot are kept, so the note can't carry other text.
     """
-    known = {a["state"] for a in tools.load_snapshot()["airports"]}
-    keep = sorted({s.upper() for s in states if isinstance(s, str) and s.upper() in known})
+    keep = known_states(states)
     if not keep or messages[-1]["role"] != "user":
         return messages
     note = (f"[Focus area set in the app: {', '.join(keep)}. Consider only airports in these states and pass "
@@ -89,9 +110,13 @@ def post_chat(req: ChatRequest, request: Request) -> dict:
         raise HTTPException(429, str(e)) from e
     except Exception as e:  # the counter store is down: answer anyway rather than block everyone
         print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)
-    if shields.attack_detected(req.messages[-1].content, agent._env()):
-        return {"reply": shields.REFUSAL, "map": {}, "tool_calls": [], "model": "prompt-shields", "fallbacks": [],
-                "unverified_numbers": [], "blocked_by": "prompt_shields"}
+    start = time.time()
+    question = req.messages[-1].content
+    attack = shields.attack_detected(question, agent._env())
+    if attack:
+        out = {"reply": shields.REFUSAL, "map": {}, "tool_calls": [], "model": "prompt-shields", "fallbacks": [],
+               "unverified_numbers": [], "blocked_by": "prompt_shields"}
+        return {**out, "flow": flow_facts(question, req.focus_states, attack, out, int((time.time() - start) * 1000))}
     try:
         out = agent.chat(with_focus([m.model_dump() for m in req.messages], req.focus_states))
     except Exception as e:  # LLM provider errors: report, don't crash
@@ -106,7 +131,7 @@ def post_chat(req: ChatRequest, request: Request) -> dict:
         print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)
     if out.get("unavailable"):  # no model provider could answer
         raise HTTPException(503, out["reply"])
-    return out
+    return {**out, "flow": flow_facts(question, req.focus_states, attack, out, int((time.time() - start) * 1000))}
 
 
 @app.get("/api/health")
