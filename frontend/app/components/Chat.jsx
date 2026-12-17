@@ -149,7 +149,7 @@ export default function Chat({ coverage, onMap, ask }) {
         {messages.length === 0 && (
           <div className="examples">
             <div className="examples-label">Example questions</div>
-            {EXAMPLES.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}
+            {EXAMPLES.map((q, i) => <button key={q} style={{ animationDelay: `${120 + i * 60}ms` }} onClick={() => send(q)}>{q}</button>)}
           </div>
         )}
         {messages.map((m, i) => (
@@ -158,7 +158,7 @@ export default function Chat({ coverage, onMap, ask }) {
         {!busy && messages.at(-1)?.retry && (
           <button className="retry" onClick={() => send(messages.at(-1).retry)}>Try again</button>
         )}
-        {busy && <div className="msg assistant">Thinking…</div>}
+        {busy && <div className="msg assistant thinking"><span className="spinner sm" aria-hidden="true" />Thinking…</div>}
         <div ref={end} />
       </div>
       {micError && <div className="mic-error">{micError}</div>}
