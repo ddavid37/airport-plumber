@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Mirrors the tool definitions in backend/tools.py (TOOL_SCHEMAS + SEARCH_SCHEMA). Keep in sync.
 const WEIGHTS = ["weights", "Score weights: urgency, terminal, scale (default 50 / 30 / 20)"];
@@ -24,6 +24,12 @@ const TOOLS = [
 export default function AgentTools() {
   const [open, setOpen] = useState(false);
   const [tool, setTool] = useState(null);
+  // The rail's "How the agent works" button opens this panel.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("ap:open-tools", show);
+    return () => window.removeEventListener("ap:open-tools", show);
+  }, []);
   return (
     <div className="tools">
       <button className="tools-btn" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} How the agent works</button>

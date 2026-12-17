@@ -3,9 +3,13 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Chat from "./components/Chat";
+import Rail from "./components/Rail";
 
 // MapLibre needs the browser (WebGL), so skip server rendering for the map.
-const MapView = dynamic(() => import("./components/MapView"), { ssr: false });
+// The skeleton holds the map's place while the map code loads, so the layout never jumps.
+const MapView = dynamic(() => import("./components/MapView"), {
+  ssr: false, loading: () => <div className="map-wrap"><div className="skeleton" /></div>,
+});
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -18,7 +22,8 @@ export default function Home() {
 
   return (
     <main className="app">
-      <MapView airports={data?.airports || []} highlight={highlight}
+      <Rail />
+      <MapView airports={data?.airports || []} loading={data === null} highlight={highlight}
                onAsk={(code) => setAsk({ text: `Explain ${code}'s score and what drives it.`, at: Date.now() })} />
       <Chat coverage={data?.coverage} ask={ask} onMap={(m) => setHighlight(m?.highlight || [])} />
     </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as maplibregl from "maplibre-gl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import AgentTools from "./AgentTools";
 import PHOTOS from "./airportPhotos.json";
 
@@ -99,11 +99,12 @@ function popupContent(a, onAsk) {
   return el;
 }
 
-export default function MapView({ airports, highlight, onAsk }) {
+export default function MapView({ airports, loading, highlight, onAsk }) {
   const container = useRef(null);
   const map = useRef(null);
   const byCode = useRef({});
   const askRef = useRef(onAsk);
+  const [ready, setReady] = useState(false);
   byCode.current = Object.fromEntries(airports.map((a) => [a.code, a]));
   askRef.current = onAsk;
 
@@ -119,7 +120,8 @@ export default function MapView({ airports, highlight, onAsk }) {
       m.addLayer({
         id: "airports", type: "circle", source: "airports",
         paint: {
-          "circle-radius": RADIUS,
+          "circle-radius": 0,  // grows to RADIUS once the data arrives (see below)
+          "circle-radius-transition": { duration: 900, delay: 0 },
           "circle-color": ["case", ["<", ["get", "score"], 0], "#9ca3af",
             ["interpolate", ["linear"], ["get", "score"],
               0, "#1e3a8a", 25, "#1f6fa8", 50, "#1f9e89", 75, "#4cc26a", 100, "#b5ec6e"]],
@@ -136,6 +138,7 @@ export default function MapView({ airports, highlight, onAsk }) {
       m.on("mouseenter", "airports", () => (m.getCanvas().style.cursor = "pointer"));
       m.on("mouseleave", "airports", () => (m.getCanvas().style.cursor = ""));
       map.current = m;
+      setReady(true);
       // Pulse: the ring grows and fades every 1.5 s.
       const tick = (t) => {
         if (!m.getLayer("pulse")) return;
@@ -147,7 +150,9 @@ export default function MapView({ airports, highlight, onAsk }) {
       frame = requestAnimationFrame(tick);
     });
     let frame;
-    return () => { cancelAnimationFrame(frame); m.remove(); };
+    const reset = () => m.flyTo({ center: [-100, 42], zoom: 3, duration: 900 });
+    window.addEventListener("ap:reset-map", reset);
+    return () => { window.removeEventListener("ap:reset-map", reset); cancelAnimationFrame(frame); m.remove(); };
   }, []);
 
   useEffect(() => {
@@ -155,6 +160,7 @@ export default function MapView({ airports, highlight, onAsk }) {
       const m = map.current;
       if (!m) return;
       m.getSource("airports").setData(toGeoJSON(airports, highlight));
+      if (airports.length) m.setPaintProperty("airports", "circle-radius", RADIUS);
       const pts = airports.filter((a) => highlight.includes(a.code) && a.lat != null);
       if (pts.length === 1) m.flyTo({ center: [pts[0].lon, pts[0].lat], zoom: 8 });
       else if (pts.length > 1) {
@@ -172,7 +178,8 @@ export default function MapView({ airports, highlight, onAsk }) {
 
   return (
     <div className="map-wrap">
-      <div ref={container} className="map" />
+      {!(ready && !loading) && <div className="skeleton" />}
+      <div ref={container} className={`map${ready && !loading ? " in" : ""}`} />
       <div className="legend">
         <b>Opportunity Score</b>
         <div className="bar" />
