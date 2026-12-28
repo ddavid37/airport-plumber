@@ -63,8 +63,16 @@ def main(a: argparse.Namespace) -> None:
     print("2/7 Microsoft Sentinel")
     for provider in ("Microsoft.SecurityInsights", "Microsoft.OperationsManagement"):  # new subscriptions lack them
         az("provider", "register", "-n", provider, "--wait", parse=False)
-    az("rest", "--method", "put", "--url", f"{ARM}{ws_id}/providers/Microsoft.SecurityInsights/onboardingStates/default"
-       f"?api-version={rules.API_VERSION}", "--body", json.dumps({"properties": {}}), parse=False)
+    onboarding = f"{ARM}{ws_id}/providers/Microsoft.SecurityInsights/onboardingStates/default?api-version={rules.API_VERSION}"
+    try:
+        az("rest", "--method", "get", "--url", onboarding, parse=False)
+        print("  already on")
+    except subprocess.CalledProcessError:
+        try:
+            az("rest", "--method", "put", "--url", onboarding, "--body", json.dumps({"properties": {}}), parse=False)
+        except subprocess.CalledProcessError:
+            raise SystemExit(f"Turn on Sentinel for workspace '{a.workspace}' in the portal "
+                             "(portal.azure.com > Microsoft Sentinel > Create > pick it > Add), then run this again.")
     print(f"3/7 table {TABLE}")
     table = ["-g", a.resource_group, "--workspace-name", a.workspace, "-n", TABLE, "--columns", *table_columns()]
     try:
