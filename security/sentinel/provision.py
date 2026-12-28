@@ -5,7 +5,7 @@
 
 Steps (running it again updates the same resources and issues a new app secret):
   1. Resource group and Log Analytics workspace, with a daily ingestion cap (default 0.1 GB).
-  2. Microsoft Sentinel on that workspace (this starts the 31-day free trial).
+  2. Microsoft Sentinel on that workspace (this starts the 31-day free trial); registers its resource providers first.
   3. Custom table AirplumbSecurity_CL, columns from backend/siem.py.
   4. Data collection rule (kind Direct, so it has its own ingestion endpoint) that writes to the table.
   5. An app (service principal) allowed only to send to that rule: role Monitoring Metrics Publisher.
@@ -61,6 +61,8 @@ def main(a: argparse.Namespace) -> None:
             "-l", a.location, "--retention-time", "90", "--quota", str(a.daily_cap_gb))
     ws_id = ws["id"]
     print("2/7 Microsoft Sentinel")
+    for provider in ("Microsoft.SecurityInsights", "Microsoft.OperationsManagement"):  # new subscriptions lack them
+        az("provider", "register", "-n", provider, "--wait", parse=False)
     az("rest", "--method", "put", "--url", f"{ARM}{ws_id}/providers/Microsoft.SecurityInsights/onboardingStates/default"
        f"?api-version={rules.API_VERSION}", "--body", json.dumps({"properties": {}}), parse=False)
     print(f"3/7 table {TABLE}")
