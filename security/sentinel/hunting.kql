@@ -1,0 +1,36 @@
+// Hunting queries for AirplumbSecurity_CL. Paste one at a time into Sentinel > Logs (Defender portal: Advanced hunting).
+
+// 1. One caller's full timeline (replace the key with the Actor from an incident).
+AirplumbSecurity_CL
+| where Actor == "visitor:REPLACE_ME"
+| project TimeGenerated, EventType, Outcome, Source, Tools, Tokens, Path, QuestionExcerpt, TraceId
+| order by TimeGenerated asc
+
+// 2. Low-and-slow injection: blocked questions spread over a day, under the 10-minute rule.
+AirplumbSecurity_CL
+| where TimeGenerated > ago(1d) and EventType == "question" and Outcome == "blocked"
+| summarize Attempts = count(), Windows = dcount(bin(TimeGenerated, 10m)), Samples = make_set(QuestionExcerpt, 5) by Actor
+| where Attempts >= 3 and Windows >= 3
+
+// 3. Injections Prompt Shields missed: answers where the output check found numbers no tool returned.
+AirplumbSecurity_CL
+| where EventType == "question" and Outcome == "answered" and UnverifiedNumbers > 0
+| project TimeGenerated, Actor, UnverifiedNumbers, Model, QuestionExcerpt, TraceId
+
+// 4. Prompt Shields health: questions answered while the shield was down (it fails open).
+AirplumbSecurity_CL
+| where EventType == "question" and PromptShields startswith "unavailable"
+| summarize Questions = count() by bin(TimeGenerated, 1h)
+
+// 5. Log feed health: hours with no events, and how late events arrive.
+AirplumbSecurity_CL
+| where TimeGenerated > ago(2d)
+| summarize Events = count(), MedianDelaySec = percentile(datetime_diff('second', ingestion_time(), TimeGenerated), 50),
+            MaxDelaySec = max(datetime_diff('second', ingestion_time(), TimeGenerated)) by bin(TimeGenerated, 1h)
+| order by TimeGenerated asc
+
+// 6. Gateway side (Azure API Management, resource-specific logs): model calls by response code.
+ApiManagementGatewayLogs
+| where TimeGenerated > ago(1d)
+| summarize Calls = count(), AvgMs = avg(TotalTime) by ResponseCode, bin(TimeGenerated, 1h)
+| order by TimeGenerated asc

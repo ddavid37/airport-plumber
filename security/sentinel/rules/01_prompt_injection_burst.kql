@@ -1,0 +1,12 @@
+// name: Repeated prompt-injection attempts from one visitor
+// severity: Medium
+// frequency: PT5M
+// period: PT10M
+// tactics: InitialAccess, DefenseEvasion
+// entity: Actor
+// description: Three or more chat questions from the same visitor were blocked by Prompt Shields within 10 minutes. One blocked question is often a curious user; several in a row is someone probing the agent's guardrails (MITRE ATLAS AML.T0051, LLM Prompt Injection).
+AirplumbSecurity_CL
+| where EventType == "question" and Outcome == "blocked"
+| summarize Attempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Samples = make_set(QuestionExcerpt, 5) by Actor
+| where Attempts >= 3

@@ -1,0 +1,13 @@
+// name: MCP tool-call burst or limit hit
+// severity: Low
+// frequency: PT5M
+// period: PT5M
+// tactics: Collection, Impact
+// entity: Actor
+// description: One caller made 60 or more MCP tool calls in 5 minutes, or hit the MCP rate limit. The data is public, so this is about scraping and load on the serverless API rather than a data leak.
+AirplumbSecurity_CL
+| where EventType in ("mcp_call", "mcp_limited")
+| summarize Calls = countif(EventType == "mcp_call"), LimitHits = countif(EventType == "mcp_limited"),
+            Errors = countif(Outcome == "error"), Tools = make_set(tostring(Tools[0]), 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Actor
+| where Calls >= 60 or LimitHits > 0
