@@ -1,0 +1,16 @@
+// name: Model token spend spike (denial of wallet)
+// severity: Medium
+// frequency: PT1H
+// period: P7D
+// tactics: Impact
+// entity:
+// description: Model tokens used by chat questions in the last hour are over 300,000 and more than 3 times the average hour of the past 7 days. Each answer costs money on Azure OpenAI, so a flood of costly questions is an attack on the bill (OWASP LLM10, Unbounded Consumption). The average only counts hours that had questions, which makes the baseline higher and the rule quieter.
+let hourly = AirplumbSecurity_CL
+    | where TimeGenerated between (ago(7d) .. ago(1h)) and EventType == "question"
+    | summarize Tokens = sum(Tokens) by bin(TimeGenerated, 1h);
+let baseline = toscalar(hourly | summarize avg(Tokens));
+AirplumbSecurity_CL
+| where TimeGenerated > ago(1h) and EventType == "question"
+| summarize Tokens = sum(Tokens), Questions = count(), Visitors = dcount(Actor), TopActors = make_set(Actor, 5)
+| extend Baseline = coalesce(baseline, 0.0)
+| where Tokens > 300000 and Tokens > 3 * Baseline

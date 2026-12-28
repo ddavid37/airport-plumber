@@ -81,5 +81,6 @@ Tests: `.venv/bin/python -m pytest`. Optional database, local model, RAG, tests 
 | [docs/DATABASE.md](docs/DATABASE.md) | Tables, embeddings and pgvector, how to see them |
 | [docs/MCP.md](docs/MCP.md) | Using the tools from your own AI |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Production stack, CI, configuration |
+| [docs/SECURITY_MONITORING.md](docs/SECURITY_MONITORING.md) | Security events to Microsoft Sentinel, KQL detections, attack test |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Optional setups, repository layout, tests and evals, v2 history |
 | [PROGRESS.md](PROGRESS.md) | How it was built, step by step, with a decision log |

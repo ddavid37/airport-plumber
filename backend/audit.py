@@ -1,6 +1,7 @@
 """Audit log and governance numbers (table audit_log in backend/db/schema.sql).
 
 record() never raises: an audit write that fails is printed, and the answer still goes out.
+Each entry is also sent to Microsoft Sentinel when it is configured (backend/siem.py).
 summary() is plain SQL over the log, for the admin Governance page.
 """
 
@@ -11,13 +12,17 @@ from typing import Any
 import psycopg
 from psycopg.types.json import Jsonb
 
-from backend import db
+from backend import db, siem
 
 QUESTION_CHARS = 500
 
 
 def record(kind: str, actor: str, status: str, detail: dict[str, Any], actor_id: str | None = None,
            role: str | None = None, conn: psycopg.Connection | None = None) -> None:
+    try:
+        siem.send(siem.from_audit(kind, actor, status, detail, role))
+    except Exception as e:  # a malformed entry must not stop the audit write
+        print(f"sentinel event not built: {type(e).__name__}: {e}", flush=True)
     if conn is None and not db.database_url():
         return
     try:

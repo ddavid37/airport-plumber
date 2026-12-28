@@ -5,10 +5,13 @@ source of truth. They read data and compute scores in plain code; no LLM is call
 
     Remote (live site):  https://airplumb.live/api/mcp   (Streamable HTTP, stateless, JSON)
     Local (stdio):       python -m backend.mcp_server
+
+Each tool call and each limit hit is also sent to Microsoft Sentinel when it is configured (backend/siem.py).
 """
 
 from __future__ import annotations
 
+import contextvars
 import json
 from typing import Any
 
@@ -19,11 +22,15 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import JSONResponse
 
-from backend import limits, tools
+from backend import limits, siem, tools
 
 INSTRUCTIONS = ("Screening data for the 144 US FAA hub airports: verdicts (Need now / Need later / Not needed), "
                 "Opportunity Scores and the metrics behind them, each with source and as-of date. "
                 "Use find_airport first when you only have a city or name. Screening only, not investment advice.")
+
+
+# The caller of the current HTTP request (HMAC visitor key), for the Sentinel event of each tool call.
+_caller: contextvars.ContextVar[str] = contextvars.ContextVar("mcp_caller", default="stdio")
 
 
 async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
@@ -38,6 +45,8 @@ async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
 async def call_tool(ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
     result = await anyio.to_thread.run_sync(tools.call_tool, params.name, dict(params.arguments or {}))
     result = {k: v for k, v in result.items() if k != "map"}  # map highlights are for our own UI
+    await anyio.to_thread.run_sync(lambda: siem.send(siem.event(
+        "mcp_call", "error" if "error" in result else "ok", _caller.get(), "mcp", Tools=[params.name])))
     return types.CallToolResult(content=[types.TextContent(type="text", text=json.dumps(result))],
                                 structured_content=result, is_error="error" in result)
 
@@ -63,9 +72,11 @@ class MCPEndpoint:
         headers = dict(scope.get("headers") or [])
         forwarded = headers.get(b"x-forwarded-for", b"").decode().split(",")[0].strip()
         ip = forwarded or (scope.get("client") or ("unknown",))[0]
+        _caller.set(limits.visitor_key(ip))
         try:
             await anyio.to_thread.run_sync(limits.check_mcp_call, ip)
         except limits.LimitReached as e:
+            await anyio.to_thread.run_sync(lambda: siem.send(siem.event("mcp_limited", "limited", _caller.get(), "mcp")))
             return await JSONResponse({"error": str(e)}, status_code=429)(scope, receive, send)
         except Exception as e:  # the counter store is down: serve anyway
             print(f"usage limits unavailable: {type(e).__name__}: {e}", flush=True)

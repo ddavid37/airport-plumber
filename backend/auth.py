@@ -6,6 +6,7 @@ reads the user's role from our app_users table. Roles never come from the browse
 
 Settings: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (public values), ADMIN_EMAILS (comma-separated).
 Without them sign-in is off and the app works as before for everyone.
+Every refusal (401/403) is also sent to Microsoft Sentinel when it is configured (backend/siem.py).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Any
 import requests
 from fastapi import HTTPException, Request
 
-from backend import accounts, db
+from backend import accounts, db, limits, siem
 
 CACHE_SECONDS = 60
 _cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -62,6 +63,16 @@ def _identity(token: str) -> dict[str, Any] | None:
     return info
 
 
+def _deny(request: Request, status: int, message: str, reason: str, actor: str | None = None,
+          role: str | None = None) -> HTTPException:
+    """The HTTPException to raise, after sending the refusal to Sentinel."""
+    if actor is None:
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        actor = limits.visitor_key(forwarded or (request.client.host if request.client else None))
+    siem.send(siem.event("auth_denied", reason, actor, "auth", Role=role, Path=request.url.path, Status=status))
+    return HTTPException(status, message)
+
+
 def current_user(request: Request) -> accounts.User | None:
     """The signed-in user, None for a visitor. 401 for a bad token, 403 for a disabled account."""
     header = request.headers.get("authorization", "")
@@ -72,7 +83,7 @@ def current_user(request: Request) -> accounts.User | None:
     except requests.RequestException as e:
         raise HTTPException(503, f"Sign-in service unavailable: {type(e).__name__}") from e
     if not info or not info.get("id") or not info.get("email"):
-        raise HTTPException(401, "Your sign-in has expired. Please sign in again.")
+        raise _deny(request, 401, "Your sign-in has expired. Please sign in again.", "invalid_token")
     email = info["email"].lower()
     meta = info.get("user_metadata") or {}
     name = meta.get("full_name") or meta.get("name")
@@ -82,19 +93,20 @@ def current_user(request: Request) -> accounts.User | None:
     with db.connect() as conn:
         user = accounts.upsert_user(conn, info["id"], email, name, admin)
     if user.disabled:
-        raise HTTPException(403, "This account is disabled. Contact the site admin.")
+        raise _deny(request, 403, "This account is disabled. Contact the site admin.", "disabled_account",
+                    user.email, user.role)
     return user
 
 
 def require_user(request: Request) -> accounts.User:
     user = current_user(request)
     if not user:
-        raise HTTPException(401, "Please sign in.")
+        raise _deny(request, 401, "Please sign in.", "not_signed_in")
     return user
 
 
 def require_admin(request: Request) -> accounts.User:
     user = require_user(request)
     if user.role != "admin":
-        raise HTTPException(403, "Admins only.")
+        raise _deny(request, 403, "Admins only.", "not_admin", user.email, user.role)
     return user

@@ -1,0 +1,12 @@
+// name: Probing of sign-in and admin endpoints
+// severity: Medium
+// frequency: PT5M
+// period: PT15M
+// tactics: Discovery, PrivilegeEscalation
+// entity: Actor
+// description: Five or more refused requests (401/403) from one caller in 15 minutes, or any signed-in non-admin calling an admin endpoint. The first looks like token guessing or endpoint discovery; the second is an account reaching for rights it does not have.
+AirplumbSecurity_CL
+| where EventType == "auth_denied"
+| summarize Denied = count(), NotAdmin = countif(Outcome == "not_admin"), Reasons = make_set(Outcome),
+            Paths = make_set(Path, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Actor
+| where Denied >= 5 or NotAdmin > 0
