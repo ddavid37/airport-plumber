@@ -19,7 +19,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 8 | Production | ✅ Live on Vercel with Supabase, usage limits, health check and uptime alerts, Langfuse tracing, Prompt Shields, Azure API Management, MCP server. 🔄 Monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
 | 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway, MCP server). Next: full local-model eval |
-| 11 | Security monitoring (Microsoft Sentinel) | 🔄 Built: security events from the app, 4 KQL rules, hunting queries, setup script, attack test (local run passes). Next: set up in Azure, run the attack on the live site, incident report |
+| 11 | Security monitoring (Microsoft Sentinel) | 🔄 Built and set up in Azure (Dec 28): workspace, table, DCR, ingest app, APIM logs, 4 analytics rules. Next: Vercel keys, a test event, attack on the live site, incident report |
 
 ---
 
@@ -272,7 +272,8 @@ flowchart LR
 - **Collect:** `backend/siem.py` sends one row per security event to the custom table `AirplumbSecurity_CL` (Azure Monitor Logs Ingestion API); API Management gateway logs go to the same workspace.
 - **Detect:** 4 scheduled KQL rules (injection burst, MCP burst, admin probing, token spend spike) and 6 hunting queries.
 - **Test:** `security/attack_sim.py`. Local run on Dec 28: 81 events as expected; Prompt Shields missed 1 of 5 jailbreaks; the agent answered it with no tool calls and no unverified numbers.
-- **Next:** run the provision script, add the keys to Vercel, attack the live site, investigate, and write the incident report.
+- **Azure (Dec 28):** provision script run and checked. Sentinel on (31-day free trial), table `AirplumbSecurity_CL`, DCR `airplumb-security-dcr` (kind Direct), ingest app `airplumb-sentinel-ingest` (Monitoring Metrics Publisher on the DCR), APIM GatewayLogs to the workspace, 4 analytics rules enabled. Keys not yet in Vercel. The ingest role can take up to 30 minutes to apply.
+- **Next:** add the 5 `SENTINEL_*` keys to Vercel and redeploy, send one test event, attack the live site, investigate, and write the incident report.
 
 ---
 
@@ -375,3 +376,4 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 89 | `Actor` = HMAC visitor key or signed-in email; question text cut to 200 characters | Enough to investigate, without sending IP addresses or whole conversations out of the app |
 | 90 | Detection rules as `.kql` files with a small header, deployed by `az rest` (stable rule ids) | Rules are reviewed in git like code; redeploying updates them instead of adding copies |
 | 91 | Workspace daily cap 0.1 GB | The free trial covers 10 GB/day; the cap bounds the cost after it |
+| 92 | Sentinel resources in eastus2 (the region the Azure for Students policy allows); resource group `airplumb-security` stays in eastus, since it already holds them | Only five regions are allowed; the group was created first in eastus by mistake, and moving resources means rebuilding them |
