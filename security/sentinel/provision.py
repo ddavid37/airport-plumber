@@ -55,7 +55,8 @@ def table_columns() -> list[str]:
 def main(a: argparse.Namespace) -> None:
     sub = az("account", "show")["id"]
     print("1/7 workspace")
-    az("group", "create", "-n", a.resource_group, "-l", a.location)
+    if not az("group", "exists", "-n", a.resource_group):  # an existing group keeps its own location
+        az("group", "create", "-n", a.resource_group, "-l", a.location)
     ws = az("monitor", "log-analytics", "workspace", "create", "-g", a.resource_group, "-n", a.workspace,
             "-l", a.location, "--retention-time", "90", "--quota", str(a.daily_cap_gb))
     ws_id = ws["id"]
