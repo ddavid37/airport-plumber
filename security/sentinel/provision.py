@@ -30,7 +30,12 @@ ARM = "https://management.azure.com"
 
 
 def az(*args: str, parse: bool = True) -> Any:
-    out = subprocess.run(["az", *args, "--output", "json"], check=True, capture_output=True, text=True).stdout
+    run = subprocess.run(["az", *args, "--output", "json"], capture_output=True, text=True)
+    if run.returncode:  # show Azure's own reason, not only the exit code
+        errors = [l for l in run.stderr.splitlines() if l.startswith(("ERROR", "Message", "Code"))]
+        print("\n".join(errors or run.stderr.splitlines()[-5:]))
+        raise subprocess.CalledProcessError(run.returncode, run.args, run.stdout, run.stderr)
+    out = run.stdout
     return json.loads(out) if parse and out.strip() else None
 
 
@@ -93,7 +98,8 @@ def main(a: argparse.Namespace) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--resource-group", default="airplumb-security")
-    ap.add_argument("--location", default="eastus")
+    ap.add_argument("--location", default="eastus2",
+                    help="a region your subscription allows (Azure for Students limits them)")
     ap.add_argument("--workspace", default="airplumb-sentinel")
     ap.add_argument("--dcr", default="airplumb-security-dcr")
     ap.add_argument("--app-name", default="airplumb-sentinel-ingest")
