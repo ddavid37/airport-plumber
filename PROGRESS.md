@@ -18,7 +18,7 @@ How this solution was designed, step by step. Each step records what we decided 
 | 7 | Evaluate | ✅ 18 evals checked in code, run in CI on agent changes; model chosen by evals (gpt-4.1-mini 17/17 vs gpt-4.1 13/17) |
 | 8 | Production | ✅ Live on Vercel with Supabase, usage limits, health check and uptime alerts, Langfuse tracing, Prompt Shields, Azure API Management, MCP server. 🔄 Monthly data refresh designed, not built |
 | 9 | Iterate | 🔄 In progress |
-| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway, MCP server). Next: full local-model eval |
+| 10 | v2: stronger stack (branch `v2-langgraph`) | 🔄 Steps 1–6 done and live: PostgreSQL snapshots on Supabase, LangGraph agent, local model (Ollama), RAG (pgvector), 18 evals in CI; production setup (limits, health, Langfuse, Prompt Shields, API Management gateway, MCP server); hybrid search (keyword + semantic, RRF) with a retrieval eval ([docs/RETRIEVAL.md](docs/RETRIEVAL.md)). Next: full local-model eval |
 | 11 | Security monitoring (Microsoft Sentinel) | 🔄 Built and set up in Azure (Dec 28): workspace, table, DCR, ingest app, APIM logs, 4 analytics rules. Next: Vercel keys, a test event, attack on the live site, incident report |
 
 ---
@@ -377,3 +377,7 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 90 | Detection rules as `.kql` files with a small header, deployed by `az rest` (stable rule ids) | Rules are reviewed in git like code; redeploying updates them instead of adding copies |
 | 91 | Workspace daily cap 0.1 GB | The free trial covers 10 GB/day; the cap bounds the cost after it |
 | 92 | Sentinel resources in eastus2 (the region the Azure for Students policy allows); resource group `airplumb-security` stays in eastus, since it already holds them | Only five regions are allowed; the group was created first in eastus by mistake, and moving resources means rebuilding them |
+| 93 | Hybrid method search: Postgres full-text (keyword) + pgvector (semantic), merged by Reciprocal Rank Fusion (k = 60, Cormack et al. 2009) | Keyword finds exact terms (SER_VOL, AC 150/5060-5) that embeddings miss; embeddings find paraphrases. RRF merges ranks, so the two scores need no common scale |
+| 94 | Keyword words joined with OR (not `websearch_to_tsquery`'s AND); `tsv` as a generated column with a GIN index | A full question rarely has every word in one passage; Postgres keeps `tsv` in step with the text, so no loader change |
+| 95 | Retrieval eval: 24 hand-labelled questions (exact / mixed / paraphrase), hit@4, MRR@4, p50/p95 latency per mode; labels must match a loaded passage | Measures retrieval apart from the agent; questions that fail in every mode stay in the set. Result: hybrid MRR 0.78 vs 0.65 semantic, 0.61 keyword |
+| 96 | Both hybrid candidate lists in one SQL query | The eval showed two queries cost about 0.8 s more per search from the laptop (p50 2.6 s → 1.8 s), with the same ranks |

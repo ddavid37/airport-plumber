@@ -54,7 +54,7 @@ The model only picks tools and explains. Every number comes from a tool and is c
 
 ## Data and databases
 
-PostgreSQL on Supabase: versioned airport snapshots (every metric with source and date) and the method docs as embeddings, searched by meaning with pgvector. How and why: [docs/DATABASE.md](docs/DATABASE.md).
+PostgreSQL on Supabase: versioned airport snapshots (every metric with source and date) and the method docs, found by hybrid search (keyword + meaning with pgvector). How and why: [docs/DATABASE.md](docs/DATABASE.md); search and its eval: [docs/RETRIEVAL.md](docs/RETRIEVAL.md).
 
 ## Run locally
 
@@ -79,6 +79,7 @@ Tests: `.venv/bin/python -m pytest`. Optional database, local model, RAG, tests 
 | [DESIGN.md](DESIGN.md) | Architecture, scoring method, where AI is used, guardrails, tradeoffs |
 | [DATA.md](DATA.md) | Data sources and their limits |
 | [docs/DATABASE.md](docs/DATABASE.md) | Tables, embeddings and pgvector, how to see them |
+| [docs/RETRIEVAL.md](docs/RETRIEVAL.md) | Hybrid search (keyword + semantic) and its eval |
 | [docs/MCP.md](docs/MCP.md) | Using the tools from your own AI |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Production stack, CI, configuration |
 | [docs/SECURITY_MONITORING.md](docs/SECURITY_MONITORING.md) | Security events to Microsoft Sentinel, KQL detections, attack test |
