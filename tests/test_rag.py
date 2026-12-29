@@ -98,3 +98,46 @@ def test_load_and_search_return_the_closest_passage(conn, monkeypatch, tmp_path)
     hits = rag.search(conn, "how is runway capacity estimated?", k=1)
     assert hits[0]["section"] == "Runway capacity" and hits[0]["url"] == "https://example.org/doc"
     assert conn.execute("SELECT count(*) FROM doc_chunks").fetchone()[0] == 2
+
+
+def test_rrf_rewards_passages_both_lists_agree_on():
+    # a is 2nd in both lists, b is 1st in one only, c is 1st in the other only.
+    fused = rag.rrf([["b", "a"], ["c", "a"]], k=60)
+    assert fused[0] == ("a", pytest.approx(2 / 62))
+    assert {key for key, _ in fused[1:]} == {"b", "c"}
+    assert rag.rrf([[], []]) == []
+
+
+def test_rrf_keeps_a_passage_found_by_one_list_only():
+    fused = dict(rag.rrf([["x"], []], k=60))
+    assert fused == {"x": pytest.approx(1 / 61)}
+
+
+def test_search_rejects_an_unknown_mode():
+    with pytest.raises(ValueError):
+        rag.search(None, "capacity", mode="magic")
+
+
+def _load_two(conn, monkeypatch, tmp_path):  # noqa: F811
+    monkeypatch.setattr(rag, "embed", fake_embed)
+    monkeypatch.setattr(rag, "ROOT", tmp_path)
+    (tmp_path / "doc.md").write_text("# Runway capacity\n\nRunway capacity from the runway layout.\n\n"
+                                     "# Forecast\n\nThe TAF forecast gives growth.")
+    rag.load(conn, [rag.Doc("doc", "Doc", "https://example.org/doc", path="doc.md")])
+
+
+def test_keyword_search_finds_an_exact_acronym(conn, monkeypatch, tmp_path):  # noqa: F811
+    _load_two(conn, monkeypatch, tmp_path)
+    # "come" is in no passage: words are ORed, so one matching word is enough.
+    hits = rag.search(conn, "Where does TAF come from?", k=2, mode="keyword")
+    assert [h["section"] for h in hits] == ["Forecast"]  # only the passage with the word
+    assert rag.search(conn, "the of and", k=2, mode="keyword") == []  # stop words only
+    assert hits[0]["found_by"] == ["keyword"] and hits[0]["url"] == "https://example.org/doc"
+
+
+def test_hybrid_merges_both_and_says_who_found_each(conn, monkeypatch, tmp_path):  # noqa: F811
+    _load_two(conn, monkeypatch, tmp_path)
+    hits = rag.search(conn, "runway capacity", k=2)  # hybrid is the default
+    assert hits[0]["section"] == "Runway capacity"
+    assert hits[0]["found_by"] == ["keyword", "semantic"]
+    assert all("score" in h for h in hits)

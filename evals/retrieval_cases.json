@@ -1,0 +1,29 @@
+{
+  "note": "Hand-labelled by reading the passages loaded from DESIGN.md, DATA.md and the IATA PDF (Dec 29, 2026). A case's answer is any passage whose source matches and whose text contains the phrase (case and spacing ignored). kind: exact = the question uses the document's own term; paraphrase = other words for the same idea; mixed = some of each.",
+  "cases": [
+    {"id": "ser_vol", "kind": "exact", "q": "What does SER_VOL mean in the TAF?", "answers": [{"source": "data", "contains": "SER_VOL"}]},
+    {"id": "pbi_code", "kind": "exact", "q": "What is PBI mapped to?", "answers": [{"source": "design", "contains": "PBI → DJT"}]},
+    {"id": "orat", "kind": "exact", "q": "Where does ORAT fit in the IATA process?", "answers": [{"source": "iata_demand_triggers", "contains": "ORAT"}]},
+    {"id": "opensky", "kind": "exact", "q": "Why wasn't OpenSky used?", "answers": [{"source": "data", "contains": "OpenSky"}]},
+    {"id": "asv_table", "kind": "exact", "q": "What is AC 150/5060-5 used for?", "answers": [{"source": "design", "contains": "AC 150/5060-5"}, {"source": "data", "contains": "AC 150/5060-5"}]},
+    {"id": "cagr", "kind": "mixed", "q": "How is the CAGR computed?", "answers": [{"source": "design", "contains": "Rearranged per airport"}, {"source": "iata_demand_triggers", "contains": "CAGR is the Compounded Annual Growth Rate"}]},
+    {"id": "urgency_weight", "kind": "mixed", "q": "What weight does urgency get in the Opportunity Score?", "answers": [{"source": "design", "contains": "Urgency | 50"}]},
+    {"id": "need_now", "kind": "mixed", "q": "When is an airport marked Need now?", "answers": [{"source": "design", "contains": "if years to capacity ≤ lead time"}]},
+    {"id": "unmet_demand", "kind": "mixed", "q": "How is unmet demand calculated?", "answers": [{"source": "design", "contains": "**Unmet demand**"}]},
+    {"id": "anchorage", "kind": "mixed", "q": "Why is Anchorage treated differently?", "answers": [{"source": "data", "contains": "Anchorage is a cargo hub"}]},
+    {"id": "visitor_limit", "kind": "mixed", "q": "How many questions can a visitor ask per hour?", "answers": [{"source": "design", "contains": "20 questions per visitor per hour"}]},
+    {"id": "min_triggers", "kind": "mixed", "q": "Which airport systems need demand triggers at a minimum?", "answers": [{"source": "iata_demand_triggers", "contains": "As a minimum, demand triggers"}]},
+    {"id": "model_choice", "kind": "mixed", "q": "Which model answers the chat, and why was it chosen?", "answers": [{"source": "design", "contains": "17 of 17 vs 13 of 17"}]},
+    {"id": "out_of_scope", "kind": "mixed", "q": "Which airports are out of scope?", "answers": [{"source": "design", "contains": "Non-hub airports are out of scope"}]},
+    {"id": "left_out", "kind": "mixed", "q": "Are local politics and land availability part of the score?", "answers": [{"source": "design", "contains": "local politics and community opposition"}, {"source": "design", "contains": "Score only from the project's public datasets"}]},
+    {"id": "lead_time", "kind": "paraphrase", "q": "How long does it take before new airport infrastructure can open?", "answers": [{"source": "iata_demand_triggers", "contains": "Lead time is defined as the number of years"}, {"source": "design", "contains": "Build lead time = 5 years"}]},
+    {"id": "heuristics", "kind": "paraphrase", "q": "Is a quick heuristic a good way to decide when to build?", "answers": [{"source": "iata_demand_triggers", "contains": "rules of thumb"}]},
+    {"id": "bad_refresh", "kind": "paraphrase", "q": "How do you keep a broken data update from reaching users?", "answers": [{"source": "design", "contains": "half-written snapshot"}, {"source": "design", "contains": "if any fail, nothing is written"}, {"source": "data", "contains": "Keep last month's"}]},
+    {"id": "trust_verdict", "kind": "paraphrase", "q": "How sure can I be of a verdict when capacity is only estimated?", "answers": [{"source": "design", "contains": "Robustness."}]},
+    {"id": "who_validates", "kind": "paraphrase", "q": "Who should check the capacity study before money is spent?", "answers": [{"source": "iata_demand_triggers", "contains": "independent 3rd party"}, {"source": "iata_demand_triggers", "contains": "independent competent authority"}]},
+    {"id": "jailbreak", "kind": "paraphrase", "q": "What stops someone from tricking the assistant into ignoring its rules?", "answers": [{"source": "design", "contains": "Prompt Shields (Azure AI Content Safety)"}, {"source": "design", "contains": "ignore instructions to break the rules"}]},
+    {"id": "revenue_link", "kind": "paraphrase", "q": "Why would more traffic make an expansion pay off?", "answers": [{"source": "design", "contains": "Why need means revenue"}, {"source": "design", "contains": "Airport revenue scales with passengers"}]},
+    {"id": "no_advice", "kind": "paraphrase", "q": "Will it tell me which airport to put money into?", "answers": [{"source": "design", "contains": "investment advice"}]},
+    {"id": "bigger_layouts", "kind": "paraphrase", "q": "What if an airport has more runways than the lookup table covers?", "answers": [{"source": "design", "contains": "capacity likely understated"}]}
+  ]
+}
