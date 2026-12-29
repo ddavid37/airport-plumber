@@ -5,9 +5,13 @@ and stored in PostgreSQL (pgvector). The embedding model is Azure OpenAI
 (text-embedding-3-small, 768 dimensions) when AZURE_OPENAI_EMBED_DEPLOYMENT is
 set, so it also runs on the deployed site; otherwise local Ollama
 (nomic-embed-text). Passages and questions must use the same model: reload
-after switching. search() returns the closest passages with their source, for the
-search_methodology tool. Passages explain the method; airport numbers still
-come only from the data tools.
+after switching. search() returns the best passages with their source, for the
+search_methodology tool, in one of three modes:
+- keyword: Postgres full-text search (exact words, e.g. TAF, PFC, SCAG);
+- semantic: pgvector cosine similarity (same meaning, other words);
+- hybrid (default): both lists merged by Reciprocal Rank Fusion (Cormack, Clarke
+  and Buettcher, SIGIR 2009, https://doi.org/10.1145/1571941.1572114).
+Passages explain the method; airport numbers still come only from the data tools.
 
 Load or reload the passages from the repo root (needs Ollama and DATABASE_URL):
     python -m backend.rag
@@ -32,6 +36,9 @@ EMBED_MODEL = "nomic-embed-text"  # local, via Ollama
 EMBED_DIMENSIONS = 768  # the doc_chunks.embedding column; Azure models are asked for this size
 MAX_CHARS = 1_200  # per passage: a few paragraphs
 TOP_K = 4
+CANDIDATES = 20  # per list, before fusion
+RRF_K = 60  # the constant from Cormack et al. (2009): damps the weight of the very top ranks
+MODES = ("keyword", "semantic", "hybrid")
 EMBED_BATCH = 16  # passages per request, so a slow laptop stays within the timeout
 
 
@@ -152,15 +159,86 @@ def load(conn: psycopg.Connection, docs: list[Doc] = DOCS) -> int:
     return len(rows)
 
 
-def search(conn: psycopg.Connection, query: str, k: int = TOP_K) -> list[dict[str, Any]]:
-    """The k passages closest to the query (cosine similarity), with their source."""
+def semantic_search(conn: psycopg.Connection, query: str, k: int) -> list[dict[str, Any]]:
+    """The k passages closest in meaning (cosine similarity of embeddings)."""
     (q,) = embed([query], "query")
     rows = conn.execute(
-        "SELECT source, title, url, section, text, 1 - (embedding <=> %s::vector) AS similarity "
+        f"SELECT {_COLUMNS}, 1 - (embedding <=> %s::vector) AS score "
         "FROM doc_chunks ORDER BY embedding <=> %s::vector LIMIT %s", (_vector(q), _vector(q), k)).fetchall()
     conn.rollback()
-    return [{"source": s, "title": t, "url": u, "section": sec, "text": txt, "similarity": round(sim, 3)}
-            for s, t, u, sec, txt, sim in rows]
+    return [_row(r, "semantic") for r in rows]
+
+
+# Any of the question's words (OR), stemmed, English stop words dropped. websearch_to_tsquery
+# would AND them, and a full question rarely has every word in one passage.
+_ANY_WORD = "to_tsquery('english', replace(plainto_tsquery('english', %s)::text, ' & ', ' | '))"
+
+
+def keyword_search(conn: psycopg.Connection, query: str, k: int) -> list[dict[str, Any]]:
+    """The k passages that best match the question's words (Postgres full-text, ts_rank_cd)."""
+    rows = conn.execute(
+        f"SELECT {_COLUMNS}, ts_rank_cd(tsv, q) AS score FROM doc_chunks, {_ANY_WORD} AS q "
+        "WHERE tsv @@ q ORDER BY score DESC, id LIMIT %s", (query, k)).fetchall()
+    conn.rollback()
+    return [_row(r, "keyword") for r in rows]
+
+
+def rrf(rankings: list[list[Any]], k: int = RRF_K) -> list[tuple[Any, float]]:
+    """Reciprocal Rank Fusion: each item scores sum of 1 / (k + rank) over the lists it is in, rank from 1.
+
+    Uses ranks, not raw scores, because keyword and cosine scores are on different scales.
+    """
+    scores: dict[Any, float] = {}
+    for ranking in rankings:
+        for rank, key in enumerate(ranking, start=1):
+            scores[key] = scores.get(key, 0.0) + 1 / (k + rank)
+    return sorted(scores.items(), key=lambda kv: -kv[1])
+
+
+def hybrid_search(conn: psycopg.Connection, query: str, k: int) -> list[dict[str, Any]]:
+    """Keyword and semantic candidates, merged by RRF. found_by says which lists had each passage.
+
+    Both candidate lists come back in one SQL round trip (the first version ran two queries,
+    which the retrieval eval showed cost about a second more than semantic alone).
+    """
+    (q,) = embed([query], "query")
+    rows = conn.execute(
+        f"WITH kw AS (SELECT id, ts_rank_cd(tsv, q) AS score FROM doc_chunks, {_ANY_WORD} AS q "
+        "             WHERE tsv @@ q ORDER BY score DESC, id LIMIT %s), "
+        "     sem AS (SELECT id, 1 - (embedding <=> %s::vector) AS score FROM doc_chunks "
+        "             ORDER BY embedding <=> %s::vector LIMIT %s) "
+        f"SELECT 'keyword' AS list, {_COLUMNS_C}, kw.score FROM kw JOIN doc_chunks c USING (id) "
+        f"UNION ALL SELECT 'semantic', {_COLUMNS_C}, sem.score FROM sem JOIN doc_chunks c USING (id) "
+        "ORDER BY 1, 8 DESC, 2",
+        (query, CANDIDATES, _vector(q), _vector(q), CANDIDATES)).fetchall()
+    conn.rollback()
+    lists: dict[str, list[dict[str, Any]]] = {"keyword": [], "semantic": []}
+    for name, *r in rows:
+        lists[name].append(_row(tuple(r), name))
+    by_id: dict[int, dict[str, Any]] = {}
+    for hits in lists.values():
+        for h in hits:
+            by_id.setdefault(h["id"], {**h, "found_by": []})["found_by"].append(h["found_by"][0])
+    fused = rrf([[h["id"] for h in hits] for hits in lists.values()])
+    return [{**by_id[i], "score": round(score, 4)} for i, score in fused[:k]]
+
+
+def search(conn: psycopg.Connection, query: str, k: int = TOP_K, mode: str = "hybrid") -> list[dict[str, Any]]:
+    """The k best passages for the query, with their source. mode: keyword, semantic or hybrid."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, not {mode!r}")
+    found = {"keyword": keyword_search, "semantic": semantic_search, "hybrid": hybrid_search}[mode](conn, query, k)
+    return [{key: v for key, v in h.items() if key != "id"} for h in found]
+
+
+_COLUMNS = "id, source, title, url, section, text"
+_COLUMNS_C = "c.id, c.source, c.title, c.url, c.section, c.text"
+
+
+def _row(r: tuple, found_by: str) -> dict[str, Any]:
+    i, s, t, u, sec, txt, score = r
+    return {"id": i, "source": s, "title": t, "url": u, "section": sec, "text": txt,
+            "score": round(float(score), 4), "found_by": [found_by]}
 
 
 def main() -> None:

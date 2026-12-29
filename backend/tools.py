@@ -378,7 +378,7 @@ def find_airport(query: str) -> dict[str, Any]:
 
 
 def search_methodology(query: str) -> dict[str, Any]:
-    """Passages from the method documents (RAG): how scores, capacity and forecasts work, and their sources."""
+    """Passages from the method documents (hybrid RAG: keyword + semantic): how scores, capacity and forecasts work, and their sources."""
     if not db.database_url():
         raise ToolError("Method search needs the database (DATABASE_URL), which is not configured here.")
     try:

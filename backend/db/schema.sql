@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS doc_chunks (
     embedding public.vector(768) NOT NULL
 );
 
+-- Keyword search (hybrid RAG): English full-text of each passage, kept up to date by Postgres
+-- itself (a generated column), with a GIN index. Additive: existing rows fill in on ALTER.
+ALTER TABLE doc_chunks ADD COLUMN IF NOT EXISTS tsv tsvector
+    GENERATED ALWAYS AS (to_tsvector('english', section || ' ' || text)) STORED;
+CREATE INDEX IF NOT EXISTS doc_chunks_tsv ON doc_chunks USING gin (tsv);
+
 -- Usage limits for the public chat (backend/limits.py): questions per visitor per hour, tokens per day.
 -- bucket is "tokens" or "visitor:<HMAC of the IP>", never the IP itself.
 CREATE TABLE IF NOT EXISTS usage_counters (
