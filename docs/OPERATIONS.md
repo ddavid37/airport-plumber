@@ -29,10 +29,10 @@ flowchart LR
 
 ### What it looks like
 
-<img src="../screenshots/github-actions.jpg" alt="GitHub Actions: tests, frontend build and evals all green on a pull request" width="560"><br>
+<img src="../screenshots/github-actions.jpg" alt="GitHub Actions: tests, frontend build and evals all green on a pull request" width="480"><br>
 *Every pull request runs the tests, the frontend build and, when the agent changes, the evals.*
 
-<img src="../screenshots/vercel-deployments.jpg" alt="Vercel deployments: a preview for each pull request and production from main" width="560"><br>
+<img src="../screenshots/vercel-deployments.jpg" alt="Vercel deployments: a preview for each pull request and production from main" width="480"><br>
 *Vercel builds a preview for each push to a pull request; merging to `main` deploys production.*
 
 ## Configuration for production
