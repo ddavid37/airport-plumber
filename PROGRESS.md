@@ -263,6 +263,7 @@ flowchart LR
 ## 9. Iterate 🔄
 
 - **Done so far:** fixes from manual chat testing (§7); self-review changes (verdict robustness, layout flag, airline concentration, "From need to profit"); simplification (Azure + Groq only, prototypes removed).
+- **Speed (Dec 31):** MCP requests took 1.1 to 1.6 s against a 0.35 s network floor. The cause: the usage-limit check opened a new database connection on every request, from Virginia (iad1) to Supabase in Oregon (us-west-2), about 0.8 s. The API now runs in pdx1 (Portland), next to the database, and each instance keeps one connection for the counters and the audit log, reopened if it drops. The cleanup of old counters runs once an hour per instance, not on every request. Measured from the laptop: the first counter write 3.1 s (new connection), the next ones 0.22 s. Not yet measured on the live site.
 - **Next ideas:** cross-check runway capacity against the FAA Capacity Profiles; a golden-question eval with a pass rate; weight sliders and a memo trend chart; FAA NAS Status as a live "right now" badge (context only).
 
 ## 11. Security monitoring 🔄
@@ -381,3 +382,5 @@ See [DESIGN.md](DESIGN.md#6-key-tradeoffs).
 | 94 | Keyword words joined with OR (not `websearch_to_tsquery`'s AND); `tsv` as a generated column with a GIN index | A full question rarely has every word in one passage; Postgres keeps `tsv` in step with the text, so no loader change |
 | 95 | Retrieval eval: 24 hand-labelled questions (exact / mixed / paraphrase), hit@4, MRR@4, p50/p95 latency per mode; labels must match a loaded passage | Measures retrieval apart from the agent; questions that fail in every mode stay in the set. Result: hybrid MRR 0.78 vs 0.65 semantic, 0.61 keyword |
 | 96 | Both hybrid candidate lists in one SQL query | The eval showed two queries cost about 0.8 s more per search from the laptop (p50 2.6 s → 1.8 s), with the same ranks |
+| 97 | API functions in pdx1 (Portland), next to Supabase us-west-2 | Each database round trip drops from cross-country to in-region; every request makes several |
+| 98 | One kept database connection per instance (`db.with_shared`, autocommit) for usage counters and the audit log; old counters deleted at most once an hour | A new connection costs a TLS handshake and a sign-in on every request; a dropped one is reopened and the write retried once |

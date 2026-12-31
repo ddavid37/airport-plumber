@@ -28,9 +28,8 @@ def record(kind: str, actor: str, status: str, detail: dict[str, Any], actor_id:
     try:
         if conn is not None:
             _insert(conn, kind, actor, status, detail, actor_id, role)
-        else:
-            with db.connect() as c:
-                _insert(c, kind, actor, status, detail, actor_id, role)
+        else:  # this instance's kept connection: no new connection per question
+            db.with_shared(lambda c: _insert(c, kind, actor, status, detail, actor_id, role))
     except Exception as e:
         print(f"audit log not written: {type(e).__name__}: {e}", flush=True)
 
