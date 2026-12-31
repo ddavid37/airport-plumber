@@ -22,16 +22,26 @@ Screening only, not investment advice. Land, politics and existing capital progr
 
 ## Use it from your own AI (MCP)
 
-**`https://airplumb.live/api/mcp`**: read-only, no login, 300 requests per hour.
+Ask Claude, Cursor or any MCP client about US airports, and it answers from our data and scoring: the same 5 tools as our chat, every number with its source and as-of date.
 
-- **claude.ai or Claude desktop:** Settings → Connectors → Add custom connector, paste the address.
-- **Claude Code:** `claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp`
+**`https://airplumb.live/api/mcp`** (Streamable HTTP). Read-only, no login, 300 requests per hour per visitor.
 
-Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, and on MCPRush:
+| Client | How to connect |
+|--------|----------------|
+| claude.ai or Claude desktop | Settings → Connectors → Add custom connector, paste the address |
+| Claude Code | `claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp` |
+| Cursor (`~/.cursor/mcp.json`) | `{"mcpServers": {"airport-plumber": {"url": "https://airplumb.live/api/mcp"}}}` |
+| VS Code (`.vscode/mcp.json`) | `{"servers": {"airport-plumber": {"type": "http", "url": "https://airplumb.live/api/mcp"}}}` |
+
+**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. The server calls no model, so your own AI writes the answer.
+
+**Try:** "Rank the New England airports for expansion need and explain the top one."
+
+**Listed in** the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, on [mcptry](https://mcptry.com/servers/io.github.ddavid37/airport-plumber) and on MCPRush:
 
 <a href="https://mcprush.com/to/airport-plumber-mcp"><img width="380" height="200" src="https://mcprush.com/badge/airport-plumber-mcp/card.svg" alt="Airport Plumber MCP server" loading="lazy" /></a>
 
-Cursor, VS Code, the 5 tools, example questions and limits: [docs/MCP.md](docs/MCP.md).
+What each tool returns, more example questions, limits and local use: [docs/MCP.md](docs/MCP.md).
 
 ## How it works
 
