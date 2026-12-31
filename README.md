@@ -27,7 +27,9 @@ Screening only, not investment advice. Land, politics and existing capital progr
 - **claude.ai or Claude desktop:** Settings → Connectors → Add custom connector, paste the address.
 - **Claude Code:** `claude mcp add --transport http airport-plumber https://airplumb.live/api/mcp`
 
-Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`.
+Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, and on MCPRush:
+
+<a href="https://mcprush.com/to/airport-plumber-mcp"><img width="380" height="200" src="https://mcprush.com/badge/airport-plumber-mcp/card.svg" alt="Airport Plumber MCP server" loading="lazy" /></a>
 
 Cursor, VS Code, the 5 tools, example questions and limits: [docs/MCP.md](docs/MCP.md).
 
