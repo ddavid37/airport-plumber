@@ -264,6 +264,7 @@ flowchart LR
 
 - **Done so far:** fixes from manual chat testing (§7); self-review changes (verdict robustness, layout flag, airline concentration, "From need to profit"); simplification (Azure + Groq only, prototypes removed).
 - **Speed (Dec 31):** MCP requests took 1.1 to 1.6 s against a 0.35 s network floor. The cause: the usage-limit check opened a new database connection on every request, from Virginia (iad1) to Supabase in Oregon (us-west-2), about 0.8 s. The API now runs in pdx1 (Portland), next to the database, and each instance keeps one connection for the counters and the audit log, reopened if it drops. The cleanup of old counters runs once an hour per instance, not on every request. Measured from the laptop: the first counter write 3.1 s (new connection), the next ones 0.22 s. Not yet measured on the live site.
+- **Docs (Dec 31):** fresh screenshots of the current UI (map, popup, answer, "How this answer was made", agent panel) and of the stack (GitHub Actions, Vercel, Supabase), each with a one-line caption; the MCP docs now list the 6 tools the live server offers (`search_methodology` included).
 - **Next ideas:** cross-check runway capacity against the FAA Capacity Profiles; a golden-question eval with a pass rate; weight sliders and a memo trend chart; FAA NAS Status as a live "right now" badge (context only).
 
 ## 11. Security monitoring 🔄

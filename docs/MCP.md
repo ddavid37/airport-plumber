@@ -1,10 +1,12 @@
 # Use Airport Plumber from your own AI (MCP)
 
-Any MCP client can use the same 5 tools as our chat, with our data and scoring and no login:
+Any MCP client can use the same 6 tools as our chat, with our data and scoring and no login:
 
 **`https://airplumb.live/api/mcp`**
 
-![The "How the agent works" panel in the app lists the same tools](../screenshots/agent-panel.jpg)
+![The "How the agent works" panel in the app, listing the tools](../screenshots/agent-panel.jpg)
+
+*The app's "How the agent works" panel lists the same tools the MCP server offers.*
 
 Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, so registry-aware clients and directories can find it.
 
@@ -27,6 +29,7 @@ Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v
 | `get_airport_profile` | Every metric for one airport, each with source and as-of date, plus its score |
 | `compare_airports` | 2-6 airports side by side on one topic (congestion, demand, capacity, traffic mix) |
 | `explain_score` | How one airport's verdict, unmet demand and score were computed, step by step |
+| `search_methodology` | Passages from our method docs (DESIGN, DATA, IATA guidance) with title and URL, by hybrid search |
 
 ## Example questions
 

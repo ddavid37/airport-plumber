@@ -47,7 +47,11 @@ How we use it ([`backend/rag.py`](../backend/rag.py)), through the `search_metho
 
 ## See it yourself
 
-- **The data:** Supabase → Table Editor → `doc_chunks`.
+- **The data:** Supabase → Table Editor → `metrics` or `doc_chunks`.
+
+  ![Supabase table editor: the metrics table, one row per number with its unit and source](../screenshots/supabase-metrics.jpg)
+  *The `metrics` table: one row per number per airport per snapshot, with its unit and source (4,464 rows in the current snapshot).*
+
 - **The search, in SQL** (Supabase → SQL Editor, no model needed): the passages closest in meaning to passage 1.
 
   ```sql
