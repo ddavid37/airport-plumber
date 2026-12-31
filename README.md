@@ -6,9 +6,17 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 [![mcptry](https://mcptry.com/badge/io.github.ddavid37/airport-plumber)](https://mcptry.com/servers/io.github.ddavid37/airport-plumber)
 
-![Chat and map: comparing the Washington DC airports, highlighted on the map](screenshots/chat-and-map.jpg)
+![All 144 hub airports on the map, coloured by Opportunity Score and sized by passengers](screenshots/map-overview.jpg)
+*The map: all 144 FAA hub airports, coloured by Opportunity Score (0 to 100) and sized by passenger boardings.*
 
-![Airport popup: verdict, score breakdown and "Ask the agent"](screenshots/map-popup.jpg)
+![Chat and map: the agent compares the three Washington DC airports and rings them on the map](screenshots/chat-and-map.jpg)
+*Ask in plain words. The agent calls the tools, answers with a sourced table, and rings the airports it used on the map.*
+
+![Airport popup for Boston Logan: Need now, Opportunity Score 86.6 and the metrics behind it](screenshots/map-popup.jpg)
+*Click an airport: verdict, score breakdown, key metrics (each with an info icon for formula and source) and a caveat when the data is weak.*
+
+![How this answer was made: the model's steps and the deterministic checks around them](screenshots/answer-flow.jpg)
+*"How this answer was made": what the model chose (orange) and what plain code checked (teal), from Prompt Shields to the number check.*
 
 ## What it does
 
@@ -22,7 +30,7 @@ Screening only, not investment advice. Land, politics and existing capital progr
 
 ## Use it from your own AI (MCP)
 
-Ask Claude, Cursor or any MCP client about US airports, and it answers from our data and scoring: the same 5 tools as our chat, every number with its source and as-of date.
+Ask Claude, Cursor or any MCP client about US airports, and it answers from our data and scoring: the same 6 tools as our chat, every number with its source and as-of date.
 
 **`https://airplumb.live/api/mcp`** (Streamable HTTP). Read-only, no login, 300 requests per hour per visitor.
 
@@ -33,7 +41,7 @@ Ask Claude, Cursor or any MCP client about US airports, and it answers from our 
 | Cursor (`~/.cursor/mcp.json`) | `{"mcpServers": {"airport-plumber": {"url": "https://airplumb.live/api/mcp"}}}` |
 | VS Code (`.vscode/mcp.json`) | `{"servers": {"airport-plumber": {"type": "http", "url": "https://airplumb.live/api/mcp"}}}` |
 
-**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`. The server calls no model, so your own AI writes the answer.
+**Tools:** `find_airport`, `rank_airports`, `get_airport_profile`, `compare_airports`, `explain_score`, `search_methodology` (method docs). The server calls no model, so your own AI writes the answer.
 
 **Try:** "Rank the New England airports for expansion need and explain the top one."
 

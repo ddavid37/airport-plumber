@@ -11,7 +11,7 @@
 | Safety | Azure Content Safety (Prompt Shields) | Blocks injection and jailbreak attempts before the agent runs |
 | Limits | Postgres counters | 20 questions/hour per visitor (HMAC of IP, never stored), 2M tokens/day |
 | Tracing | Langfuse | Every answer: model and tool calls, tokens, latency, cost |
-| Agent interface | MCP (`/api/mcp`) | The 5 tools for any MCP client, read-only and rate-limited |
+| Agent interface | MCP (`/api/mcp`) | The 6 tools for any MCP client, read-only and rate-limited |
 | CI | GitHub Actions | Tests and build on every PR; 18 evals when the agent changes |
 | Security monitoring | Microsoft Sentinel | Security events (blocked injections, MCP bursts, refused admin requests, token use) and 4 KQL detections ([details](SECURITY_MONITORING.md)) |
 | Monitoring | UptimeRobot + `/api/health`; Azure budget alert | Down alerts; spending alerts at 50% and 80% |
@@ -19,13 +19,21 @@
 ```mermaid
 flowchart LR
   PR[Pull request] --> CI{GitHub Actions}
-  CI --> TE[106 tests]
+  CI --> TE[Unit tests]
   CI --> FB[Frontend build]
   CI --> EV[18 evals on Azure<br/>if agent, prompt or tools changed]
   TE & FB & EV --> PV[Vercel preview]
   PV --> MG[Merge] --> PD[Production]
   PD --> OB[Langfuse · UptimeRobot · budget alert]
 ```
+
+### What it looks like
+
+![GitHub Actions: tests, frontend build and evals all green on a pull request](../screenshots/github-actions.jpg)
+*Every pull request runs the tests, the frontend build and, when the agent changes, the evals.*
+
+![Vercel deployments: a preview for each pull request and production from main](../screenshots/vercel-deployments.jpg)
+*Vercel builds a preview for each push to a pull request; merging to `main` deploys production.*
 
 ## Configuration for production
 
