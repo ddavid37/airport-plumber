@@ -4,7 +4,7 @@ Any MCP client can use the same 6 tools as our chat, with our data and scoring a
 
 **`https://airplumb.live/api/mcp`**
 
-![The "How the agent works" panel in the app, listing the tools](../screenshots/agent-panel.jpg)
+<img src="../screenshots/agent-panel.jpg" alt="The &quot;How the agent works&quot; panel in the app, listing the tools" width="300"><br>
 
 *The app's "How the agent works" panel lists the same tools the MCP server offers.*
 
