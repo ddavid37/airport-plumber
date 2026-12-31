@@ -6,17 +6,27 @@ A screening copilot for analysts at a firm that invests in US airport modernizat
 
 [![mcptry](https://mcptry.com/badge/io.github.ddavid37/airport-plumber)](https://mcptry.com/servers/io.github.ddavid37/airport-plumber)
 
-<img src="screenshots/map-overview.jpg" alt="All 144 hub airports on the map, coloured by Opportunity Score and sized by passengers" width="600"><br>
-*The map: all 144 FAA hub airports, coloured by Opportunity Score (0 to 100) and sized by passenger boardings.*
+<p align="center">
+  <img src="screenshots/chat-and-map.jpg" alt="Chat and map: the agent compares the three Washington DC airports and rings them on the map" width="680"><br>
+  <sub>Ask in plain words: the agent calls the tools, answers with a sourced table and rings the airports it used on the map.</sub>
+</p>
 
-<img src="screenshots/chat-and-map.jpg" alt="Chat and map: the agent compares the three Washington DC airports and rings them on the map" width="600"><br>
-*Ask in plain words. The agent calls the tools, answers with a sourced table, and rings the airports it used on the map.*
-
-<img src="screenshots/map-popup.jpg" alt="Airport popup for Boston Logan: Need now, Opportunity Score 86.6 and the metrics behind it" width="260"><br>
-*Click an airport: verdict, score breakdown, key metrics (each with an info icon for formula and source) and a caveat when the data is weak.*
-
-<img src="screenshots/answer-flow.jpg" alt="How this answer was made: the model's steps and the deterministic checks around them" width="560"><br>
-*"How this answer was made": what the model chose (orange) and what plain code checked (teal), from Prompt Shields to the number check.*
+<table>
+  <tr>
+    <td align="center" valign="top" width="40%">
+      <img src="screenshots/map-overview.jpg" alt="All 144 hub airports on the map, coloured by Opportunity Score and sized by passengers" height="200"><br>
+      <sub><b>The map.</b> 144 FAA hubs, coloured by Opportunity Score, sized by passengers.</sub>
+    </td>
+    <td align="center" valign="top" width="22%">
+      <img src="screenshots/map-popup.jpg" alt="Airport popup for Boston Logan: Need now, Opportunity Score 86.6 and the metrics behind it" height="200"><br>
+      <sub><b>An airport.</b> Verdict, score and metrics, each with its source.</sub>
+    </td>
+    <td align="center" valign="top" width="38%">
+      <img src="screenshots/answer-flow.jpg" alt="How this answer was made: the model's steps and the deterministic checks around them" height="200"><br>
+      <sub><b>How the answer was made.</b> Model steps (orange) and code checks (teal).</sub>
+    </td>
+  </tr>
+</table>
 
 ## What it does
 

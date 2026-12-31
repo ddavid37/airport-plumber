@@ -4,9 +4,10 @@ Any MCP client can use the same 6 tools as our chat, with our data and scoring a
 
 **`https://airplumb.live/api/mcp`**
 
-<img src="../screenshots/agent-panel.jpg" alt="The &quot;How the agent works&quot; panel in the app, listing the tools" width="300"><br>
-
-*The app's "How the agent works" panel lists the same tools the MCP server offers.*
+<p align="center">
+  <img src="../screenshots/agent-panel.jpg" alt="The &quot;How the agent works&quot; panel in the app, listing the tools" width="300"><br>
+  <sub>The app's "How the agent works" panel lists the same tools the MCP server offers.</sub>
+</p>
 
 Listed in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ddavid37/airport-plumber) as `io.github.ddavid37/airport-plumber`, so registry-aware clients and directories can find it.
 
