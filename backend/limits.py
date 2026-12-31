@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import os
 import secrets
+import time
 from datetime import datetime, timezone
 
 from backend import db
@@ -27,6 +28,8 @@ ROLE_QUESTIONS_PER_HOUR = {
 # The database URL is already a secret shared by all instances; without either, a per-process salt.
 _SALT = (os.environ.get("LIMITS_SALT") or db.database_url() or secrets.token_hex(16)).encode()
 _memory: dict[tuple[str, str], int] = {}
+CLEANUP_SECONDS = 3600
+_last_cleanup: float | None = None
 
 class LimitReached(Exception):
     """The visitor or the site is over a limit; the message is safe to show."""
@@ -46,13 +49,25 @@ def _add(*updates: tuple[str, str, int]) -> list[int]:
         for bucket, window, amount in updates:
             _memory[(bucket, window)] = _memory.get((bucket, window), 0) + amount
         return [_memory[(b, w)] for b, w, _ in updates]
-    with db.connect() as conn:  # table: usage_counters in backend/db/schema.sql
+    def write(conn) -> list[int]:  # table: usage_counters in backend/db/schema.sql
         values = [int(conn.execute(
             "INSERT INTO usage_counters (bucket, window_, count) VALUES (%s, %s, %s) "
             "ON CONFLICT (bucket, window_) DO UPDATE SET count = usage_counters.count + EXCLUDED.count, updated = now() "
             "RETURNING count", u).fetchone()[0]) for u in updates]
-        conn.execute("DELETE FROM usage_counters WHERE updated < now() - interval '2 days'")
+        if _cleanup_due():
+            conn.execute("DELETE FROM usage_counters WHERE updated < now() - interval '2 days'")
         return values
+    return db.with_shared(write)
+
+
+def _cleanup_due(now: float | None = None) -> bool:
+    """True at most once per CLEANUP_SECONDS per instance: old counters need no deleting on every request."""
+    global _last_cleanup
+    now = time.monotonic() if now is None else now
+    if _last_cleanup is not None and now - _last_cleanup < CLEANUP_SECONDS:
+        return False
+    _last_cleanup = now
+    return True
 
 
 def question_limit(role: str | None) -> int:

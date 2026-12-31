@@ -8,9 +8,10 @@ scoring and the tools don't know where the data came from.
 from __future__ import annotations
 
 import os
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -20,6 +21,7 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 AIRPORT_FIELDS = ["code", "name", "city", "state", "hub", "lat", "lon", "country", "iata"]
 METRIC_FIELDS = ["unit", "source", "as_of", "confidence", "reason", "note"]
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+T = TypeVar("T")
 
 
 def database_url() -> str | None:
@@ -41,6 +43,37 @@ def connect(url: str | None = None) -> psycopg.Connection:
     conn.execute("SET extra_float_digits = 3")
     conn.commit()
     return conn
+
+
+# One connection kept per server instance for the small writes made on every request (usage counters,
+# audit log). Opening a new one costs a TLS handshake and a sign-in, several round trips to the database.
+_shared: psycopg.Connection | None = None
+_shared_lock = threading.Lock()
+
+
+def with_shared(fn: Callable[[psycopg.Connection], T]) -> T:
+    """Run fn on this instance's kept connection (autocommit), opening it the first time.
+
+    psycopg connections are thread-safe, so requests on other threads can share it. If the connection
+    has dropped (the pooler closes idle ones), it is reopened and fn runs once more.
+    """
+    global _shared
+    for attempt in (1, 2):
+        with _shared_lock:
+            if _shared is None or _shared.closed:
+                _shared = connect()
+                _shared.autocommit = True
+            conn = _shared
+        try:
+            return fn(conn)
+        except (psycopg.OperationalError, psycopg.InterfaceError):
+            with _shared_lock:
+                if _shared is conn:
+                    _shared = None
+            conn.close()
+            if attempt == 2:
+                raise
+    raise AssertionError("unreachable")
 
 
 def init_schema(conn: psycopg.Connection) -> None:
